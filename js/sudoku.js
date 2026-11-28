@@ -1,22 +1,48 @@
-/* Судоку 3×3: в квадрата липсва едно поле, детето избира от 4 възможности.
-   Задачите се редуват – с картинки и с числа. */
+/* Судоку 3×3 на нива: на ниво N липсват N полета (ниво 9 – целият квадрат).
+   Задачите се редуват – с картинки и с числа. Всяко ниво е 10 задачи.
+   Отговорът се приема, ако спазва правилото (всяко точно веднъж в ред и колона)
+   и квадратът още може да се довърши – така всяко вярно подреждане се зачита. */
 (function () {
   "use strict";
 
-  var TASKS_PER_ROUND = 10;
+  var TASKS_PER_LEVEL = 10;
+  var MAX_LEVEL = 9;
+  var STORAGE_KEY = "sudoku-progress-v1";
 
   var PICTURES = ["🍎", "🍌", "🍓", "🍇", "🍐", "⭐", "🎄", "⛄", "🎁", "🐶",
                   "🐱", "🐰", "🦊", "🐸", "🚗", "⚽", "🌸", "🎈", "🐟", "🦋"];
   var NUMBERS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
-  var gridEl = document.getElementById("grid");
-  var optionsEl = document.getElementById("options");
-  var hintEl = document.getElementById("hint");
-  var progressEl = document.getElementById("progress");
-  var scoreEl = document.getElementById("score");
-  var finishEl = document.getElementById("finish");
+  var $ = function (id) { return document.getElementById(id); };
+  var gridEl = $("grid");
+  var optionsEl = $("options");
+  var hintEl = $("hint");
+  var titleEl = $("title");
+  var ruleEl = $("rule");
+  var progressEl = $("progress");
+  var scoreEl = $("score");
+  var levelBtn = $("level-btn");
+  var finishEl = $("finish");
+  var levelsEl = $("levels");
 
   var state = null;
+  var advanceTimer = null;
+
+  /* ---------- Запазен напредък (само в този браузър) ---------- */
+
+  function loadProgress() {
+    try {
+      var data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (data && typeof data.level === "number") return data;
+    } catch (e) { /* няма достъп до хранилището */ }
+    return { level: 1, best: {} };
+  }
+
+  function saveProgress() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) { /* няма значение */ }
+  }
+
+  var progress = loadProgress();
 
   /* ---------- Помощни ---------- */
 
@@ -33,8 +59,7 @@
     return shuffle(pool).slice(0, count);
   }
 
-  /* Случаен латински квадрат 3×3: всеки символ точно веднъж във всеки ред и колона.
-     Цикличният квадрат с разбъркани редове и колони дава всички 12 възможни. */
+  /* Случаен латински квадрат 3×3 (всички 12 са възможни). */
   function latinSquare(symbols) {
     var rows = shuffle([0, 1, 2]);
     var cols = shuffle([0, 1, 2]);
@@ -46,31 +71,91 @@
     return square;
   }
 
-  function makeTask(index) {
+  function conflictsAt(board, r, c, sym) {
+    var found = [];
+    for (var k = 0; k < 3; k++) {
+      if (k !== c && board[r][k] === sym) found.push({ r: r, c: k, where: "row" });
+      if (k !== r && board[k][c] === sym) found.push({ r: k, c: c, where: "col" });
+    }
+    return found;
+  }
+
+  /* Може ли квадратът да се довърши с тези символи? (пълно изброяване – най-много 3^9) */
+  function completable(board, symbols) {
+    for (var r = 0; r < 3; r++) {
+      for (var c = 0; c < 3; c++) {
+        if (board[r][c] !== null) continue;
+        for (var i = 0; i < symbols.length; i++) {
+          if (conflictsAt(board, r, c, symbols[i]).length) continue;
+          board[r][c] = symbols[i];
+          var ok = completable(board, symbols);
+          board[r][c] = null;
+          if (ok) return true;
+        }
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function makeTask(level, index) {
     var kind = index % 2 === 0 ? "pic" : "num";
     var source = kind === "pic" ? PICTURES : NUMBERS;
     var symbols = pick(kind === "num" ? NUMBERS.slice(1) : PICTURES, 3);
     var square = latinSquare(symbols);
-    var missing = { r: Math.floor(Math.random() * 3), c: Math.floor(Math.random() * 3) };
-    var answer = square[missing.r][missing.c];
-    // Отговори: верният, другите два от квадрата и един, който го няма в квадрата.
-    var extra = pick(source, 1, symbols)[0];
+
+    var cells = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, level);
+    var board = square.map(function (row) { return row.slice(); });
+    var empty = {};
+    cells.forEach(function (i) {
+      board[Math.floor(i / 3)][i % 3] = null;
+      empty[i] = true;
+    });
+
+    // Ако и трите символа се виждат в квадрата, добавяме един „чужд“ като 4-ти отговор.
+    // Иначе детето няма как да знае кои три са позволени, затова показваме само тях.
+    var visible = {};
+    board.forEach(function (row) { row.forEach(function (s) { if (s !== null) visible[s] = true; }); });
+    var allVisible = symbols.every(function (s) { return visible[s]; });
+    var options = symbols.slice();
+    if (allVisible) options.push(pick(source, 1, symbols)[0]);
+
     return {
       kind: kind,
       symbols: symbols,
-      square: square,
-      missing: missing,
-      answer: answer,
-      options: shuffle(symbols.concat([extra])),
+      board: board,
+      empty: empty,
+      options: shuffle(options),
+      active: null,
       mistakes: 0
     };
   }
 
   /* ---------- Рисуване ---------- */
 
-  function renderProgress() {
+  function cellEl(r, c) {
+    return gridEl.querySelector('[data-r="' + r + '"][data-c="' + c + '"]');
+  }
+
+  function remaining() {
+    var n = 0;
+    state.task.board.forEach(function (row) { row.forEach(function (s) { if (s === null) n++; }); });
+    return n;
+  }
+
+  function renderHeader() {
+    levelBtn.textContent = "Ниво " + state.level + " ▾";
+    if (state.level === 1) {
+      titleEl.textContent = "Кое липсва?";
+    } else if (state.level === MAX_LEVEL) {
+      titleEl.textContent = "Подреди цялото судоку!";
+    } else {
+      titleEl.textContent = "Попълни квадрата!";
+    }
+    ruleEl.innerHTML = "Във всеки ред и всяка колона<br>всяко е точно веднъж.";
+
     progressEl.innerHTML = "";
-    for (var i = 0; i < TASKS_PER_ROUND; i++) {
+    for (var i = 0; i < TASKS_PER_LEVEL; i++) {
       var dot = document.createElement("span");
       dot.className = "dot";
       var res = state.results[i];
@@ -82,18 +167,23 @@
     scoreEl.textContent = state.stars;
   }
 
-  function cellAt(r, c) {
-    return gridEl.querySelector('[data-r="' + r + '"][data-c="' + c + '"]');
+  function setHint(text, tone) {
+    hintEl.textContent = text;
+    hintEl.className = "hint" + (tone ? " hint-" + tone : "");
+  }
+
+  function remainingHint() {
+    var n = remaining();
+    if (state.level === 1 || n === 0) return "";
+    return n === 1 ? "Остава 1 празно" : "Остават " + n + " празни";
   }
 
   function renderTask() {
     var task = state.task;
     gridEl.className = "grid kind-" + task.kind;
-    optionsEl.className = "options kind-" + task.kind;
+    optionsEl.className = "options kind-" + task.kind + " count-" + task.options.length;
     gridEl.innerHTML = "";
     optionsEl.innerHTML = "";
-    hintEl.textContent = "";
-    hintEl.className = "hint";
 
     for (var r = 0; r < 3; r++) {
       for (var c = 0; c < 3; c++) {
@@ -102,11 +192,12 @@
         cell.setAttribute("role", "gridcell");
         cell.dataset.r = r;
         cell.dataset.c = c;
-        if (r === task.missing.r && c === task.missing.c) {
-          cell.classList.add("missing");
+        if (task.board[r][c] === null) {
+          cell.classList.add("empty");
           cell.textContent = "?";
+          cell.addEventListener("click", onCellClick);
         } else {
-          cell.textContent = task.square[r][c];
+          cell.textContent = task.board[r][c];
         }
         gridEl.appendChild(cell);
       }
@@ -122,7 +213,42 @@
     });
 
     gridEl.classList.add("enter");
-    renderProgress();
+    renderHeader();
+    selectNextEmpty(-1);
+    setHint(remainingHint());
+  }
+
+  /* ---------- Избор на празно поле ---------- */
+
+  function setActive(r, c) {
+    var task = state.task;
+    gridEl.querySelectorAll(".cell.active").forEach(function (e) { e.classList.remove("active"); });
+    task.active = { r: r, c: c };
+    cellEl(r, c).classList.add("active");
+    // Забранените отговори важат само за полето, за което са дадени.
+    optionsEl.querySelectorAll(".option").forEach(function (b) {
+      b.disabled = false;
+      b.classList.remove("wrong", "right");
+    });
+  }
+
+  // Следващото празно поле след позиция `from` (по редове), с връщане в началото.
+  function selectNextEmpty(from) {
+    var board = state.task.board;
+    for (var step = 1; step <= 9; step++) {
+      var i = (from + step + 9) % 9;
+      var r = Math.floor(i / 3), c = i % 3;
+      if (board[r][c] === null) { setActive(r, c); return true; }
+    }
+    return false;
+  }
+
+  function onCellClick(e) {
+    if (state.locked) return;
+    var r = +e.currentTarget.dataset.r, c = +e.currentTarget.dataset.c;
+    if (state.task.board[r][c] !== null) return;
+    setActive(r, c);
+    setHint(remainingHint());
   }
 
   /* ---------- Логика ---------- */
@@ -136,92 +262,141 @@
 
   function choose(sym, btn) {
     var task = state.task;
-    if (state.locked || btn.disabled) return;
-    var m = task.missing;
+    if (state.locked || btn.disabled || !task.active) return;
+    var r = task.active.r, c = task.active.c;
+    var board = task.board;
 
-    if (sym === task.answer) {
-      state.locked = true;
-      var cell = cellAt(m.r, m.c);
-      cell.textContent = sym;
-      cell.classList.remove("missing");
-      cell.classList.add("solved");
-      btn.classList.add("right");
+    var conflicts = conflictsAt(board, r, c, sym);
+    var foreign = task.symbols.indexOf(sym) === -1;
+    var deadEnd = false;
+    if (!conflicts.length && !foreign) {
+      board[r][c] = sym;
+      deadEnd = !completable(board, task.symbols);
+      board[r][c] = null;
+    }
 
-      var line = [];
-      for (var i = 0; i < 3; i++) {
-        if (i !== m.c) line.push(cellAt(m.r, i));
-        if (i !== m.r) line.push(cellAt(i, m.c));
-      }
-      flash(line, "glow", 1100);
-
-      var first = task.mistakes === 0;
-      state.results[state.index] = first ? "first" : "later";
-      if (first) state.stars++;
-      hintEl.textContent = first ? "Браво! ⭐" : "Точно така!";
-      hintEl.className = "hint hint-good";
-      renderProgress();
-      Sounds.correct();
-
-      setTimeout(next, 1500);
+    if (conflicts.length || foreign || deadEnd) {
+      task.mistakes++;
+      btn.disabled = true;
+      btn.classList.add("wrong");
+      Sounds.wrong();
+      var inRow = conflicts.filter(function (x) { return x.where === "row"; })[0];
+      var inCol = conflicts.filter(function (x) { return x.where === "col"; })[0];
+      if (inRow) setHint("В този ред вече има " + sym, "bad");
+      else if (inCol) setHint("В тази колона вече има " + sym, "bad");
+      else if (foreign) setHint(sym + " го няма в квадрата. Тук са само " + task.symbols.join(" "), "bad");
+      else setHint("Така после няма да се подреди. Опитай друго!", "bad");
+      flash(conflicts.map(function (x) { return cellEl(x.r, x.c); }), "conflict", 1400);
       return;
     }
 
-    // Грешен отговор: показваме къде вече има такъв символ.
-    task.mistakes++;
-    btn.disabled = true;
-    btn.classList.add("wrong");
-    Sounds.wrong();
+    // Вярно
+    board[r][c] = sym;
+    var cell = cellEl(r, c);
+    cell.textContent = sym;
+    cell.classList.remove("empty", "active");
+    cell.classList.add("solved");
+    cell.removeEventListener("click", onCellClick);
+    Sounds.correct();
 
-    var inRow = null, inCol = null;
-    for (var k = 0; k < 3; k++) {
-      if (k !== m.c && task.square[m.r][k] === sym) inRow = cellAt(m.r, k);
-      if (k !== m.r && task.square[k][m.c] === sym) inCol = cellAt(k, m.c);
+    if (remaining() > 0) {
+      setHint(remainingHint(), "good");
+      selectNextEmpty(r * 3 + c);
+      return;
     }
-    var conflicts = [inRow, inCol].filter(Boolean);
 
-    if (inRow) hintEl.textContent = "В този ред вече има " + sym;
-    else if (inCol) hintEl.textContent = "В тази колона вече има " + sym;
-    else hintEl.textContent = sym + " го няма в квадрата. Тук са само " + task.symbols.join(" ");
-    hintEl.className = "hint hint-bad";
-    flash(conflicts, "conflict", 1400);
+    // Квадратът е готов.
+    state.locked = true;
+    task.active = null;
+    btn.classList.add("right");
+    flash(Array.prototype.slice.call(gridEl.querySelectorAll(".cell")), "glow", 1100);
+    var first = task.mistakes === 0;
+    state.results[state.index] = first ? "first" : "later";
+    if (first) state.stars++;
+    setHint(first ? "Браво! ⭐" : "Точно така!", "good");
+    renderHeader();
+    advanceTimer = setTimeout(next, 1500);
   }
 
   function next() {
     state.index++;
-    if (state.index >= TASKS_PER_ROUND) {
-      finish();
+    if (state.index >= TASKS_PER_LEVEL) {
+      finishLevel();
       return;
     }
-    state.task = makeTask(state.index);
+    state.task = makeTask(state.level, state.index);
     state.locked = false;
     renderTask();
   }
 
-  function finish() {
-    renderProgress();
+  function finishLevel() {
+    renderHeader();
+    var level = state.level;
     var stars = state.stars;
-    document.getElementById("finish-stars").textContent =
-      stars > 0 ? new Array(stars + 1).join("⭐") : "💪";
-    document.getElementById("finish-text").textContent =
-      "Реши всички " + TASKS_PER_ROUND + " задачи! " + stars + " от тях – от първия път.";
+    progress.best[level] = Math.max(progress.best[level] || 0, stars);
+    progress.level = Math.min(MAX_LEVEL, Math.max(progress.level, level + 1));
+    saveProgress();
+
+    var last = level === MAX_LEVEL;
+    $("finish-title").textContent = last ? "Шампионка, Аделина!" : "Браво, Аделина!";
+    $("finish-level").textContent = last
+      ? "Мина всички " + MAX_LEVEL + " нива!"
+      : "Ниво " + level + " е минато!";
+    $("finish-stars").textContent = stars > 0 ? new Array(stars + 1).join("⭐") : "💪";
+    $("finish-text").textContent = stars + " от " + TASKS_PER_LEVEL + " задачи – от първия път.";
+    var nextBtn = $("next-level");
+    nextBtn.hidden = last;
+    nextBtn.textContent = "➡ Ниво " + (level + 1);
     finishEl.hidden = false;
     Sounds.finish();
   }
 
-  function startRound() {
+  function startLevel(level) {
+    clearTimeout(advanceTimer);
     finishEl.hidden = true;
+    levelsEl.hidden = true;
     state = {
+      level: level,
       index: 0,
       stars: 0,
       results: [],
       locked: false,
-      task: makeTask(0)
+      task: makeTask(level, 0)
     };
     renderTask();
   }
 
-  document.getElementById("again").addEventListener("click", startRound);
-  gridEl.addEventListener("animationend", function () { gridEl.classList.remove("enter"); });
+  /* ---------- Избор на ниво ---------- */
 
-  startRound();
+  function openLevels() {
+    var list = $("levels-list");
+    list.innerHTML = "";
+    for (var n = 1; n <= MAX_LEVEL; n++) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "level-tile";
+      if (n === state.level) b.classList.add("current");
+      var best = progress.best[n];
+      if (best !== undefined) b.classList.add("done");
+      b.innerHTML =
+        '<span class="level-num">' + n + "</span>" +
+        '<span class="level-sub">' + (n === MAX_LEVEL ? "цялото" : n + " ?") + "</span>" +
+        '<span class="level-best">' + (best !== undefined ? "⭐ " + best : "&nbsp;") + "</span>";
+      b.addEventListener("click", startLevel.bind(null, n));
+      list.appendChild(b);
+    }
+    levelsEl.hidden = false;
+  }
+
+  levelBtn.addEventListener("click", openLevels);
+  $("levels-close").addEventListener("click", function () { levelsEl.hidden = true; });
+  $("again").addEventListener("click", function () { startLevel(state.level); });
+  $("next-level").addEventListener("click", function () { startLevel(Math.min(MAX_LEVEL, state.level + 1)); });
+  $("finish-levels").addEventListener("click", function () { finishEl.hidden = true; openLevels(); });
+  gridEl.addEventListener("animationend", function (e) {
+    if (e.target === gridEl) gridEl.classList.remove("enter");
+  });
+
+  // Започваме от първото още неминато ниво.
+  startLevel(Math.min(MAX_LEVEL, Math.max(1, progress.level)));
 })();

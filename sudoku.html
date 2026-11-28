@@ -21,23 +21,35 @@
 
   <main class="game">
     <section class="card">
-      <h1 class="title">Кое липсва?</h1>
-      <p class="rule">Във всеки ред и всяка колона<br>всяко е точно веднъж.</p>
+      <button id="level-btn" class="level-btn" type="button" aria-label="Избери ниво">Ниво 1 ▾</button>
+      <h1 id="title" class="title">Кое липсва?</h1>
+      <p id="rule" class="rule">Във всеки ред и всяка колона<br>всяко е точно веднъж.</p>
       <div id="grid" class="grid" role="grid" aria-label="Квадрат 3 на 3"></div>
       <p id="hint" class="hint" aria-live="polite"></p>
       <div id="options" class="options" role="group" aria-label="Възможни отговори"></div>
     </section>
   </main>
 
-  <div id="finish" class="finish" hidden>
-    <div class="finish-card">
-      <h2>Браво, Аделина!</h2>
+  <div id="finish" class="overlay" hidden>
+    <div class="overlay-card">
+      <h2 id="finish-title">Браво, Аделина!</h2>
+      <p id="finish-level" class="finish-level"></p>
       <p id="finish-stars" class="finish-stars"></p>
       <p id="finish-text" class="finish-text"></p>
       <div class="finish-buttons">
+        <button id="next-level" class="big-btn big-btn-main" type="button">➡ Ниво 2</button>
         <button id="again" class="big-btn" type="button">🔁 Още веднъж</button>
-        <a class="big-btn big-btn-alt" href="index.html">🏠 Начало</a>
+        <button id="finish-levels" class="big-btn big-btn-alt" type="button">🗂 Нива</button>
       </div>
+    </div>
+  </div>
+
+  <div id="levels" class="overlay" hidden>
+    <div class="overlay-card">
+      <button id="levels-close" class="close-btn" type="button" aria-label="Затвори">✕</button>
+      <h2>Избери ниво</h2>
+      <p class="finish-text">Колкото по-голямо е нивото, толкова повече полета липсват.</p>
+      <div id="levels-list" class="levels-list"></div>
     </div>
   </div>
 

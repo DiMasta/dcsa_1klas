@@ -88,10 +88,10 @@ button { font-family: inherit; }
 
 .card {
   /* --g е размерът на квадрата, --o на бутоните с отговорите */
-  --g: min(80vw, calc((100vh - 330px) / 1.3), 440px);
+  --g: min(80vw, calc((100vh - 380px) / 1.3), 440px);
   --o: calc(var(--g) / 3.6);
   display: grid;
-  grid-template-areas: "title" "rule" "grid" "hint" "options";
+  grid-template-areas: "level" "title" "rule" "grid" "hint" "options";
   justify-items: center;
   gap: 10px;
   padding: clamp(14px, 3vw, 26px);
@@ -102,11 +102,26 @@ button { font-family: inherit; }
 }
 
 @supports (height: 100dvh) {
-  .card { --g: min(80vw, calc((100dvh - 330px) / 1.3), 440px); }
+  .card { --g: min(80vw, calc((100dvh - 380px) / 1.3), 440px); }
 }
+
+.level-btn {
+  grid-area: level;
+  padding: 6px 16px;
+  font-size: clamp(16px, 2.6vw, 20px);
+  font-weight: 900;
+  color: #fff;
+  background: var(--navy);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 4px 0 var(--ink);
+  cursor: pointer;
+}
+.level-btn:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--ink); }
 
 .title {
   grid-area: title;
+  text-align: center;
   margin: 0;
   font-size: clamp(26px, 5vw, 40px);
   font-weight: 900;
@@ -151,7 +166,13 @@ button { font-family: inherit; }
 }
 .grid.kind-pic .cell { font-size: calc(var(--g) * 0.17); }
 
-.cell.missing {
+/* Празно поле; активното (което се попълва сега) пулсира. */
+.cell.empty {
+  background: #fffbe0;
+  color: #d9c977;
+  cursor: pointer;
+}
+.cell.empty.active {
   background: var(--bubble);
   color: var(--bad-ink);
   outline: 4px dashed var(--ink);
@@ -176,9 +197,11 @@ button { font-family: inherit; }
 
 .options {
   grid-area: options;
-  display: grid;
-  grid-template-columns: repeat(4, var(--o));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 12px;
+  max-width: calc(var(--o) * 4 + 36px);
 }
 
 .option {
@@ -210,16 +233,17 @@ button { font-family: inherit; }
     --g: min(calc(100vh - 160px), 42vw, 520px);
     --o: calc(var(--g) / 3.2);
     grid-template-areas:
+      "grid level"
       "grid title"
       "grid rule"
       "grid hint"
       "grid options";
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: auto auto auto 1fr auto;
     column-gap: clamp(20px, 4vw, 48px);
     align-items: center;
   }
-  .options { grid-template-columns: repeat(2, var(--o)); }
-  .hint { max-width: calc(var(--o) * 2 + 12px); }
+  .options { max-width: calc(var(--o) * 2 + 12px); }
+  .hint, .title { max-width: calc(var(--o) * 2 + 60px); }
 }
 
 @media (min-aspect-ratio: 6/5) and (max-height: 520px) {
@@ -228,12 +252,13 @@ button { font-family: inherit; }
   .game { padding-top: 60px; padding-bottom: 8px; }
   .card { --g: min(calc(100vh - 136px), 42vw); --o: calc(var(--g) / 2.9); gap: 6px; padding: 12px 18px; }
   .rule { display: none; }
-  .title { font-size: 24px; }
+  .title { font-size: 22px; }
+  .level-btn { padding: 3px 12px; font-size: 15px; }
   .hint { font-size: 15px; }
 }
 
-/* Край на кръга */
-.finish {
+/* Прозорци: край на нивото и избор на ниво */
+.overlay {
   position: fixed;
   inset: 0;
   z-index: 10;
@@ -243,9 +268,12 @@ button { font-family: inherit; }
   background: rgba(20, 40, 107, 0.55);
 }
 
-.finish-card {
+.overlay-card {
+  position: relative;
   max-width: 560px;
   width: 100%;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
   padding: clamp(18px, 4vw, 32px);
   text-align: center;
   background: var(--bubble);
@@ -255,11 +283,18 @@ button { font-family: inherit; }
   animation: pop-in .5s cubic-bezier(.2, 1.6, .4, 1);
 }
 
-.finish-card h2 {
+.overlay-card h2 {
   margin: 0 0 8px;
   font-size: clamp(32px, 7vw, 48px);
   font-weight: 900;
   color: var(--name);
+}
+
+.finish-level {
+  margin: 0 0 6px;
+  font-size: clamp(20px, 4vw, 26px);
+  font-weight: 900;
+  color: var(--navy);
 }
 
 .finish-stars {
@@ -295,7 +330,45 @@ button { font-family: inherit; }
   box-shadow: 4px 5px 0 var(--ink);
   cursor: pointer;
 }
-.big-btn-alt { background: #e6f1ff; }
+.big-btn-alt  { background: #e6f1ff; }
+.big-btn-main { background: #3cb54a; color: #fff; }
+
+.close-btn {
+  position: absolute;
+  top: 10px; right: 10px;
+  width: 44px; height: 44px;
+  font-size: 22px;
+  font-weight: 900;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.levels-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.level-tile {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 10px 4px;
+  color: var(--navy);
+  background: #fff;
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 4px 5px 0 var(--ink);
+  cursor: pointer;
+}
+.level-tile:active { transform: translate(3px, 4px); box-shadow: 1px 1px 0 var(--ink); }
+.level-tile.done    { background: #e3fbe5; }
+.level-tile.current { outline: 4px solid #3cb54a; outline-offset: 3px; }
+.level-num  { font-size: clamp(28px, 6vw, 38px); font-weight: 900; line-height: 1; }
+.level-sub  { font-size: 14px; font-weight: 800; color: #4a5a8a; }
+.level-best { font-size: 15px; font-weight: 900; color: var(--ink); }
 .big-btn:active { transform: translate(3px, 4px); box-shadow: 1px 1px 0 var(--ink); }
 
 /* Анимации */
@@ -320,6 +393,6 @@ button { font-family: inherit; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .grid.enter, .cell.missing, .cell.solved, .cell.conflict,
-  .option.wrong, .finish-card { animation: none; }
+  .grid.enter, .cell.empty.active, .cell.solved, .cell.conflict,
+  .option.wrong, .overlay-card { animation: none; }
 }
