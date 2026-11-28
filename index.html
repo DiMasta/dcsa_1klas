@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Математика за 1 клас</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,700;1,900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Фон: колони с цифри и знаци, разделени с вълнообразни линии -->
+  <svg id="bg" class="bg" aria-hidden="true"></svg>
+
+  <main class="welcome">
+    <!-- Балонче-звездичка; формата и точките се рисуват от js/main.js -->
+    <svg id="bubble" class="bubble" viewBox="0 0 600 500" role="img"
+         aria-label="Здравей Аделина, време е за игра!">
+      <g id="bubble-dots"></g>
+      <path id="bubble-shadow" class="bubble-shadow"></path>
+      <path id="bubble-shape" class="bubble-shape"></path>
+      <g class="bubble-text" transform="rotate(-7 300 250)">
+        <text x="300" y="186" class="line line-1">Здравей</text>
+        <text x="312" y="262" class="line line-name">Аделина,</text>
+        <text x="308" y="324" class="line line-3">време е за игра!</text>
+      </g>
+    </svg>
+  </main>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
