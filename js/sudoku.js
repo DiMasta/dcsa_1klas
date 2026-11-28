@@ -9,16 +9,24 @@
   var MAX_LEVEL = 9;
   var STORAGE_KEY = "sudoku-progress-v1";
 
-  var PICTURES = ["🍎", "🍌", "🍓", "🍇", "🍐", "⭐", "🎄", "⛄", "🎁", "🐶",
-                  "🐱", "🐰", "🦊", "🐸", "🚗", "⚽", "🌸", "🎈", "🐟", "🦋"];
+  /* Теми с картинки. tone определя цвета на фона:
+     girl – светлорозово, boy – светлосиньо, neutral – светлозелено. */
+  var THEMES = [
+    { name: "Плодове",   tone: "neutral", items: ["🍎", "🍌", "🍓", "🍇", "🍐", "🍊", "🍉", "🍒", "🍋", "🍑"] },
+    { name: "Зеленчуци", tone: "neutral", items: ["🥕", "🥦", "🍅", "🥒", "🌽", "🧅", "🥔", "🍆", "🫑", "🧄"] },
+    { name: "Коледа",    tone: "neutral", items: ["🎄", "🎅", "⛄", "🎁", "🔔", "⭐", "🦌", "🍪", "🧦", "❄️"] },
+    { name: "Великден",  tone: "neutral", items: ["🥚", "🐰", "🐣", "🌷", "🧺", "🌼", "🦋", "🐑"] },
+    { name: "Животни",   tone: "neutral", items: ["🐶", "🐱", "🦊", "🐸", "🐻", "🐼", "🦁", "🐵", "🐷", "🐮"] },
+    { name: "Принцеси",  tone: "girl",    items: ["👸", "👑", "🏰", "🦄", "🧚", "💎", "🪄", "💍", "🌹"] },
+    { name: "Кукли",     tone: "girl",    items: ["🪆", "👗", "🎀", "🧸", "👒", "👛", "👠", "💄"] },
+    { name: "Коли",      tone: "boy",     items: ["🚗", "🚕", "🚙", "🚌", "🏎️", "🚓", "🚑", "🚒", "🚜"] },
+    { name: "Футбол",    tone: "boy",     items: ["⚽", "🥅", "👟", "🏆", "🧤", "🥇", "🎽", "🏟️", "📣"] }
+  ];
   var NUMBERS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
   var $ = function (id) { return document.getElementById(id); };
   var gridEl = $("grid");
   var optionsEl = $("options");
-  var hintEl = $("hint");
-  var titleEl = $("title");
-  var ruleEl = $("rule");
   var progressEl = $("progress");
   var scoreEl = $("score");
   var levelBtn = $("level-btn");
@@ -27,6 +35,7 @@
 
   var state = null;
   var advanceTimer = null;
+  var lastTheme = null;
 
   /* ---------- Запазен напредък (само в този браузър) ---------- */
 
@@ -98,10 +107,28 @@
     return true;
   }
 
+  // Темите се редуват по вид: момичешка → момчешка → неутрална → ...
+  // (започва от случаен вид), а в рамките на вида темата е случайна, без повторение подред.
+  var TONES = ["girl", "boy", "neutral"];
+  var toneIndex = Math.floor(Math.random() * TONES.length);
+
+  function nextTheme() {
+    var tone = TONES[toneIndex++ % TONES.length];
+    var pool = THEMES.filter(function (t) { return t.tone === tone && t !== lastTheme; });
+    lastTheme = pool[Math.floor(Math.random() * pool.length)];
+    return lastTheme;
+  }
+
+  function setTone(tone) {
+    document.body.classList.remove("theme-neutral", "theme-girl", "theme-boy");
+    document.body.classList.add("theme-" + tone);
+  }
+
   function makeTask(level, index) {
     var kind = index % 2 === 0 ? "pic" : "num";
-    var source = kind === "pic" ? PICTURES : NUMBERS;
-    var symbols = pick(kind === "num" ? NUMBERS.slice(1) : PICTURES, 3);
+    var theme = kind === "pic" ? nextTheme() : null;
+    var source = kind === "pic" ? theme.items : NUMBERS;
+    var symbols = pick(kind === "num" ? NUMBERS.slice(1) : theme.items, 3);
     var square = latinSquare(symbols);
 
     var cells = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, level);
@@ -122,6 +149,7 @@
 
     return {
       kind: kind,
+      tone: theme ? theme.tone : "neutral",
       symbols: symbols,
       board: board,
       empty: empty,
@@ -145,14 +173,6 @@
 
   function renderHeader() {
     levelBtn.textContent = "Ниво " + state.level + " ▾";
-    if (state.level === 1) {
-      titleEl.textContent = "Кое липсва?";
-    } else if (state.level === MAX_LEVEL) {
-      titleEl.textContent = "Подреди цялото судоку!";
-    } else {
-      titleEl.textContent = "Попълни квадрата!";
-    }
-    ruleEl.innerHTML = "Във всеки ред и всяка колона<br>всяко е точно веднъж.";
 
     progressEl.innerHTML = "";
     for (var i = 0; i < TASKS_PER_LEVEL; i++) {
@@ -165,17 +185,6 @@
       progressEl.appendChild(dot);
     }
     scoreEl.textContent = state.stars;
-  }
-
-  function setHint(text, tone) {
-    hintEl.textContent = text;
-    hintEl.className = "hint" + (tone ? " hint-" + tone : "");
-  }
-
-  function remainingHint() {
-    var n = remaining();
-    if (state.level === 1 || n === 0) return "";
-    return n === 1 ? "Остава 1 празно" : "Остават " + n + " празни";
   }
 
   function renderTask() {
@@ -212,10 +221,10 @@
       optionsEl.appendChild(btn);
     });
 
+    setTone(task.tone);
     gridEl.classList.add("enter");
     renderHeader();
     selectNextEmpty(-1);
-    setHint(remainingHint());
   }
 
   /* ---------- Избор на празно поле ---------- */
@@ -248,7 +257,6 @@
     var r = +e.currentTarget.dataset.r, c = +e.currentTarget.dataset.c;
     if (state.task.board[r][c] !== null) return;
     setActive(r, c);
-    setHint(remainingHint());
   }
 
   /* ---------- Логика ---------- */
@@ -280,12 +288,7 @@
       btn.disabled = true;
       btn.classList.add("wrong");
       Sounds.wrong();
-      var inRow = conflicts.filter(function (x) { return x.where === "row"; })[0];
-      var inCol = conflicts.filter(function (x) { return x.where === "col"; })[0];
-      if (inRow) setHint("В този ред вече има " + sym, "bad");
-      else if (inCol) setHint("В тази колона вече има " + sym, "bad");
-      else if (foreign) setHint(sym + " го няма в квадрата. Тук са само " + task.symbols.join(" "), "bad");
-      else setHint("Така после няма да се подреди. Опитай друго!", "bad");
+      // Без текст: светват полетата, където този символ вече го има.
       flash(conflicts.map(function (x) { return cellEl(x.r, x.c); }), "conflict", 1400);
       return;
     }
@@ -300,7 +303,6 @@
     Sounds.correct();
 
     if (remaining() > 0) {
-      setHint(remainingHint(), "good");
       selectNextEmpty(r * 3 + c);
       return;
     }
@@ -312,10 +314,23 @@
     flash(Array.prototype.slice.call(gridEl.querySelectorAll(".cell")), "glow", 1100);
     var first = task.mistakes === 0;
     state.results[state.index] = first ? "first" : "later";
-    if (first) state.stars++;
-    setHint(first ? "Браво! ⭐" : "Точно така!", "good");
+    if (first) {
+      state.stars++;
+      starBurst();
+    }
     renderHeader();
     advanceTimer = setTimeout(next, 1500);
+  }
+
+  function starBurst() {
+    var box = gridEl.getBoundingClientRect();
+    var star = document.createElement("div");
+    star.className = "star-burst";
+    star.textContent = "⭐";
+    star.style.left = (box.left + box.width / 2) + "px";
+    star.style.top = (box.top + box.height / 2) + "px";
+    document.body.appendChild(star);
+    setTimeout(function () { star.remove(); }, 1200);
   }
 
   function next() {
@@ -338,7 +353,7 @@
     saveProgress();
 
     var last = level === MAX_LEVEL;
-    $("finish-title").textContent = last ? "Шампионка, Аделина!" : "Браво, Аделина!";
+    $("finish-title").textContent = last ? "Супер!" : "Браво!";
     $("finish-level").textContent = last
       ? "Мина всички " + MAX_LEVEL + " нива!"
       : "Ниво " + level + " е минато!";

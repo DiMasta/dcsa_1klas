@@ -1,9 +1,11 @@
 :root {
   --navy: #14286b;          /* тъмно син за фона */
-  --paper: #d6eaff;         /* светлосин фон */
+  --paper: #dcf5dc;         /* светлозелен фон (неутрален) */
   --bubble: #fff3a3;        /* светло жълто за балончето */
   --ink: #111111;           /* контур и текст на балончето */
-  --name: #c0262d;          /* името */
+  --name: #c0262d;          /* червено за акценти */
+  --girl: #d6246e;          /* Аделина */
+  --boy: #1f5fc0;           /* Лъчезар */
 }
 
 * { box-sizing: border-box; }
@@ -12,11 +14,17 @@ html, body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: var(--paper);
+  background: #dcf5dc;
   font-family: "Nunito", "Arial Rounded MT Bold", Arial, sans-serif;
   /* Без българските локални форми (д като g), а с познатите от буквара печатни букви. */
   font-feature-settings: "locl" 0;
 }
+
+/* Цвят на фона според темата: момичешка – розово, момчешка – синьо, неутрална – зелено. */
+body { background: var(--paper); transition: background-color .6s ease; }
+body.theme-neutral { --paper: #dcf5dc; }
+body.theme-girl    { --paper: #ffe0ee; }
+body.theme-boy     { --paper: #d6eaff; }
 
 /* ---------- Фон ---------- */
 .bg {
@@ -83,9 +91,12 @@ html, body {
   letter-spacing: 0.5px;
 }
 
-.line-1    { font-size: 64px; }
-.line-name { font-size: 76px; fill: var(--name) !important; }
-.line-3    { font-size: 45px; }
+.line-1    { font-size: 58px; }
+.line-name { font-size: 64px; }
+.line-3    { font-size: 42px; }
+.bubble-text .name-girl { fill: var(--girl); }
+.bubble-text .name-boy  { fill: var(--boy); }
+.bubble-text .and       { fill: var(--ink); font-size: 50px; }
 
 @keyframes pop {
   0%   { transform: scale(0.2) rotate(-12deg); opacity: 0; }

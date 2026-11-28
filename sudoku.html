@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/sudoku.css">
 </head>
-<body>
+<body class="theme-neutral">
   <svg id="bg" class="bg" aria-hidden="true"></svg>
 
   <header class="topbar">
@@ -22,17 +22,14 @@
   <main class="game">
     <section class="card">
       <button id="level-btn" class="level-btn" type="button" aria-label="Избери ниво">Ниво 1 ▾</button>
-      <h1 id="title" class="title">Кое липсва?</h1>
-      <p id="rule" class="rule">Във всеки ред и всяка колона<br>всяко е точно веднъж.</p>
       <div id="grid" class="grid" role="grid" aria-label="Квадрат 3 на 3"></div>
-      <p id="hint" class="hint" aria-live="polite"></p>
       <div id="options" class="options" role="group" aria-label="Възможни отговори"></div>
     </section>
   </main>
 
   <div id="finish" class="overlay" hidden>
     <div class="overlay-card">
-      <h2 id="finish-title">Браво, Аделина!</h2>
+      <h2 id="finish-title">Браво!</h2>
       <p id="finish-level" class="finish-level"></p>
       <p id="finish-stars" class="finish-stars"></p>
       <p id="finish-text" class="finish-text"></p>
