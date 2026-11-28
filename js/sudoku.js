@@ -322,11 +322,23 @@
     advanceTimer = setTimeout(next, 1500);
   }
 
+  // Векторна звезда (SVG) – остра при всякакъв размер и плътност на екрана.
+  var STAR_SVG =
+    '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+      '<defs><linearGradient id="star-fill" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#fff176"/><stop offset=".55" stop-color="#ffcd1f"/>' +
+        '<stop offset="1" stop-color="#ff9f00"/></linearGradient></defs>' +
+      '<polygon points="50.0,7.0 61.5,37.2 93.7,38.8 68.5,59.0 77.0,90.2 50.0,72.5 23.0,90.2 31.5,59.0 6.3,38.8 38.5,37.2" fill="url(#star-fill)" ' +
+        'stroke="#111" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<path d="M37 34 Q42 26 48 22" fill="none" stroke="#fff" stroke-width="4" ' +
+        'stroke-linecap="round" opacity=".85"/>' +
+    '</svg>';
+
   function starBurst() {
     var box = gridEl.getBoundingClientRect();
     var star = document.createElement("div");
     star.className = "star-burst";
-    star.textContent = "⭐";
+    star.innerHTML = STAR_SVG;
     star.style.left = (box.left + box.width / 2) + "px";
     star.style.top = (box.top + box.height / 2) + "px";
     document.body.appendChild(star);
