@@ -1,6 +1,6 @@
 :root {
   --navy: #14286b;          /* тъмно син за фона */
-  --paper: #f7f9ff;         /* светъл фон */
+  --paper: #d6eaff;         /* светлосин фон */
   --bubble: #fff3a3;        /* светло жълто за балончето */
   --ink: #111111;           /* контур и текст на балончето */
   --name: #c0262d;          /* името */
@@ -13,7 +13,9 @@ html, body {
   height: 100%;
   overflow: hidden;
   background: var(--paper);
-  font-family: "Rubik", "Arial Rounded MT Bold", Arial, sans-serif;
+  font-family: "Nunito", "Arial Rounded MT Bold", Arial, sans-serif;
+  /* Без българските локални форми (д като g), а с познатите от буквара печатни букви. */
+  font-feature-settings: "locl" 0;
 }
 
 /* ---------- Фон ---------- */
@@ -27,8 +29,8 @@ html, body {
 
 .bg .sym {
   fill: var(--navy);
-  font-family: "Rubik", Arial, sans-serif;
-  font-weight: 700;
+  font-family: "Nunito", Arial, sans-serif;
+  font-weight: 800;
   text-anchor: middle;
   dominant-baseline: central;
 }
@@ -73,9 +75,9 @@ html, body {
 .bubble-dots circle { fill: var(--ink); }
 
 .bubble-text .line {
-  font-family: "Rubik", Arial, sans-serif;
+  font-family: "Nunito", Arial, sans-serif;
   font-weight: 900;
-  font-style: italic;
+  font-feature-settings: "locl" 0;
   fill: var(--ink);
   text-anchor: middle;
   letter-spacing: 0.5px;
