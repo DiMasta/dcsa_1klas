@@ -1,5 +1,6 @@
 /* Судоку 3×3 на нива: на ниво N липсват N полета (ниво 9 – целият квадрат).
-   Задачите се редуват – с картинки и с числа. Всяко ниво е 10 задачи.
+   Задачите се редуват: картинки → цифри → картинки → букви → картинки → ...
+   Всяко ниво е 10 задачи. Темите и съдържанието са в js/content.js.
    Отговорът се приема, ако спазва правилото (всяко точно веднъж в ред и колона)
    и квадратът още може да се довърши – така всяко вярно подреждане се зачита. */
 (function () {
@@ -9,20 +10,8 @@
   var MAX_LEVEL = 9;
   var STORAGE_KEY = "sudoku-progress-v1";
 
-  /* Теми с картинки. tone определя цвета на фона:
-     girl – светлорозово, boy – светлосиньо, neutral – светлозелено. */
-  var THEMES = [
-    { name: "Плодове",   tone: "neutral", items: ["🍎", "🍌", "🍓", "🍇", "🍐", "🍊", "🍉", "🍒", "🍋", "🍑"] },
-    { name: "Зеленчуци", tone: "neutral", items: ["🥕", "🥦", "🍅", "🥒", "🌽", "🧅", "🥔", "🍆", "🫑", "🧄"] },
-    { name: "Коледа",    tone: "neutral", items: ["🎄", "🎅", "⛄", "🎁", "🔔", "⭐", "🦌", "🍪", "🧦", "❄️"] },
-    { name: "Великден",  tone: "neutral", items: ["🥚", "🐰", "🐣", "🌷", "🧺", "🌼", "🦋", "🐑"] },
-    { name: "Животни",   tone: "neutral", items: ["🐶", "🐱", "🦊", "🐸", "🐻", "🐼", "🦁", "🐵", "🐷", "🐮"] },
-    { name: "Принцеси",  tone: "girl",    items: ["👸", "👑", "🏰", "🦄", "🧚", "💎", "🪄", "💍", "🌹"] },
-    { name: "Кукли",     tone: "girl",    items: ["🪆", "👗", "🎀", "🧸", "👒", "👛", "👠", "💄"] },
-    { name: "Коли",      tone: "boy",     items: ["🚗", "🚕", "🚙", "🚌", "🏎️", "🚓", "🚑", "🚒", "🚜"] },
-    { name: "Футбол",    tone: "boy",     items: ["⚽", "🥅", "👟", "🏆", "🧤", "🥇", "🎽", "🏟️", "📣"] }
-  ];
-  var NUMBERS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+  var THEMES = Content.THEMES;
+  var MIX = "mix"; // всички теми, на смени
 
   var $ = function (id) { return document.getElementById(id); };
   var gridEl = $("grid");
@@ -32,6 +21,8 @@
   var levelBtn = $("level-btn");
   var finishEl = $("finish");
   var levelsEl = $("levels");
+  var themesEl = $("themes");
+  var themeBtn = $("theme-btn");
 
   var state = null;
   var advanceTimer = null;
@@ -42,9 +33,13 @@
   function loadProgress() {
     try {
       var data = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (data && typeof data.level === "number") return data;
+      if (data && typeof data.level === "number") {
+        if (!data.best) data.best = {};
+        if (!data.theme) data.theme = MIX;
+        return data;
+      }
     } catch (e) { /* няма достъп до хранилището */ }
-    return { level: 1, best: {} };
+    return { level: 1, best: {}, theme: MIX };
   }
 
   function saveProgress() {
@@ -112,7 +107,13 @@
   var TONES = ["girl", "boy", "neutral"];
   var toneIndex = Math.floor(Math.random() * TONES.length);
 
+  function themeById(id) {
+    return THEMES.filter(function (t) { return t.id === id; })[0] || null;
+  }
+
   function nextTheme() {
+    var chosen = themeById(progress.theme);
+    if (chosen) return chosen;
     var tone = TONES[toneIndex++ % TONES.length];
     var pool = THEMES.filter(function (t) { return t.tone === tone && t !== lastTheme; });
     lastTheme = pool[Math.floor(Math.random() * pool.length)];
@@ -124,11 +125,23 @@
     document.body.classList.add("theme-" + tone);
   }
 
+  // Картинки на четните задачи; между тях последователно цифри и букви.
+  function kindFor(index) {
+    if (index % 2 === 0) return "pic";
+    return ((index - 1) / 2) % 2 === 0 ? "num" : "let";
+  }
+
   function makeTask(level, index) {
-    var kind = index % 2 === 0 ? "pic" : "num";
+    var kind = kindFor(index);
     var theme = kind === "pic" ? nextTheme() : null;
-    var source = kind === "pic" ? theme.items : NUMBERS;
-    var symbols = pick(kind === "num" ? NUMBERS.slice(1) : theme.items, 3);
+    var source = kind === "pic" ? theme.items : kind === "num" ? Content.NUMBERS : Content.LETTERS;
+    var symbols;
+    if (theme && theme.always) {
+      // Напр. българското знаме винаги участва в темата „Знамена“.
+      symbols = shuffle([theme.always].concat(pick(source, 2, [theme.always])));
+    } else {
+      symbols = pick(source, 3);
+    }
     var square = latinSquare(symbols);
 
     var cells = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, level);
@@ -173,6 +186,7 @@
 
   function renderHeader() {
     levelBtn.textContent = "Ниво " + state.level + " ▾";
+    renderThemeButton();
 
     progressEl.innerHTML = "";
     for (var i = 0; i < TASKS_PER_LEVEL; i++) {
@@ -206,7 +220,7 @@
           cell.textContent = "?";
           cell.addEventListener("click", onCellClick);
         } else {
-          cell.textContent = task.board[r][c];
+          Content.render(cell, task.board[r][c]);
         }
         gridEl.appendChild(cell);
       }
@@ -216,7 +230,7 @@
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "option";
-      btn.textContent = sym;
+      Content.render(btn, sym);
       btn.addEventListener("click", function () { choose(sym, btn); });
       optionsEl.appendChild(btn);
     });
@@ -296,7 +310,7 @@
     // Вярно
     board[r][c] = sym;
     var cell = cellEl(r, c);
-    cell.textContent = sym;
+    Content.render(cell, sym);
     cell.classList.remove("empty", "active");
     cell.classList.add("solved");
     cell.removeEventListener("click", onCellClick);
@@ -322,23 +336,11 @@
     advanceTimer = setTimeout(next, 1500);
   }
 
-  // Векторна звезда (SVG) – остра при всякакъв размер и плътност на екрана.
-  var STAR_SVG =
-    '<svg viewBox="0 0 100 100" aria-hidden="true">' +
-      '<defs><linearGradient id="star-fill" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0" stop-color="#fff176"/><stop offset=".55" stop-color="#ffcd1f"/>' +
-        '<stop offset="1" stop-color="#ff9f00"/></linearGradient></defs>' +
-      '<polygon points="50.0,7.0 61.5,37.2 93.7,38.8 68.5,59.0 77.0,90.2 50.0,72.5 23.0,90.2 31.5,59.0 6.3,38.8 38.5,37.2" fill="url(#star-fill)" ' +
-        'stroke="#111" stroke-width="4.5" stroke-linejoin="round"/>' +
-      '<path d="M37 34 Q42 26 48 22" fill="none" stroke="#fff" stroke-width="4" ' +
-        'stroke-linecap="round" opacity=".85"/>' +
-    '</svg>';
-
   function starBurst() {
     var box = gridEl.getBoundingClientRect();
     var star = document.createElement("div");
     star.className = "star-burst";
-    star.innerHTML = STAR_SVG;
+    star.innerHTML = Content.star();
     star.style.left = (box.left + box.width / 2) + "px";
     star.style.top = (box.top + box.height / 2) + "px";
     document.body.appendChild(star);
@@ -369,8 +371,9 @@
     $("finish-level").textContent = last
       ? "Мина всички " + MAX_LEVEL + " нива!"
       : "Ниво " + level + " е минато!";
-    $("finish-stars").textContent = stars > 0 ? new Array(stars + 1).join("⭐") : "💪";
-    $("finish-text").textContent = stars + " от " + TASKS_PER_LEVEL + " задачи – от първия път.";
+    var starsHtml = "";
+    for (var i = 0; i < stars; i++) starsHtml += Content.star();
+    $("finish-stars").innerHTML = stars > 0 ? starsHtml : '<span class="finish-muscle">💪</span>';
     var nextBtn = $("next-level");
     nextBtn.hidden = last;
     nextBtn.textContent = "➡ Ниво " + (level + 1);
@@ -382,6 +385,7 @@
     clearTimeout(advanceTimer);
     finishEl.hidden = true;
     levelsEl.hidden = true;
+    themesEl.hidden = true;
     state = {
       level: level,
       index: 0,
@@ -405,10 +409,9 @@
       if (n === state.level) b.classList.add("current");
       var best = progress.best[n];
       if (best !== undefined) b.classList.add("done");
-      b.innerHTML =
-        '<span class="level-num">' + n + "</span>" +
-        '<span class="level-sub">' + (n === MAX_LEVEL ? "цялото" : n + " ?") + "</span>" +
-        '<span class="level-best">' + (best !== undefined ? "⭐ " + best : "&nbsp;") + "</span>";
+      // Неиграно ниво: само номерът в средата. Играно: номер и звезди отдолу.
+      b.innerHTML = '<span class="level-num">' + n + "</span>" +
+        (best !== undefined ? '<span class="level-best">' + Content.star() + best + "</span>" : "");
       b.addEventListener("click", startLevel.bind(null, n));
       list.appendChild(b);
     }
@@ -425,17 +428,64 @@
 
   // Изтрива запазения напредък и започва от ниво 1 (с потвърждение, за да не стане случайно).
   function resetProgress() {
-    progress = { level: 1, best: {} };
+    progress = { level: 1, best: {}, theme: progress.theme };
     saveProgress();
     showResetQuestion(false);
     startLevel(1);
   }
 
+  /* ---------- Избор на тема ---------- */
+
+  function renderThemeButton() {
+    var chosen = themeById(progress.theme);
+    themeBtn.innerHTML = '<span class="theme-icon"></span><span class="theme-caret">▾</span>';
+    var icon = themeBtn.firstChild;
+    if (chosen) Content.render(icon, chosen.items[0]);
+    else icon.textContent = "🎨";
+  }
+
+  function themeTile(id, name, iconItem, tone) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "theme-tile tone-" + tone;
+    if (progress.theme === id) b.classList.add("current");
+    b.innerHTML = '<span class="theme-tile-icon"></span><span class="theme-tile-name"></span>';
+    if (iconItem) Content.render(b.firstChild, iconItem);
+    else b.firstChild.textContent = "🎨";
+    b.lastChild.textContent = name;
+    b.addEventListener("click", function () { chooseTheme(id); });
+    return b;
+  }
+
+  function openThemes() {
+    var list = $("themes-list");
+    list.innerHTML = "";
+    list.appendChild(themeTile(MIX, "Всички", null, "mix"));
+    THEMES.forEach(function (t) { list.appendChild(themeTile(t.id, t.name, t.items[0], t.tone)); });
+    themesEl.hidden = false;
+  }
+
+  function chooseTheme(id) {
+    progress.theme = id;
+    saveProgress();
+    themesEl.hidden = true;
+    renderThemeButton();
+    // Ако сега е задача с картинки и още не е решена, сменяме я веднага с новата тема.
+    if (state.task.kind === "pic" && !state.locked) {
+      state.task = makeTask(state.level, state.index);
+      renderTask();
+    }
+  }
+
+  $("score-star").innerHTML = Content.star();
+  themeBtn.addEventListener("click", openThemes);
+  document.querySelectorAll("[data-close]").forEach(function (btn) {
+    btn.addEventListener("click", function () { $(btn.dataset.close).hidden = true; });
+  });
   levelBtn.addEventListener("click", openLevels);
   $("reset").addEventListener("click", function () { showResetQuestion(true); });
   $("reset-no").addEventListener("click", function () { showResetQuestion(false); });
   $("reset-yes").addEventListener("click", resetProgress);
-  $("levels-close").addEventListener("click", function () { levelsEl.hidden = true; });
   $("again").addEventListener("click", function () { startLevel(state.level); });
   $("next-level").addEventListener("click", function () { startLevel(Math.min(MAX_LEVEL, state.level + 1)); });
   $("finish-levels").addEventListener("click", function () { finishEl.hidden = true; openLevels(); });

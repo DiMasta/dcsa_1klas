@@ -14,6 +14,17 @@ button { font-family: inherit; }
 /* По време на играта фонът е по-блед, за да не разсейва. */
 .bg { opacity: 0.25; }
 
+/* Общата звезда */
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.star-icon { display: inline-block; width: 1em; height: 1em; vertical-align: -0.12em; flex: none; }
+.score-star { display: inline-flex; }
+.score-star .star-icon { width: 1.25em; height: 1.25em; }
+
+/* Знамена и собствени картинки в полетата и бутоните */
+.cell svg.flag   { width: 74%; height: auto; display: block; }
+.option svg.flag { width: 80%; height: auto; display: block; }
+img.pic { width: 80%; height: 80%; object-fit: contain; display: block; }
+
 /* Горна лента */
 .topbar {
   position: fixed;
@@ -110,7 +121,6 @@ button { font-family: inherit; }
 }
 
 .level-btn {
-  grid-area: level;
   padding: 6px 16px;
   font-size: clamp(16px, 2.6vw, 20px);
   font-weight: 900;
@@ -122,6 +132,23 @@ button { font-family: inherit; }
   cursor: pointer;
 }
 .level-btn:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+
+.card-head {
+  grid-area: level;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+.theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  background: #fff;
+}
+.theme-icon { display: grid; place-items: center; font-size: 1.25em; line-height: 1; }
+.theme-icon svg.flag { width: 1.6em; height: auto; display: block; }
 
 .grid {
   grid-area: grid;
@@ -243,6 +270,7 @@ button { font-family: inherit; }
   .game { padding-top: 60px; padding-bottom: 8px; }
   .card { --g: min(calc(100vh - 136px), 42vw); --o: calc(var(--g) / 2.9); gap: 6px; padding: 12px 18px; }
   .level-btn { padding: 3px 12px; font-size: 15px; }
+  .card-head { flex-direction: column; gap: 6px; }
 }
 
 /* Прозорци: край на нивото и избор на ниво */
@@ -286,10 +314,12 @@ button { font-family: inherit; }
 }
 
 .finish-stars {
-  margin: 0 0 8px;
-  font-size: clamp(26px, 6vw, 38px);
-  letter-spacing: 2px;
-  word-break: break-all;
+  margin: 6px 0 18px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  font-size: clamp(30px, 7vw, 44px);
 }
 
 .finish-text {
@@ -354,8 +384,10 @@ button { font-family: inherit; }
 .level-tile {
   display: grid;
   justify-items: center;
-  gap: 2px;
-  padding: 10px 4px;
+  align-content: center;
+  gap: 6px;
+  min-height: clamp(84px, 20vw, 108px);
+  padding: 8px 4px;
   color: var(--navy);
   background: #fff;
   border: 4px solid var(--ink);
@@ -366,9 +398,53 @@ button { font-family: inherit; }
 .level-tile:active { transform: translate(3px, 4px); box-shadow: 1px 1px 0 var(--ink); }
 .level-tile.done    { background: #e3fbe5; }
 .level-tile.current { border-color: #2f9e3f; border-width: 5px; box-shadow: 4px 5px 0 #2f9e3f; }
-.level-num  { font-size: clamp(28px, 6vw, 38px); font-weight: 900; line-height: 1; }
-.level-sub  { font-size: 14px; font-weight: 800; color: #4a5a8a; }
-.level-best { font-size: 15px; font-weight: 900; color: var(--ink); }
+.level-num  { font-size: clamp(30px, 7vw, 42px); font-weight: 900; line-height: 1; }
+.level-best {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: clamp(16px, 3.6vw, 20px);
+  font-weight: 900;
+  color: var(--ink);
+}
+.level-best .star-icon { width: 1.3em; height: 1.3em; }
+
+/* Избор на тема */
+.overlay-wide { max-width: 720px; }
+.themes-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(28%, 120px), 1fr));
+  gap: 12px;
+}
+.theme-tile {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  min-height: 96px;
+  padding: 10px 4px;
+  color: var(--navy);
+  background: #fff;
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 4px 5px 0 var(--ink);
+  cursor: pointer;
+}
+.theme-tile:active { transform: translate(3px, 4px); box-shadow: 1px 1px 0 var(--ink); }
+.theme-tile.tone-girl    { background: #ffe0ee; }
+.theme-tile.tone-boy     { background: #d6eaff; }
+.theme-tile.tone-neutral { background: #dcf5dc; }
+.theme-tile.tone-mix     { background: #fff; }
+.theme-tile.current { border-color: #2f9e3f; border-width: 5px; box-shadow: 4px 5px 0 #2f9e3f; }
+.theme-tile-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 40px;
+  font-size: 38px;
+  line-height: 1;
+}
+.theme-tile-name { font-size: clamp(13px, 2.8vw, 16px); font-weight: 900; line-height: 1.15; }
 .big-btn:active { transform: translate(3px, 4px); box-shadow: 1px 1px 0 var(--ink); }
 
 /* Звезда при решено от първия път */
@@ -380,10 +456,9 @@ button { font-family: inherit; }
   height: min(55vw, 260px);
   pointer-events: none;
   transform: translate(-50%, -50%);
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .25));
   animation: star-burst 1.1s ease-out forwards;
 }
-.star-burst svg { display: block; width: 100%; height: 100%; }
+.star-burst .star-icon { display: block; width: 100%; height: 100%; }
 @keyframes star-burst {
   0%   { transform: translate(-50%, -50%) scale(.15) rotate(-40deg); opacity: 0; }
   30%  { transform: translate(-50%, -50%) scale(1) rotate(8deg);      opacity: 1; }
