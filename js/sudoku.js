@@ -11,7 +11,7 @@
   var STORAGE_KEY = "sudoku-progress-v1";
 
   var THEMES = Content.THEMES;
-  var MIX = "mix"; // всички теми, на смени
+  var STAR_DELAY = 450;   // звездата се появява малко след последния отговор
 
   var $ = function (id) { return document.getElementById(id); };
   var gridEl = $("grid");
@@ -21,7 +21,6 @@
   var levelBtn = $("level-btn");
   var finishEl = $("finish");
   var levelsEl = $("levels");
-  var themesEl = $("themes");
   var themeBtn = $("theme-btn");
 
   var state = null;
@@ -34,12 +33,10 @@
     try {
       var data = JSON.parse(localStorage.getItem(STORAGE_KEY));
       if (data && typeof data.level === "number") {
-        if (!data.best) data.best = {};
-        if (!data.theme) data.theme = MIX;
-        return data;
+        return { level: data.level, best: data.best || {} };
       }
     } catch (e) { /* няма достъп до хранилището */ }
-    return { level: 1, best: {}, theme: MIX };
+    return { level: 1, best: {} };
   }
 
   function saveProgress() {
@@ -107,13 +104,9 @@
   var TONES = ["girl", "boy", "neutral"];
   var toneIndex = Math.floor(Math.random() * TONES.length);
 
-  function themeById(id) {
-    return THEMES.filter(function (t) { return t.id === id; })[0] || null;
-  }
-
+  // Ако с бутона е избрана тема за нивото, всички картинки в нивото са от нея.
   function nextTheme() {
-    var chosen = themeById(progress.theme);
-    if (chosen) return chosen;
+    if (state && state.levelTheme) return state.levelTheme;
     var tone = TONES[toneIndex++ % TONES.length];
     var pool = THEMES.filter(function (t) { return t.tone === tone && t !== lastTheme; });
     lastTheme = pool[Math.floor(Math.random() * pool.length)];
@@ -162,6 +155,7 @@
 
     return {
       kind: kind,
+      theme: theme,
       tone: theme ? theme.tone : "neutral",
       symbols: symbols,
       board: board,
@@ -330,10 +324,11 @@
     state.results[state.index] = first ? "first" : "later";
     if (first) {
       state.stars++;
-      starBurst();
+      // Първо се вижда избраният отговор, после идва звездата.
+      setTimeout(starBurst, STAR_DELAY);
     }
     renderHeader();
-    advanceTimer = setTimeout(next, 1500);
+    advanceTimer = setTimeout(next, first ? STAR_DELAY + 1300 : 1500);
   }
 
   function starBurst() {
@@ -385,15 +380,16 @@
     clearTimeout(advanceTimer);
     finishEl.hidden = true;
     levelsEl.hidden = true;
-    themesEl.hidden = true;
     state = {
       level: level,
       index: 0,
       stars: 0,
       results: [],
       locked: false,
-      task: makeTask(level, 0)
+      levelTheme: null,   // ново ниво – темите пак се редуват
+      task: null
     };
+    state.task = makeTask(level, 0);
     renderTask();
   }
 
@@ -428,57 +424,41 @@
 
   // Изтрива запазения напредък и започва от ниво 1 (с потвърждение, за да не стане случайно).
   function resetProgress() {
-    progress = { level: 1, best: {}, theme: progress.theme };
+    progress = { level: 1, best: {} };
     saveProgress();
     showResetQuestion(false);
     startLevel(1);
   }
 
-  /* ---------- Избор на тема ---------- */
+  /* ---------- Смяна на темата ---------- */
 
+  // Бутонът показва темата на картинките в момента (🎨 – когато темите се редуват).
   function renderThemeButton() {
-    var chosen = themeById(progress.theme);
-    themeBtn.innerHTML = '<span class="theme-icon"></span><span class="theme-caret">▾</span>';
+    var theme = state.levelTheme || (state.task && state.task.theme);
+    themeBtn.innerHTML = '<span class="theme-icon"></span><span class="theme-dice">🎲</span>';
     var icon = themeBtn.firstChild;
-    if (chosen) Content.render(icon, chosen.items[0]);
+    if (theme) Content.render(icon, theme.items[0]);
     else icon.textContent = "🎨";
   }
 
-  function themeTile(id, name, iconItem, tone) {
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "theme-tile tone-" + tone;
-    if (progress.theme === id) b.classList.add("current");
-    b.innerHTML = '<span class="theme-tile-icon"></span><span class="theme-tile-name"></span>';
-    if (iconItem) Content.render(b.firstChild, iconItem);
-    else b.firstChild.textContent = "🎨";
-    b.lastChild.textContent = name;
-    b.addEventListener("click", function () { chooseTheme(id); });
-    return b;
-  }
-
-  function openThemes() {
-    var list = $("themes-list");
-    list.innerHTML = "";
-    list.appendChild(themeTile(MIX, "Всички", null, "mix"));
-    THEMES.forEach(function (t) { list.appendChild(themeTile(t.id, t.name, t.items[0], t.tone)); });
-    themesEl.hidden = false;
-  }
-
-  function chooseTheme(id) {
-    progress.theme = id;
-    saveProgress();
-    themesEl.hidden = true;
-    renderThemeButton();
-    // Ако сега е задача с картинки и още не е решена, сменяме я веднага с новата тема.
+  // Всяко натискане зарежда случайна друга тема за картинките до края на нивото.
+  function randomTheme() {
+    var current = state.levelTheme || (state.task && state.task.theme);
+    var pool = THEMES.filter(function (t) { return t !== current; });
+    state.levelTheme = pool[Math.floor(Math.random() * pool.length)];
     if (state.task.kind === "pic" && !state.locked) {
       state.task = makeTask(state.level, state.index);
       renderTask();
+    } else {
+      renderThemeButton();
     }
+    themeBtn.classList.remove("spin");
+    void themeBtn.offsetWidth; // рестарт на анимацията
+    themeBtn.classList.add("spin");
   }
 
   $("score-star").innerHTML = Content.star();
-  themeBtn.addEventListener("click", openThemes);
+  themeBtn.addEventListener("click", randomTheme);
   document.querySelectorAll("[data-close]").forEach(function (btn) {
     btn.addEventListener("click", function () { $(btn.dataset.close).hidden = true; });
   });
