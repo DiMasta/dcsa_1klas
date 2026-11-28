@@ -11,6 +11,9 @@
 
 button { font-family: inherit; }
 
+/* По време на играта фонът е по-блед, за да не разсейва. */
+.bg { opacity: 0.28; }
+
 /* Горна лента */
 .topbar {
   position: fixed;
