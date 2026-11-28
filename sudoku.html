@@ -22,7 +22,9 @@
   <main class="game">
     <section class="card">
       <button id="level-btn" class="level-btn" type="button" aria-label="Избери ниво">Ниво 1 ▾</button>
+      <div class="divider divider-top" aria-hidden="true"></div>
       <div id="grid" class="grid" role="grid" aria-label="Квадрат 3 на 3"></div>
+      <div class="divider divider-bottom" aria-hidden="true"></div>
       <div id="options" class="options" role="group" aria-label="Възможни отговори"></div>
     </section>
   </main>
@@ -47,6 +49,12 @@
       <h2>Избери ниво</h2>
       <p class="finish-text">Колкото по-голямо е нивото, толкова повече полета липсват.</p>
       <div id="levels-list" class="levels-list"></div>
+      <div class="reset-area">
+        <button id="reset" class="big-btn big-btn-small big-btn-alt" type="button">🔄 Започни отначало</button>
+        <p id="reset-question" class="reset-question" hidden>Да изтрия ли звездите и да започна от ниво 1?</p>
+        <button id="reset-yes" class="big-btn big-btn-small big-btn-danger" type="button" hidden>Да</button>
+        <button id="reset-no" class="big-btn big-btn-small" type="button" hidden>Не</button>
+      </div>
     </div>
   </div>
 

@@ -88,10 +88,10 @@ button { font-family: inherit; }
 
 .card {
   /* --g е размерът на квадрата, --o на бутоните с отговорите */
-  --g: min(84vw, calc((100vh - 260px) / 1.25), 480px);
+  --g: min(84vw, calc((100vh - 320px) / 1.25), 480px);
   --o: calc((var(--g) - 36px) / 4);
   display: grid;
-  grid-template-areas: "level" "grid" "options";
+  grid-template-areas: "level" "div-top" "grid" "div-bottom" "options";
   gap: 14px;
   justify-items: center;
   gap: 10px;
@@ -103,7 +103,7 @@ button { font-family: inherit; }
 }
 
 @supports (height: 100dvh) {
-  .card { --g: min(84vw, calc((100dvh - 260px) / 1.25), 480px); }
+  .card { --g: min(84vw, calc((100dvh - 320px) / 1.25), 480px); }
 }
 
 .level-btn {
@@ -202,17 +202,33 @@ button { font-family: inherit; }
 .option.wrong { background: var(--bad); opacity: .45; box-shadow: none; cursor: default; animation: shake .45s; }
 .option.right { background: var(--good); transform: scale(1.1); }
 
+/* Вълнообразни разделители над и под судокото (на широк екран – вертикален между квадрата и отговорите). */
+.divider {
+  width: 100%;
+  height: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='14' viewBox='0 0 40 14'%3E%3Cpath d='M0 7 Q10 0 20 7 T40 7' fill='none' stroke='%2314286b' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x center;
+}
+.divider-top    { grid-area: div-top; }
+.divider-bottom { grid-area: div-bottom; }
+
 /* Широк екран (компютър, таблет или телефон хоризонтално): квадратът е вляво. */
 @media (min-aspect-ratio: 6/5) {
   .card {
     --g: min(calc(100vh - 150px), 46vw, 560px);
     --o: calc(var(--g) / 3.2);
     grid-template-areas:
-      "grid level"
-      "grid options";
+      "grid div-bottom level"
+      "grid div-bottom options";
     grid-template-rows: auto 1fr;
-    column-gap: clamp(20px, 4vw, 48px);
+    column-gap: clamp(16px, 3vw, 36px);
     align-items: center;
+  }
+  .divider-top { display: none; }
+  .divider-bottom {
+    width: 14px;
+    height: auto;
+    align-self: stretch;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='40' viewBox='0 0 14 40'%3E%3Cpath d='M7 0 Q0 10 7 20 T7 40' fill='none' stroke='%2314286b' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") repeat-y center;
   }
   .options { max-width: calc(var(--o) * 2 + 12px); }
   .options { align-self: center; }
@@ -314,6 +330,18 @@ button { font-family: inherit; }
   cursor: pointer;
 }
 
+.reset-area {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+}
+.reset-question { margin: 0; width: 100%; font-size: 18px; font-weight: 900; color: var(--bad-ink); }
+.big-btn-danger { background: #ffd0d0; }
+.big-btn-small  { padding: 10px 18px; font-size: clamp(16px, 3vw, 20px); }
+
 .levels-list {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -334,7 +362,7 @@ button { font-family: inherit; }
 }
 .level-tile:active { transform: translate(3px, 4px); box-shadow: 1px 1px 0 var(--ink); }
 .level-tile.done    { background: #e3fbe5; }
-.level-tile.current { outline: 4px solid #3cb54a; outline-offset: 3px; }
+.level-tile.current { border-color: #2f9e3f; border-width: 5px; box-shadow: 4px 5px 0 #2f9e3f; }
 .level-num  { font-size: clamp(28px, 6vw, 38px); font-weight: 900; line-height: 1; }
 .level-sub  { font-size: 14px; font-weight: 800; color: #4a5a8a; }
 .level-best { font-size: 15px; font-weight: 900; color: var(--ink); }

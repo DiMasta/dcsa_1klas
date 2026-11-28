@@ -400,10 +400,29 @@
       b.addEventListener("click", startLevel.bind(null, n));
       list.appendChild(b);
     }
+    showResetQuestion(false);
     levelsEl.hidden = false;
   }
 
+  function showResetQuestion(show) {
+    $("reset").hidden = show;
+    $("reset-question").hidden = !show;
+    $("reset-yes").hidden = !show;
+    $("reset-no").hidden = !show;
+  }
+
+  // Изтрива запазения напредък и започва от ниво 1 (с потвърждение, за да не стане случайно).
+  function resetProgress() {
+    progress = { level: 1, best: {} };
+    saveProgress();
+    showResetQuestion(false);
+    startLevel(1);
+  }
+
   levelBtn.addEventListener("click", openLevels);
+  $("reset").addEventListener("click", function () { showResetQuestion(true); });
+  $("reset-no").addEventListener("click", function () { showResetQuestion(false); });
+  $("reset-yes").addEventListener("click", resetProgress);
   $("levels-close").addEventListener("click", function () { levelsEl.hidden = true; });
   $("again").addEventListener("click", function () { startLevel(state.level); });
   $("next-level").addEventListener("click", function () { startLevel(Math.min(MAX_LEVEL, state.level + 1)); });
