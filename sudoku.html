@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Судоку – Кое липсва?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/sudoku.css">
+</head>
+<body>
+  <svg id="bg" class="bg" aria-hidden="true"></svg>
+
+  <header class="topbar">
+    <a class="round-btn" href="index.html" aria-label="Към началото">🏠</a>
+    <div id="progress" class="progress" aria-label="Задачи"></div>
+    <div class="score" aria-label="Звезди"><span>⭐</span><span id="score">0</span></div>
+  </header>
+
+  <main class="game">
+    <section class="card">
+      <h1 class="title">Кое липсва?</h1>
+      <p class="rule">Във всеки ред и всяка колона<br>всяко е точно веднъж.</p>
+      <div id="grid" class="grid" role="grid" aria-label="Квадрат 3 на 3"></div>
+      <p id="hint" class="hint" aria-live="polite"></p>
+      <div id="options" class="options" role="group" aria-label="Възможни отговори"></div>
+    </section>
+  </main>
+
+  <div id="finish" class="finish" hidden>
+    <div class="finish-card">
+      <h2>Браво, Аделина!</h2>
+      <p id="finish-stars" class="finish-stars"></p>
+      <p id="finish-text" class="finish-text"></p>
+      <div class="finish-buttons">
+        <button id="again" class="big-btn" type="button">🔁 Още веднъж</button>
+        <a class="big-btn big-btn-alt" href="index.html">🏠 Начало</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/background.js"></script>
+  <script src="js/sounds.js"></script>
+  <script src="js/sudoku.js"></script>
+</body>
+</html>
