@@ -2,6 +2,7 @@
    Елемент от тема може да бъде:
      - емоджи, напр. "🍎";
      - "flag:bg" – знаме, нарисувано тук като SVG;
+     - "svg:puppy1" – собствен герой, нарисуван в js/characters.js;
      - "img:img/pes-patrul/chase.png" – собствена картинка (файл в хранилището). */
 window.Content = (function () {
   "use strict";
@@ -73,9 +74,22 @@ window.Content = (function () {
       '<rect x="0.3" y="0.3" width="29.4" height="19.4" fill="none" stroke="#14286b" stroke-width="0.6"/></svg>';
   }
 
-  /* Слага елемент (емоджи, знаме или картинка) в даден HTML елемент. */
+  /* Собствени герои (SVG), регистрирани от js/characters.js. */
+  var SVGS = {};
+
+  function registerSvg(id, body) {
+    SVGS[id] = '<svg class="char" viewBox="0 0 100 100" aria-hidden="true">' + body + "</svg>";
+  }
+
+  function addThemes(list) {
+    list.forEach(function (t) { THEMES.push(t); });
+  }
+
+  /* Слага елемент (емоджи, знаме, герой или картинка) в даден HTML елемент. */
   function render(el, item) {
-    if (item.indexOf("flag:") === 0) {
+    if (item.indexOf("svg:") === 0) {
+      el.innerHTML = SVGS[item.slice(4)] || "";
+    } else if (item.indexOf("flag:") === 0) {
       el.innerHTML = flagSvg(item.slice(5));
     } else if (item.indexOf("img:") === 0) {
       el.innerHTML = "";
@@ -100,6 +114,8 @@ window.Content = (function () {
     NUMBERS: NUMBERS,
     LETTERS: LETTERS,
     render: render,
-    star: star
+    star: star,
+    registerSvg: registerSvg,
+    addThemes: addThemes
   };
 })();

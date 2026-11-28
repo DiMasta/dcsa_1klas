@@ -1,0 +1,219 @@
+/* Собствени герои, нарисувани като SVG (viewBox 0 0 100 100) в комиксов стил:
+   черен контур и плътни цветове. Всеки герой в тема се различава по цвят и белег,
+   за да се разпознава и на малките бутони. Добавят се като нови теми в Content. */
+(function () {
+  "use strict";
+
+  var INK = "#1b1b1b";
+  var S = ' stroke="' + INK + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+
+  function eye(x, y, r) {
+    return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + INK + '"/>' +
+      '<circle cx="' + (x - r * 0.35) + '" cy="' + (y - r * 0.35) + '" r="' + (r * 0.35) + '" fill="#fff"/>';
+  }
+
+  function bigEye(x, y, r, look) {
+    return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff"' + S + '/>' +
+      eye(x + (look || 0), y + 1, r * 0.48);
+  }
+
+  /* ---------- Кученца ---------- */
+  function puppy(o) {
+    var out = "";
+    if (o.ears === "up") {
+      out += '<path d="M24 46 L22 14 L44 32 Z" fill="' + o.ear + '"' + S + '/>' +
+             '<path d="M76 46 L78 14 L56 32 Z" fill="' + o.ear + '"' + S + '/>';
+    } else {
+      out += '<ellipse cx="22" cy="46" rx="11" ry="21" transform="rotate(18 22 46)" fill="' + o.ear + '"' + S + '/>' +
+             '<ellipse cx="78" cy="46" rx="11" ry="21" transform="rotate(-18 78 46)" fill="' + o.ear + '"' + S + '/>';
+    }
+    if (o.hat) {
+      out += '<path d="M40 30 L50 4 L60 30 Z" fill="' + o.hat + '"' + S + '/>' +
+             '<circle cx="50" cy="5" r="4" fill="#fff"' + S + '/>';
+    }
+    out += '<ellipse cx="50" cy="56" rx="30" ry="28" fill="' + o.fur + '"' + S + '/>';
+    if (o.spot) out += '<ellipse cx="38" cy="50" rx="10" ry="9" fill="' + o.spot + '"/>';
+    out += '<ellipse cx="50" cy="67" rx="15" ry="11" fill="' + o.muzzle + '"' + S + '/>' +
+           eye(38, 50, 4.5) + eye(62, 50, 4.5) +
+           '<ellipse cx="50" cy="61" rx="5.5" ry="4" fill="' + INK + '"/>' +
+           '<path d="M43 69 Q50 75 57 69" fill="none"' + S + '/>';
+    if (o.tongue) out += '<path d="M47 72 Q50 82 53 72 Z" fill="#ff7aa2"' + S + '/>';
+    if (o.bow) {
+      out += '<path d="M60 26 L72 20 L72 34 Z M84 26 L72 20 L72 34 Z" fill="' + o.bow + '"' + S + '/>' +
+             '<circle cx="72" cy="27" r="3.5" fill="' + o.bow + '"' + S + '/>';
+    }
+    if (o.collar) {
+      out += '<path d="M30 80 Q50 90 70 80 L70 86 Q50 96 30 86 Z" fill="' + o.collar + '"' + S + '/>' +
+             '<circle cx="50" cy="93" r="4.5" fill="#ffd23f"' + S + '/>';
+    }
+    return out;
+  }
+
+  var PUPPIES = [
+    { fur: "#c68a4e", ear: "#7a4a22", muzzle: "#f2d7b0", tongue: true },
+    { fur: "#f6e3bd", ear: "#d49a5a", muzzle: "#fff6e6", spot: "#b5773f", bow: "#ff5fa2" },
+    { fur: "#b9c0ca", ear: "#6b7380", muzzle: "#e8ebf0", ears: "up", collar: "#2f7fe0" },
+    { fur: "#ffffff", ear: "#2b2b2b", muzzle: "#f1f1f1", spot: "#2b2b2b", collar: "#e23b3b" },
+    { fur: "#f4a259", ear: "#a65a1e", muzzle: "#ffe2c2", hat: "#7bd13b", tongue: true },
+    { fur: "#4a4a4a", ear: "#262626", muzzle: "#f3f3f3", ears: "up", collar: "#3cb54a" }
+  ];
+
+  /* ---------- Котенца ---------- */
+  function kitten(o) {
+    var out =
+      '<path d="M22 50 L24 12 L46 32 Z" fill="' + o.fur + '"' + S + '/>' +
+      '<path d="M78 50 L76 12 L54 32 Z" fill="' + o.fur + '"' + S + '/>' +
+      '<path d="M27 40 L28 22 L39 32 Z M73 40 L72 22 L61 32 Z" fill="#ffb3c7"/>' +
+      '<ellipse cx="50" cy="58" rx="32" ry="27" fill="' + o.fur + '"' + S + '/>';
+    if (o.patch) out += '<path d="M62 36 Q80 40 80 58 Q70 52 60 50 Z" fill="' + o.patch + '"/>';
+    if (o.patch2) out += '<path d="M22 60 Q24 44 36 40 Q38 52 30 64 Z" fill="' + o.patch2 + '"/>';
+    if (o.stripes) {
+      out += '<path d="M42 33 L44 42 M50 31 L50 41 M58 33 L56 42" stroke="' + o.stripes + '" stroke-width="3.5" stroke-linecap="round"/>';
+    }
+    out += o.happy
+      ? '<path d="M33 56 Q38 50 43 56 M57 56 Q62 50 67 56" fill="none"' + S + '/>'
+      : '<ellipse cx="38" cy="55" rx="4.5" ry="6.5" fill="' + INK + '"/><circle cx="36.5" cy="52.5" r="1.6" fill="#fff"/>' +
+        '<ellipse cx="62" cy="55" rx="4.5" ry="6.5" fill="' + INK + '"/><circle cx="60.5" cy="52.5" r="1.6" fill="#fff"/>';
+    out += '<path d="M46.5 64 L53.5 64 L50 68 Z" fill="#ff7aa2"' + S + '/>' +
+           '<path d="M42 71 Q46 75 50 70 Q54 75 58 71" fill="none"' + S + '/>' +
+           '<path d="M14 62 L32 65 M14 71 L32 69 M86 62 L68 65 M86 71 L68 69" stroke="' + INK + '" stroke-width="2" stroke-linecap="round"/>' +
+           '<circle cx="31" cy="66" r="4" fill="#ffb3c7" opacity=".7"/><circle cx="69" cy="66" r="4" fill="#ffb3c7" opacity=".7"/>';
+    if (o.crown) {
+      out += '<path d="M36 34 L36 18 L43 26 L50 14 L57 26 L64 18 L64 34 Z" fill="#ffd23f"' + S + '/>';
+    }
+    if (o.bow) {
+      out += '<path d="M14 30 L28 22 L28 38 Z M42 30 L28 22 L28 38 Z" fill="' + o.bow + '"' + S + '/>' +
+             '<circle cx="28" cy="30" r="4" fill="' + o.bow + '"' + S + '/>';
+    }
+    if (o.flower) {
+      out += '<g transform="translate(72 30)">' +
+        '<circle cx="0" cy="-7" r="5" fill="' + o.flower + '"' + S + '/><circle cx="7" cy="0" r="5" fill="' + o.flower + '"' + S + '/>' +
+        '<circle cx="0" cy="7" r="5" fill="' + o.flower + '"' + S + '/><circle cx="-7" cy="0" r="5" fill="' + o.flower + '"' + S + '/>' +
+        '<circle cx="0" cy="0" r="4" fill="#ffd23f"' + S + '/></g>';
+    }
+    return out;
+  }
+
+  var KITTENS = [
+    { fur: "#f5a04a", stripes: "#c0661c" },
+    { fur: "#a9b1bd", happy: true },
+    { fur: "#ffffff", bow: "#ff4f9a" },
+    { fur: "#3d3d46", crown: true },
+    { fur: "#ffffff", patch: "#f5a04a", patch2: "#3d3d46", happy: true },
+    { fur: "#d9b8f5", flower: "#ff7ab8" }
+  ];
+
+  /* ---------- Чудовищенца ---------- */
+  function monster(o) {
+    var out = "";
+    if (o.horns === 2) {
+      out += '<path d="M28 34 L22 8 L42 26 Z M72 34 L78 8 L58 26 Z" fill="#fff4d6"' + S + '/>';
+    } else if (o.horns === 1) {
+      out += '<path d="M42 24 L50 2 L58 24 Z" fill="#fff4d6"' + S + '/>';
+    }
+    if (o.antennae) {
+      out += '<path d="M38 28 L30 8 M62 28 L70 8" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>' +
+             '<circle cx="30" cy="8" r="5" fill="' + o.antennae + '"' + S + '/><circle cx="70" cy="8" r="5" fill="' + o.antennae + '"' + S + '/>';
+    }
+    out += o.shape === "square"
+      ? '<rect x="16" y="22" width="68" height="70" rx="22" fill="' + o.body + '"' + S + '/>'
+      : '<path d="M50 20 C78 20 88 44 86 66 C84 88 68 94 50 94 C32 94 16 88 14 66 C12 44 22 20 50 20 Z" fill="' + o.body + '"' + S + '/>';
+    if (o.spots) {
+      out += '<circle cx="26" cy="74" r="5" fill="' + o.spots + '"/><circle cx="76" cy="70" r="6" fill="' + o.spots + '"/>' +
+             '<circle cx="70" cy="34" r="4" fill="' + o.spots + '"/>';
+    }
+    if (o.eyes === 1) out += bigEye(50, 46, 14, 2);
+    else if (o.eyes === 3) out += bigEye(32, 48, 8, 1) + bigEye(50, 38, 9, 1) + bigEye(68, 48, 8, 1);
+    else out += bigEye(37, 46, 10, 2) + bigEye(63, 46, 10, 2);
+    if (o.mouth === "teeth") {
+      out += '<path d="M30 68 Q50 86 70 68 Z" fill="#7a1f2b"' + S + '/>' +
+             '<path d="M36 70 L40 77 L44 72 M56 72 L60 77 L64 70" fill="#fff" stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"/>';
+    } else if (o.mouth === "zigzag") {
+      out += '<path d="M30 72 L36 66 L42 72 L48 66 L54 72 L60 66 L66 72 L70 68" fill="none"' + S + '/>';
+    } else if (o.mouth === "open") {
+      out += '<ellipse cx="50" cy="72" rx="9" ry="7" fill="#7a1f2b"' + S + '/>';
+    } else if (o.mouth === "tongue") {
+      out += '<path d="M36 68 Q50 80 64 68" fill="none"' + S + '/>' +
+             '<path d="M46 73 Q50 84 56 72 Z" fill="#ff7aa2"' + S + '/>';
+    } else {
+      out += '<path d="M34 68 Q50 82 66 68" fill="none"' + S + '/>';
+    }
+    return out;
+  }
+
+  var MONSTERS = [
+    { body: "#7ed957", eyes: 2, spots: "#4fa83a", mouth: "teeth" },
+    { body: "#a77bf3", eyes: 3, horns: 2, mouth: "open" },
+    { body: "#ff9a3c", eyes: 2, horns: 2, mouth: "teeth", shape: "square" },
+    { body: "#4fb3ff", eyes: 2, antennae: "#ffd23f", mouth: "open" },
+    { body: "#ff8fc7", eyes: 2, spots: "#e0569b", mouth: "tongue" },
+    { body: "#ffd23f", eyes: 1, horns: 1, mouth: "zigzag", shape: "square" }
+  ];
+
+  /* ---------- Роботчета ---------- */
+  function robot(o) {
+    var out = "";
+    if (o.antennas === 2) {
+      out += '<path d="M36 22 L30 6 M64 22 L70 6" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>' +
+             '<circle cx="30" cy="6" r="4.5" fill="' + o.light + '"' + S + '/><circle cx="70" cy="6" r="4.5" fill="' + o.light + '"' + S + '/>';
+    } else {
+      out += '<path d="M50 22 L50 8" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>' +
+             '<circle cx="50" cy="7" r="5.5" fill="' + o.light + '"' + S + '/>';
+    }
+    out += '<rect x="8" y="44" width="10" height="20" rx="3" fill="' + o.ear + '"' + S + '/>' +
+           '<rect x="82" y="44" width="10" height="20" rx="3" fill="' + o.ear + '"' + S + '/>' +
+           '<rect x="16" y="22" width="68" height="64" rx="14" fill="' + o.body + '"' + S + '/>' +
+           '<rect x="24" y="30" width="52" height="40" rx="9" fill="#e9f6ff"' + S + '/>';
+    if (o.eyes === "visor") {
+      out += '<rect x="30" y="40" width="40" height="12" rx="6" fill="#28c9ff"' + S + '/>' +
+             '<rect x="35" y="43" width="10" height="4" rx="2" fill="#fff"/>';
+    } else if (o.eyes === "square") {
+      out += '<rect x="32" y="38" width="12" height="12" rx="2" fill="' + INK + '"/>' +
+             '<rect x="56" y="38" width="12" height="12" rx="2" fill="' + INK + '"/>';
+    } else if (o.eyes === "one") {
+      out += '<circle cx="50" cy="46" r="10" fill="#fff"' + S + '/><circle cx="50" cy="46" r="5" fill="#ff4f4f"/>';
+    } else if (o.eyes === "big") {
+      out += bigEye(38, 45, 8, 1) + bigEye(62, 45, 8, 1);
+    } else {
+      out += eye(38, 45, 5) + eye(62, 45, 5);
+    }
+    if (o.mouth === "grill") {
+      out += '<rect x="36" y="58" width="28" height="8" rx="2" fill="#fff"' + S + '/>' +
+             '<path d="M43 58 L43 66 M50 58 L50 66 M57 58 L57 66" stroke="' + INK + '" stroke-width="2"/>';
+    } else if (o.mouth === "led") {
+      out += '<path d="M38 59 Q50 68 62 59" fill="none" stroke="#2ecc71" stroke-width="4" stroke-linecap="round"/>';
+    } else {
+      out += '<path d="M40 60 Q50 66 60 60" fill="none"' + S + '/>';
+    }
+    out += '<circle cx="26" cy="78" r="3" fill="' + INK + '"/><circle cx="74" cy="78" r="3" fill="' + INK + '"/>';
+    if (o.heart) {
+      out += '<path d="M50 83 C44 77 40 80 42 76 C43 73 48 73 50 76 C52 73 57 73 58 76 C60 80 56 77 50 83 Z" fill="#ff4f6d"/>';
+    }
+    return out;
+  }
+
+  var ROBOTS = [
+    { body: "#b9c3cf", ear: "#8592a3", light: "#ff4f4f", eyes: "dots" },
+    { body: "#4f8dff", ear: "#2f5fbf", light: "#ffd23f", eyes: "visor", mouth: "led" },
+    { body: "#ff5a4f", ear: "#b8322a", light: "#7ed957", eyes: "square", mouth: "grill", antennas: 2 },
+    { body: "#ffd23f", ear: "#d1a20e", light: "#4fb3ff", eyes: "big" },
+    { body: "#5fd16b", ear: "#2f9e3f", light: "#ff8fc7", eyes: "one", mouth: "grill" },
+    { body: "#ff9a3c", ear: "#c4661b", light: "#a77bf3", eyes: "dots", mouth: "led", heart: true, antennas: 2 }
+  ];
+
+  /* ---------- Регистриране ---------- */
+  function add(prefix, list, draw) {
+    return list.map(function (o, i) {
+      var id = prefix + (i + 1);
+      Content.registerSvg(id, draw(o));
+      return "svg:" + id;
+    });
+  }
+
+  Content.addThemes([
+    { id: "puppies",  name: "Кученца",     tone: "neutral", items: add("puppy", PUPPIES, puppy) },
+    { id: "kittens",  name: "Котенца",     tone: "girl",    items: add("kitten", KITTENS, kitten) },
+    { id: "monsters", name: "Чудовищенца", tone: "boy",     items: add("monster", MONSTERS, monster) },
+    { id: "robots",   name: "Роботчета",   tone: "boy",     items: add("robot", ROBOTS, robot) }
+  ]);
+})();
