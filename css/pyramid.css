@@ -48,8 +48,9 @@
   background: #fff;
   color: var(--bad-ink);
   border-style: solid;
-  outline: 4px dashed var(--ink);
-  outline-offset: 3px;
+  /* пунктирът е вътре в тухличката, за да не застъпва съседните */
+  outline: 3px dashed var(--ink);
+  outline-offset: -9px;
   animation: breathe 1.4s ease-in-out infinite;
 }
 .brick.solved { background: var(--good); animation: pop-in .4s cubic-bezier(.2, 1.6, .4, 1); }

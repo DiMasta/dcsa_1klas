@@ -78,7 +78,7 @@
 
   // Номерът на версията се сменя при всяка промяна на сайта. Добавен към адреса,
   // той кара браузъра да зареди новата страница, вместо старо копие от кеша.
-  var VERSION = "2026112903";
+  var VERSION = "2026112904";
 
   // Докосване или натискане където и да е отваря менюто с игрите.
   var started = false;
@@ -88,6 +88,12 @@
     document.body.classList.add("leaving");
     setTimeout(function () { window.location.href = "menu.html?v=" + VERSION; }, 250);
   }
+  // При връщане назад браузърът може да покаже запазената страница в състоянието,
+  // в което е била при тръгване (балончето изчезнало) – връщаме я в начало.
+  window.addEventListener("pageshow", function () {
+    started = false;
+    document.body.classList.remove("leaving");
+  });
   document.addEventListener("pointerup", start);
   document.addEventListener("keydown", function (e) {
     if (e.key === "Enter" || e.key === " ") start();
