@@ -201,6 +201,52 @@
     { body: "#ff9a3c", ear: "#c4661b", light: "#a77bf3", eyes: "dots", mouth: "led", heart: true, antennas: 2 }
   ];
 
+  /* ---------- Балони ---------- */
+  // Всеки балон е с различен цвят и форма; връвчицата е обща.
+  function balloon(o) {
+    var c = o.color, out = "";
+    var string = '<path d="M50 ' + o.knotY + ' Q44 ' + (o.knotY + 8) + ' 52 ' + (o.knotY + 14) +
+      ' T48 98" fill="none" stroke="' + INK + '" stroke-width="2" stroke-linecap="round"/>';
+    var knot = '<path d="M46 ' + (o.knotY + 4) + ' L50 ' + (o.knotY - 1) + ' L54 ' + (o.knotY + 4) + ' Z" fill="' + c + '"' + S + '/>';
+    var body;
+    if (o.shape === "heart") {
+      body = '<path d="M50 78 C20 58 12 40 22 26 C32 13 46 18 50 30 C54 18 68 13 78 26 C88 40 80 58 50 78 Z" fill="' + c + '"' + S + '/>';
+    } else if (o.shape === "star") {
+      body = '<path d="M50 6 L60 30 L86 32 L66 49 L73 75 L50 61 L27 75 L34 49 L14 32 L40 30 Z" fill="' + c + '"' + S + '/>';
+    } else if (o.shape === "long") {
+      body = '<ellipse cx="50" cy="42" rx="17" ry="36" fill="' + c + '"' + S + '/>';
+    } else {
+      body = '<ellipse cx="50" cy="38" rx="28" ry="32" fill="' + c + '"' + S + '/>';
+    }
+    out += string + knot + body;
+    if (o.dots) {
+      out += '<circle cx="40" cy="30" r="4" fill="' + o.dots + '"/><circle cx="60" cy="26" r="4" fill="' + o.dots + '"/>' +
+             '<circle cx="54" cy="46" r="4" fill="' + o.dots + '"/><circle cx="36" cy="50" r="4" fill="' + o.dots + '"/>' +
+             '<circle cx="66" cy="50" r="3.5" fill="' + o.dots + '"/>';
+    }
+    if (o.stripes) {
+      out += '<path d="M28 28 Q50 40 72 28 M27 44 Q50 56 73 44" fill="none" stroke="' + o.stripes + '" stroke-width="6" stroke-linecap="round"/>';
+    }
+    if (o.face) {
+      out += eye(41, 36, 3.5) + eye(59, 36, 3.5) + '<path d="M42 48 Q50 55 58 48" fill="none"' + S + '/>';
+    }
+    // отблясък
+    var hx = o.shape === "long" ? 43 : o.shape === "heart" ? 30 : o.shape === "star" ? 42 : 36;
+    var hy = o.shape === "long" ? 20 : o.shape === "heart" ? 30 : o.shape === "star" ? 30 : 20;
+    out += '<ellipse cx="' + hx + '" cy="' + hy + '" rx="4" ry="7" transform="rotate(25 ' + hx + ' ' + hy + ')" fill="#fff" opacity=".7"/>';
+    return out;
+  }
+
+  var BALLOONS = [
+    { color: "#e8333a", knotY: 70 },
+    { color: "#ff6fae", shape: "heart", knotY: 78 },
+    { color: "#ffd23f", shape: "star", knotY: 72 },
+    { color: "#5fd16b", shape: "long", knotY: 78 },
+    { color: "#3a8dff", dots: "#ffffff", knotY: 70 },
+    { color: "#a77bf3", stripes: "#ffe066", knotY: 70 },
+    { color: "#ff9a3c", face: true, knotY: 70 }
+  ];
+
   /* ---------- Регистриране ---------- */
   function add(prefix, list, draw) {
     return list.map(function (o, i) {
@@ -214,6 +260,7 @@
     { id: "puppies",  name: "Кученца",     tone: "neutral", items: add("puppy", PUPPIES, puppy) },
     { id: "kittens",  name: "Котенца",     tone: "girl",    items: add("kitten", KITTENS, kitten) },
     { id: "monsters", name: "Чудовищенца", tone: "boy",     items: add("monster", MONSTERS, monster) },
-    { id: "robots",   name: "Роботчета",   tone: "boy",     items: add("robot", ROBOTS, robot) }
+    { id: "robots",   name: "Роботчета",   tone: "boy",     items: add("robot", ROBOTS, robot) },
+    { id: "balloons", name: "Балони",      tone: "neutral", items: add("balloon", BALLOONS, balloon) }
   ]);
 })();
