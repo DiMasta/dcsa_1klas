@@ -78,15 +78,15 @@
 
   // Номерът на версията се сменя при всяка промяна на сайта. Добавен към адреса,
   // той кара браузъра да зареди новата страница, вместо старо копие от кеша.
-  var VERSION = "2026112902";
+  var VERSION = "2026112903";
 
-  // Докосване или натискане където и да е стартира първата игра.
+  // Докосване или натискане където и да е отваря менюто с игрите.
   var started = false;
   function start() {
     if (started) return;
     started = true;
     document.body.classList.add("leaving");
-    setTimeout(function () { window.location.href = "sudoku.html?v=" + VERSION; }, 250);
+    setTimeout(function () { window.location.href = "menu.html?v=" + VERSION; }, 250);
   }
   document.addEventListener("pointerup", start);
   document.addEventListener("keydown", function (e) {

@@ -1,0 +1,83 @@
+/* ---------- Пирамиди ---------- */
+
+/* --g е ширината на пирамидата (от game.css), --n е броят редове.
+   Тухличката е широка една четвърт (при 4 реда) и не по-широка от една трета. */
+.pyr {
+  grid-area: grid;
+  --gap: 6px;
+  --bw: min(calc(var(--g) / 3), calc((var(--g) - (var(--n) - 1) * var(--gap)) / var(--n)));
+  --bh: calc(var(--bw) * 0.62);
+  width: var(--g);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap);
+}
+.pyr.enter { animation: grid-in .35s ease-out; }
+
+.pyr-row { display: flex; gap: var(--gap); }
+
+.brick {
+  width: var(--bw);
+  height: var(--bh);
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--bh) * 0.6);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 3px 4px 0 var(--ink);
+  user-select: none;
+  transition: background .25s, transform .15s;
+}
+/* Цвят по ред – от основата нагоре */
+.brick.row-0 { background: #ffd966; }
+.brick.row-1 { background: #ffb84d; }
+.brick.row-2 { background: #ff9a5c; }
+.brick.row-3 { background: #ff7f6b; }
+
+.brick.empty {
+  background: #fffbe0;
+  color: #c9b25a;
+  border-style: dashed;
+  cursor: pointer;
+}
+.brick.empty.active {
+  background: #fff;
+  color: var(--bad-ink);
+  border-style: solid;
+  outline: 4px dashed var(--ink);
+  outline-offset: 3px;
+  animation: breathe 1.4s ease-in-out infinite;
+}
+.brick.solved { background: var(--good); animation: pop-in .4s cubic-bezier(.2, 1.6, .4, 1); }
+.brick.glow   { background: #e3fbe5; }
+.brick.hint   { background: #bfe3ff; animation: shake .45s; }
+
+/* Нивата: 6 в един ред на нисък хоризонтален екран */
+@media (min-aspect-ratio: 6/5) and (max-height: 560px) {
+  .levels-list { grid-template-columns: repeat(var(--count, 6), 1fr); }
+  .pyr { --gap: 4px; }
+  .brick { border-width: 3px; border-radius: 10px; box-shadow: 2px 3px 0 var(--ink); }
+}
+
+/* На широк екран пирамидата е вляво; височината ѝ е по-малка от ширината */
+/* Бутоните с отговорите остават със същия размер като в судокото (не зависят от --g). */
+@media (min-aspect-ratio: 6/5) {
+  .card {
+    --g: min(calc((100dvh - 150px) * 1.5), 50vw, 620px);
+    --o: calc(min(calc(100dvh - 150px), 46vw, 560px) / 3.2);
+  }
+}
+@media (min-aspect-ratio: 6/5) and (max-height: 560px) {
+  .card {
+    --g: min(calc((100dvh - 74px) * 1.5), 50vw);
+    --o: calc(min(calc(100dvh - 74px), 44vw) / 2.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pyr.enter, .brick.empty.active, .brick.solved, .brick.hint { animation: none; }
+}
