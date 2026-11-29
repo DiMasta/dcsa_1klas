@@ -254,6 +254,7 @@ img.pic { width: 80%; height: 80%; object-fit: contain; display: block; }
 @media (min-aspect-ratio: 6/5) {
   .card {
     --g: min(calc(100vh - 150px), 46vw, 560px);
+    --g: min(calc(100dvh - 150px), 46vw, 560px);
     --o: calc(var(--g) / 3.2);
     grid-template-areas:
       "grid div-bottom level"
@@ -273,13 +274,34 @@ img.pic { width: 80%; height: 80%; object-fit: contain; display: block; }
   .options { align-self: center; }
 }
 
-@media (min-aspect-ratio: 6/5) and (max-height: 520px) {
-  .topbar { padding: 6px 12px; }
-  .round-btn { width: 44px; height: 44px; font-size: 22px; }
-  .game { padding-top: 60px; padding-bottom: 8px; }
-  .card { --g: min(calc(100vh - 136px), 42vw); --o: calc(var(--g) / 2.9); gap: 6px; padding: 12px 18px; }
+/* Нисък хоризонтален екран (телефон легнал): всичко трябва да се събере във видимата височина.
+   Бутонът „Начало“ и звездите са в ъглите, а картата заема почти цялата височина. */
+@media (min-aspect-ratio: 6/5) and (max-height: 560px) {
+  .topbar { padding: 6px 10px; align-items: flex-start; pointer-events: none; }
+  .topbar > * { pointer-events: auto; }
+  .round-btn { width: 42px; height: 42px; font-size: 20px; border-width: 3px; box-shadow: 3px 4px 0 var(--ink); }
+  .score { padding: 3px 10px; font-size: 18px; border-width: 3px; box-shadow: 3px 4px 0 var(--ink); }
+  .progress { margin-top: 10px; gap: 4px; flex-wrap: nowrap; }
+  .dot { width: 11px; height: 11px; border-width: 2.5px; }
+  .game { padding: 34px 70px 8px; }
+  .card {
+    --g: calc(100vh - 70px);
+    --g: min(calc(100dvh - 74px), 44vw);
+    --o: calc(var(--g) / 2.8);
+    gap: 6px;
+    padding: 10px 16px;
+    border-width: 4px;
+    border-radius: 22px;
+    box-shadow: 6px 7px 0 var(--ink);
+  }
+  .grid { gap: 4px; padding: 4px; border-radius: 14px; }
+  .cell { border-radius: 8px; }
+  .options { gap: 8px; max-width: calc(var(--o) * 2 + 8px); }
+  .option { border-width: 3px; border-radius: 14px; box-shadow: 3px 4px 0 var(--ink); }
   .level-btn { padding: 3px 12px; font-size: 15px; }
-  .card-head { flex-direction: column; gap: 6px; }
+  .card-head { gap: 8px; }
+  .star-burst { width: min(60dvh, 220px); height: min(60dvh, 220px); }
+
 }
 
 /* Прозорци: край на нивото и избор на ниво */
@@ -298,6 +320,7 @@ img.pic { width: 80%; height: 80%; object-fit: contain; display: block; }
   max-width: 560px;
   width: 100%;
   max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 16px);
   overflow-y: auto;
   padding: clamp(18px, 4vw, 32px);
   text-align: center;
@@ -466,4 +489,22 @@ img.pic { width: 80%; height: 80%; object-fit: contain; display: block; }
 @media (prefers-reduced-motion: reduce) {
   .grid.enter, .cell.empty.active, .cell.solved, .cell.conflict,
   .option.wrong, .overlay-card { animation: none; }
+}
+
+/* Нисък хоризонтален екран: прозорците (след основните им стилове, за да ги заменят). */
+@media (min-aspect-ratio: 6/5) and (max-height: 560px) {
+  .overlay { padding: 8px; }
+  .overlay-card { padding: 12px 18px; max-width: 760px; border-width: 4px; }
+  .overlay-card h2 { font-size: 28px; margin-bottom: 6px; }
+  .close-btn { top: 6px; right: 6px; width: 38px; height: 38px; font-size: 18px; }
+  .levels-list { grid-template-columns: repeat(9, 1fr); gap: 8px; }
+  .level-tile { min-height: 64px; padding: 4px 2px; border-width: 3px; border-radius: 14px; box-shadow: 3px 4px 0 var(--ink); }
+  .level-tile.current { border-width: 4px; box-shadow: 3px 4px 0 #2f9e3f; }
+  .level-num { font-size: 26px; }
+  .level-best { font-size: 14px; gap: 2px; }
+  .reset-area { margin-top: 10px; }
+  .finish-level { font-size: 18px; margin-bottom: 2px; }
+  .finish-stars { font-size: 30px; max-width: none; margin: 4px auto 10px; gap: 4px; }
+  .finish-buttons { flex-wrap: nowrap; gap: 10px; }
+  .big-btn { padding: 8px 16px; font-size: 17px; white-space: nowrap; }
 }

@@ -432,13 +432,9 @@
 
   /* ---------- Смяна на темата ---------- */
 
-  // Бутонът показва темата на картинките в момента (🎨 – когато темите се редуват).
+  // Бутонът е само зарче – без картинка на текущата тема.
   function renderThemeButton() {
-    var theme = state.levelTheme || (state.task && state.task.theme);
-    themeBtn.innerHTML = '<span class="theme-icon"></span><span class="theme-dice">🎲</span>';
-    var icon = themeBtn.firstChild;
-    if (theme) Content.render(icon, theme.items[0]);
-    else icon.textContent = "🎨";
+    if (!themeBtn.firstChild) themeBtn.innerHTML = '<span class="theme-dice">🎲</span>';
   }
 
   // Всяко натискане зарежда случайна друга тема за картинките до края на нивото.

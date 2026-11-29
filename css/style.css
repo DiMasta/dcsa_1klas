@@ -61,7 +61,9 @@ body.theme-boy     { --paper: #d6eaff; }
 }
 
 .bubble {
-  width: min(90vw, 760px, calc((100vh - 60px) * 1.2));
+  /* балончето е 6:5; ширината се ограничава и от видимата височина */
+  width: min(90vw, 760px, calc((100vh - 40px) * 1.2));
+  width: min(90vw, 760px, calc((100dvh - 40px) * 1.2));
   height: auto;
   overflow: visible;
   animation: pop 0.7s cubic-bezier(.2, 1.6, .4, 1) both,
