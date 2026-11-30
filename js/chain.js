@@ -30,9 +30,9 @@
   ];
   var TONES = ["girl", "boy", "neutral"];
 
-  // Разположение (в единици на viewBox 300 × 300): 3 колони, до 3 реда, змийка.
-  // Между кутийките има 60 единици място – там са стрелката и сметката, без да се застъпват.
-  var COLS = [40, 150, 260], ROWS = [40, 150, 260], BOX = 50, W = 300, H = 300;
+  // Разположение (в единици на viewBox 300 × 340): 3 колони, до 3 реда, змийка.
+  // Между кутийките има място за стрелката и сметката; над първия ред има място за дъгите.
+  var COLS = [45, 150, 255], ROWS = [85, 195, 305], BOX = 50, W = 300, H = 340;
 
   var $ = function (id) { return document.getElementById(id); };
   var chainEl = $("chain");
@@ -77,42 +77,56 @@
 
   /* ---------- Задача ---------- */
 
-  // totals[0] е началото; ops[i] (i ≥ 1) е сметката по стрелката към totals[i].
-  function makeTask(level, keepTheme) {
-    var steps = level, maxOp = level <= 2 ? 4 : 6;
-    var totals, ops;
+  /* Два вида верижки (редуват се):
+     steps – totals[0] е началото, стрелката i носи сметка ops[i] (+3, −2),
+             а totals[i] е натрупаният резултат;
+     signs – по стрелката има само знак: A (+) B (=) C (−) D (=) E …
+             C = A + B, E = C − D; неизвестни са резултатите.
+     links[i] е видът на стрелката към кутийка i: "op", "sign" или "eq". */
+  function makeTask(level, keepTheme, index) {
+    var mode = index % 2 === 1 ? "signs" : "steps";
+    var steps = mode === "signs" ? Math.min(level, 4) : level;
+    var maxOp = level <= 2 ? 4 : 6;
+    var totals, ops, links;
     for (var tries = 0; tries < 500; tries++) {
       totals = [1 + rand(9)];
       ops = [null];
-      var ok = true;
+      links = [null];
+      var cur = totals[0], ok = true, signs = [];
       for (var i = 1; i <= steps; i++) {
-        var cur = totals[i - 1], choices = [];
+        var choices = [];
         for (var n = 1; n <= maxOp; n++) {
           if (cur + n <= MAX_VALUE) choices.push(n);
           if (cur - n >= 0) choices.push(-n);
         }
         // да не се връщаме веднага обратно (+3 после −3)
-        choices = choices.filter(function (c) { return !ops[i - 1] || c !== -ops[i - 1]; });
+        var prev = signs[signs.length - 1];
+        choices = choices.filter(function (c) { return prev === undefined || c !== -prev; });
         if (!choices.length) { ok = false; break; }
         var op = choices[rand(choices.length)];
-        ops.push(op);
-        totals.push(cur + op);
+        signs.push(op);
+        if (mode === "steps") {
+          ops.push(op); links.push("op"); totals.push(cur + op);
+        } else {
+          ops.push(op > 0 ? 1 : -1); links.push("sign"); totals.push(Math.abs(op));
+          ops.push(0); links.push("eq"); totals.push(cur + op);
+        }
+        cur += op;
       }
-      // и събиране, и изваждане във верижката (при повече от една стъпка)
-      if (ok && (steps === 1 || (ops.some(function (o) { return o > 0; }) && ops.some(function (o) { return o < 0; })))) break;
+      if (ok && (steps === 1 || (signs.some(function (o) { return o > 0; }) && signs.some(function (o) { return o < 0; })))) break;
     }
 
-    // Неизвестни: всички резултати; от ниво 3 понякога едно число на стрелка вместо резултата му.
+    // Неизвестни: резултатите; от ниво 3 при „steps“ понякога числото на една стрелка вместо резултата ѝ.
     var hidden = [];
-    for (var k = 1; k <= steps; k++) hidden.push({ kind: "total", i: k });
-    if (level >= 3 && rand(2)) {
+    for (var k = 1; k < totals.length; k++) if (links[k] !== "sign") hidden.push({ kind: "total", i: k });
+    if (mode === "steps" && level >= 3 && rand(2)) {
       var j = 2 + rand(steps - 1);
       hidden[j - 1] = { kind: "op", i: j };
     }
 
     var tone = TONES[toneTurn++ % 3];
     return {
-      totals: totals, ops: ops, hidden: hidden,
+      mode: mode, totals: totals, ops: ops, links: links, hidden: hidden,
       theme: keepTheme || pickTheme(tone),
       known: {}, active: 0, mistakes: 0
     };
@@ -180,27 +194,34 @@
       var a = pos(i - 1), b = pos(i);
       a.y += dy; b.y += dy; a.x += dx; b.x += dx;
       // връзките се редуват: права, крива, права, крива…
+      // Кривите са дъги навън: над горния ред, под средния ред, встрани при завоите.
       var curved = i % 2 === 0;
-      var d, lx, ly;
+      var row = Math.floor((i - 1) / 3);
+      // в третия ред няма място за дъга (би пресякла дъгата под втория ред) – там връзките са прави
+      if (a.y === b.y && row === 2) curved = false;
+      var d, lx, ly, R = BOX / 2;
       if (a.y === b.y) {
         var dir = b.x > a.x ? 1 : -1;
-        var x1 = a.x + dir * (BOX / 2 + 3), x2 = b.x - dir * (BOX / 2 + 6);
-        lx = (a.x + b.x) / 2; ly = a.y - 10;
+        var x1 = a.x + dir * (R + 3), x2 = b.x - dir * (R + 6);
         if (curved) {
-          // вълничка в същия коридор между кутийките (не пресича сметката)
-          var yy = a.y + 12;
-          d = "M" + x1 + " " + yy + " C" + (x1 + dir * 22) + " " + (yy - 22) + " " + (x2 - dir * 22) + " " + (yy + 22) + " " + x2 + " " + yy;
+          var up = row === 0 ? -1 : 1;   // първи ред – дъга отгоре, втори ред – отдолу
+          var y0 = a.y + up * (R + 3), yEnd = b.y + up * (R + 7);
+          d = "M" + (a.x + dir * 6) + " " + y0 + " C" + (a.x + dir * 14) + " " + (a.y + up * 82) + " " +
+              (b.x - dir * 14) + " " + (b.y + up * 82) + " " + (b.x - dir * 6) + " " + yEnd;
+          lx = (a.x + b.x) / 2; ly = a.y;          // сметката остава между кутийките
         } else {
           d = "M" + x1 + " " + (a.y + 12) + " L" + x2 + " " + (a.y + 12);
+          lx = (a.x + b.x) / 2; ly = a.y - 10;
         }
       } else {
         var out = a.x === COLS[2] + dx ? 1 : -1;   // накъде е краят на картата
         lx = a.x - out * 42; ly = (a.y + b.y) / 2;
         if (curved) {
-          var y1 = a.y + BOX / 2 + 3, y2 = b.y - BOX / 2 - 6;
-          d = "M" + a.x + " " + y1 + " C" + (a.x + 22) + " " + (y1 + 22) + " " + (b.x - 22) + " " + (y2 - 22) + " " + b.x + " " + y2;
+          d = "M" + (a.x + out * (R + 3)) + " " + a.y + " C" + (a.x + out * 66) + " " + (a.y + 10) + " " +
+              (b.x + out * 66) + " " + (b.y - 10) + " " + (b.x + out * (R + 7)) + " " + b.y;
+          lx = a.x; ly = (a.y + b.y) / 2;
         } else {
-          d = "M" + a.x + " " + (a.y + BOX / 2 + 3) + " L" + b.x + " " + (b.y - BOX / 2 - 6);
+          d = "M" + a.x + " " + (a.y + R + 3) + " L" + b.x + " " + (b.y - R - 6);
         }
       }
       svg += '<path d="' + d + '" class="link" fill="none" marker-end="url(#arrow)"/>';
@@ -220,19 +241,33 @@
       box.style.left = pct(p.x - BOX / 2, W);
       box.style.top = pct(p.y + dy - BOX / 2, H);
       fillStation(box, task, "total", k);
-      if (k === 0 || k === n - 1) {
+      if (k === n - 1) {
         var badge = document.createElement("span");
         badge.className = "badge";
-        badge.textContent = k === 0 ? task.theme.from : task.theme.to;
+        badge.textContent = task.theme.to;
         box.appendChild(badge);
       }
       chainEl.appendChild(box);
     }
 
+    // Героят: тръгва от първата кутийка и пристъпва напред с всяко решено число.
+    var hero = document.createElement("div");
+    hero.className = "hero";
+    hero.textContent = task.theme.from;
+    chainEl.appendChild(hero);
+    task.place = function (k) {
+      var q = pos(k);
+      hero.style.left = pct(q.x + dx - R0, W);
+      hero.style.top = pct(q.y + dy - R0, H);
+    };
+    var R0 = BOX / 2 + 2;
+    task.place(heroIndex(task));
+
     // Сметките по стрелките
     labels.forEach(function (l) {
       var op = document.createElement("div");
-      op.className = "op " + (task.ops[l.i] > 0 ? "plus" : "minus");
+      op.className = "op " + (task.links[l.i] === "eq" ? "eq" : task.ops[l.i] > 0 ? "plus" : "minus") +
+        (task.links[l.i] === "op" ? "" : " sign");
       op.dataset.kind = "op";
       op.dataset.i = l.i;
       op.style.left = pct(l.x, W);
@@ -244,7 +279,21 @@
     chainEl.querySelectorAll(".empty").forEach(function (e) { e.addEventListener("click", onEmptyClick); });
   }
 
+  // Докъде е стигнал героят: последната кутийка, до която всичко е известно.
+  function heroIndex(task) {
+    var k = 0;
+    for (var i = 1; i < task.totals.length; i++) {
+      if (isHidden(task, "total", i) || isHidden(task, "op", i)) break;
+      if (task.links[i] !== "sign") k = i;   // героят спира само на резултатите
+    }
+    return k;
+  }
+
   function fillStation(el, task, kind, i) {
+    if (kind === "op" && task.links[i] !== "op") {
+      el.innerHTML = '<span class="val">' + (task.links[i] === "eq" ? "=" : task.ops[i] > 0 ? "+" : "−") + "</span>";
+      return;
+    }
     var sign = kind === "op" ? (task.ops[i] > 0 ? "+" : "−") : "";
     var hiddenNow = isHidden(task, kind, i);
     el.classList.toggle("empty", hiddenNow);
@@ -290,8 +339,9 @@
     var lo = h.kind === "op" ? 1 : 0;
     var cand = [];
     if (h.kind === "total") {
-      var wrongWay = task.totals[h.i - 1] - task.ops[h.i];   // объркан знак
-      cand.push(wrongWay);
+      // объркан знак
+      if (task.links[h.i] === "op") cand.push(task.totals[h.i - 1] - task.ops[h.i]);
+      else cand.push(task.totals[h.i - 2] - task.ops[h.i - 1] * task.totals[h.i - 1]);
     }
     shuffle([-1, 1, -2, 2, 3, -3]).forEach(function (d) { cand.push(correct + d); });
     var opts = [correct];
@@ -330,9 +380,11 @@
       btn.classList.add("wrong");
       Sounds.wrong();
       // подсказка: светват предишната кутийка и стрелката (или двете кутийки при стрелка)
-      var hint = h.kind === "total"
-        ? [elFor({ kind: "total", i: h.i - 1 }), elFor({ kind: "op", i: h.i })]
-        : [elFor({ kind: "total", i: h.i - 1 }), elFor({ kind: "total", i: h.i })];
+      var hint = h.kind === "op"
+        ? [elFor({ kind: "total", i: h.i - 1 }), elFor({ kind: "total", i: h.i })]
+        : task.links[h.i] === "op"
+          ? [elFor({ kind: "total", i: h.i - 1 }), elFor({ kind: "op", i: h.i })]
+          : [elFor({ kind: "total", i: h.i - 2 }), elFor({ kind: "op", i: h.i - 1 }), elFor({ kind: "total", i: h.i - 1 })];
       flash(hint, "hint", 1400);
       return;
     }
@@ -341,6 +393,7 @@
     fillStation(el, task, h.kind, h.i);
     el.classList.remove("active");
     el.classList.add("solved");
+    if (task.place) task.place(heroIndex(task));
     Sounds.correct();
 
     var left = task.hidden.filter(function (_, n) { return !task.known[n]; }).length;
@@ -370,7 +423,7 @@
   function next() {
     state.index++;
     if (state.index >= TASKS_PER_LEVEL) { finishLevel(); return; }
-    state.task = makeTask(state.level, state.levelTheme);
+    state.task = makeTask(state.level, state.levelTheme, state.index);
     state.locked = false;
     renderTask();
   }
@@ -399,7 +452,7 @@
     finishEl.hidden = true;
     levelsEl.hidden = true;
     state = { level: level, index: 0, stars: 0, results: [], locked: false, levelTheme: null, task: null };
-    state.task = makeTask(level, null);
+    state.task = makeTask(level, null, 0);
     renderTask();
   }
 

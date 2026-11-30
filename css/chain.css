@@ -1,11 +1,11 @@
 /* ---------- Верижка ---------- */
 
-/* Мястото е с постоянни пропорции 300 × 300 (както viewBox-а в js/chain.js). */
+/* Мястото е с постоянни пропорции 300 × 340 (както viewBox-а в js/chain.js). */
 .chain {
   grid-area: grid;
   position: relative;
   width: var(--g);
-  aspect-ratio: 1;
+  aspect-ratio: 300 / 340;
   --u: calc(var(--g) / 300);   /* една единица от viewBox-а */
 }
 .chain.enter { animation: grid-in .35s ease-out; }
@@ -66,18 +66,34 @@
   user-select: none;
 }
 .op.plus  { background: #2f9e3f; }
+.op.eq    { background: #14286b; }
+.op.sign  { min-width: calc(30 * var(--u)); font-size: calc(22 * var(--u)); }
+
+/* Героят пристъпва от кутийка на кутийка */
+.hero {
+  position: absolute;
+  z-index: 2;
+  width: calc(28 * var(--u));
+  height: calc(28 * var(--u));
+  display: grid;
+  place-items: center;
+  font-size: calc(18 * var(--u));
+  background: #fff;
+  border: calc(2.5 * var(--u)) solid var(--ink);
+  border-radius: 50%;
+  box-shadow: calc(2 * var(--u)) calc(3 * var(--u)) 0 var(--ink);
+  transform: translate(-30%, -30%);
+  transition: left .6s cubic-bezier(.4, 1.5, .5, 1), top .6s cubic-bezier(.4, 1.5, .5, 1);
+  pointer-events: none;
+}
 .op.minus { background: #c0262d; }
 
 /* Неизвестни */
 .station.empty, .op.empty { cursor: pointer; }
 .station.empty { background: #fffbe0 !important; color: #c9b25a; }
 .op.empty .val { color: #fff3a3; }
-/* Активното неизвестно: плътна оранжева рамка, без пунктир */
-.station.active, .op.active {
-  outline: calc(4 * var(--u)) solid #ff9a3c;
-  outline-offset: calc(3 * var(--u));
-  animation: breathe 1.4s ease-in-out infinite;
-}
+/* Активното неизвестно: само пулсира, без допълнителна рамка */
+.station.active, .op.active { animation: breathe 1.4s ease-in-out infinite; }
 .station.active { background: #fff !important; color: var(--bad-ink); }
 .op.active { transform: translate(-50%, -50%); animation: op-breathe 1.4s ease-in-out infinite; }
 .station.solved { background: var(--good) !important; animation: pop-in .4s cubic-bezier(.2, 1.6, .4, 1); }
@@ -91,13 +107,13 @@
 /* Широк екран: верижката вляво */
 @media (min-aspect-ratio: 6/5) {
   .card {
-    --g: min(calc(100dvh - 150px), 50vw, 560px);
+    --g: min(calc((100dvh - 150px) * 300 / 340), 50vw, 560px);
     --o: calc(min(calc(100dvh - 150px), 46vw, 560px) / 3.2);
   }
 }
 @media (min-aspect-ratio: 6/5) and (max-height: 560px) {
   .card {
-    --g: min(calc(100dvh - 80px), 50vw);
+    --g: min(calc((100dvh - 80px) * 300 / 340), 50vw);
     --o: calc(min(calc(100dvh - 74px), 44vw) / 2.8);
   }
   .levels-list { grid-template-columns: repeat(var(--count, 6), 1fr); }
