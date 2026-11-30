@@ -1,0 +1,107 @@
+/* ---------- Верижка ---------- */
+
+/* Мястото е с постоянни пропорции 300 × 300 (както viewBox-а в js/chain.js). */
+.chain {
+  grid-area: grid;
+  position: relative;
+  width: var(--g);
+  aspect-ratio: 1;
+  --u: calc(var(--g) / 300);   /* една единица от viewBox-а */
+}
+.chain.enter { animation: grid-in .35s ease-out; }
+
+.chain-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.chain-lines .link { stroke: #1b1b1b; stroke-width: 3; stroke-linecap: round; }
+
+.station {
+  position: absolute;
+  width: calc(50 * var(--u));
+  height: calc(50 * var(--u));
+  display: grid;
+  place-items: center;
+  font-size: calc(29 * var(--u));
+  font-weight: 900;
+  line-height: 1;
+  color: var(--ink);
+  background: #fff;
+  border: calc(3.5 * var(--u)) solid var(--ink);
+  border-radius: calc(12 * var(--u));
+  box-shadow: calc(3 * var(--u)) calc(4 * var(--u)) 0 var(--ink);
+  transition: background .25s;
+  user-select: none;
+}
+.chain.tone-girl .station    { background: #ffe0ee; }
+.chain.tone-boy .station     { background: #d6eaff; }
+.chain.tone-neutral .station { background: #dcf5dc; }
+.chain .station.start, .chain .station.end { background: var(--bubble); }
+
+.badge {
+  position: absolute;
+  top: calc(-14 * var(--u));
+  left: calc(-14 * var(--u));
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
+  display: grid;
+  place-items: center;
+  font-size: calc(17 * var(--u));
+  background: #fff;
+  border: calc(2.5 * var(--u)) solid var(--ink);
+  border-radius: 50%;
+}
+.station.end .badge { top: auto; left: auto; bottom: calc(-14 * var(--u)); right: calc(-14 * var(--u)); }
+
+/* Сметката по стрелката */
+.op {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: calc(38 * var(--u));
+  padding: calc(1 * var(--u)) calc(6 * var(--u));
+  text-align: center;
+  font-size: calc(19 * var(--u));
+  font-weight: 900;
+  line-height: 1.15;
+  color: #fff;
+  border: calc(2.5 * var(--u)) solid var(--ink);
+  border-radius: 999px;
+  user-select: none;
+}
+.op.plus  { background: #2f9e3f; }
+.op.minus { background: #c0262d; }
+
+/* Неизвестни */
+.station.empty, .op.empty { cursor: pointer; }
+.station.empty { background: #fffbe0 !important; color: #c9b25a; border-style: dashed; }
+.op.empty .val { color: #fff3a3; }
+.station.active, .op.active {
+  outline: calc(3 * var(--u)) dashed var(--ink);
+  outline-offset: calc(4 * var(--u));
+  animation: breathe 1.4s ease-in-out infinite;
+}
+.station.active { background: #fff !important; color: var(--bad-ink); }
+.op.active { transform: translate(-50%, -50%); animation: op-breathe 1.4s ease-in-out infinite; }
+.station.solved { background: var(--good) !important; animation: pop-in .4s cubic-bezier(.2, 1.6, .4, 1); }
+.station.glow   { background: #e3fbe5 !important; }
+.station.hint, .op.hint { outline: calc(4 * var(--u)) solid #3a8dff; outline-offset: calc(2 * var(--u)); }
+@keyframes op-breathe {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50%      { transform: translate(-50%, -50%) scale(.92); }
+}
+
+/* Широк екран: верижката вляво */
+@media (min-aspect-ratio: 6/5) {
+  .card {
+    --g: min(calc(100dvh - 150px), 50vw, 560px);
+    --o: calc(min(calc(100dvh - 150px), 46vw, 560px) / 3.2);
+  }
+}
+@media (min-aspect-ratio: 6/5) and (max-height: 560px) {
+  .card {
+    --g: min(calc(100dvh - 80px), 50vw);
+    --o: calc(min(calc(100dvh - 74px), 44vw) / 2.8);
+  }
+  .levels-list { grid-template-columns: repeat(var(--count, 6), 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chain.enter, .station.active, .op.active, .station.solved { animation: none; }
+}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Верижка</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=2026113012">
+  <link rel="stylesheet" href="css/game.css?v=2026113012">
+  <link rel="stylesheet" href="css/chain.css?v=2026113012">
+</head>
+<body class="theme-neutral">
+  <!-- Общата звезда за цялата игра: използва се с <use href="#star"/> -->
+  <svg class="sprite" aria-hidden="true">
+    <defs>
+      <linearGradient id="star-grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff176"/>
+        <stop offset=".55" stop-color="#ffcd1f"/>
+        <stop offset="1" stop-color="#ff9f00"/>
+      </linearGradient>
+    </defs>
+    <symbol id="star" viewBox="0 0 100 100">
+      <polygon points="50.0,8.0 61.2,37.6 92.8,39.1 68.1,58.9 76.5,89.4 50.0,72.0 23.5,89.4 31.9,58.9 7.2,39.1 38.8,37.6" fill="url(#star-grad)" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+      <ellipse cx="42" cy="44" rx="6" ry="3.2" fill="#fff" opacity=".75" transform="rotate(-35 42 44)"/>
+    </symbol>
+  </svg>
+
+  <svg id="bg" class="bg" aria-hidden="true"></svg>
+
+  <header class="topbar">
+    <a class="round-btn" href="menu.html?v=2026113012" aria-label="Към игрите">🏠</a>
+    <div id="progress" class="progress" aria-label="Задачи"></div>
+    <div class="score" aria-label="Звезди"><span id="score-star" class="score-star"></span><span id="score">0</span></div>
+  </header>
+
+  <main class="game">
+    <section class="card">
+      <div class="card-head">
+        <button id="level-btn" class="level-btn" type="button" aria-label="Избери ниво">Ниво 1 ▾</button>
+        <button id="theme-btn" class="level-btn theme-btn" type="button" aria-label="Друга тема"></button>
+      </div>
+      <div class="divider divider-top" aria-hidden="true"></div>
+      <div id="chain" class="chain" role="group" aria-label="Верижка"></div>
+      <div class="divider divider-bottom" aria-hidden="true"></div>
+      <div id="options" class="options" role="group" aria-label="Възможни отговори"></div>
+    </section>
+  </main>
+
+  <div id="finish" class="overlay" hidden>
+    <div class="overlay-card">
+      <h2 id="finish-title">Браво!</h2>
+      <p id="finish-level" class="finish-level"></p>
+      <div id="finish-stars" class="finish-stars"></div>
+      <div class="finish-buttons">
+        <button id="next-level" class="big-btn big-btn-main" type="button">➡ Ниво 2</button>
+        <button id="again" class="big-btn" type="button">🔁 Още веднъж</button>
+        <button id="finish-levels" class="big-btn big-btn-alt" type="button">🗂 Нива</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="levels" class="overlay" hidden>
+    <div class="overlay-card">
+      <button class="close-btn" type="button" data-close="levels" aria-label="Затвори">✕</button>
+      <h2>Избери ниво</h2>
+      <div id="levels-list" class="levels-list"></div>
+      <div class="reset-area">
+        <button id="reset" class="big-btn big-btn-small big-btn-alt" type="button">🔄 Започни отначало</button>
+        <p id="reset-question" class="reset-question" hidden>Да изтрия ли звездите и да започна от ниво 1?</p>
+        <button id="reset-yes" class="big-btn big-btn-small big-btn-danger" type="button" hidden>Да</button>
+        <button id="reset-no" class="big-btn big-btn-small" type="button" hidden>Не</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/background.js?v=2026113012"></script>
+  <script src="js/sounds.js?v=2026113012"></script>
+  <script src="js/content.js?v=2026113012"></script>
+  <script src="js/chain.js?v=2026113012"></script>
+</body>
+</html>
