@@ -70,11 +70,12 @@
 
 /* Неизвестни */
 .station.empty, .op.empty { cursor: pointer; }
-.station.empty { background: #fffbe0 !important; color: #c9b25a; border-style: dashed; }
+.station.empty { background: #fffbe0 !important; color: #c9b25a; }
 .op.empty .val { color: #fff3a3; }
+/* Активното неизвестно: плътна оранжева рамка, без пунктир */
 .station.active, .op.active {
-  outline: calc(3 * var(--u)) dashed var(--ink);
-  outline-offset: calc(4 * var(--u));
+  outline: calc(4 * var(--u)) solid #ff9a3c;
+  outline-offset: calc(3 * var(--u));
   animation: breathe 1.4s ease-in-out infinite;
 }
 .station.active { background: #fff !important; color: var(--bad-ink); }

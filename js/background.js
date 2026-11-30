@@ -1,10 +1,11 @@
-/* Общ фон за всички страници: колони с разбъркани цифри и знаци,
-   разделени с вълнообразни линии. Очаква <svg id="bg" class="bg">. */
+/* Общ фон за всички страници: колони с разбъркани цифри и знаци (или малки картинки
+   по темата – Background.set([...])), разделени с вълнообразни линии.
+   Очаква <svg id="bg" class="bg">. */
 (function () {
   "use strict";
 
   var SVG_NS = "http://www.w3.org/2000/svg";
-  var SYMBOLS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
+  var DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
                  "+", "−", "=", "<", ">"];
 
   function el(name, attrs) {
@@ -29,7 +30,7 @@
   function columnSymbols(count) {
     var out = [];
     while (out.length < count) {
-      var batch = shuffle(SYMBOLS.slice());
+      var batch = shuffle(symbols.slice());
       if (out.length && batch[0] === out[out.length - 1]) batch.push(batch.shift());
       out = out.concat(batch);
     }
@@ -53,6 +54,7 @@
     var h = window.innerHeight;
     svg.setAttribute("viewBox", "0 0 " + w + " " + h);
     while (svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.classList.toggle("pics", pictures);
 
     var targetCol = w < 600 ? 58 : 78;
     var cols = Math.max(4, Math.round(w / targetCol));
@@ -63,7 +65,7 @@
 
     for (var c = 0; c < cols; c++) {
       var cx = colW * (c + 0.5);
-      var symbols = columnSymbols(rows);
+      var colSyms = columnSymbols(rows);
       var offset = rand(0, rowH); // колоните да не са подравнени по редове
 
       for (var r = 0; r < rows; r++) {
@@ -76,7 +78,7 @@
           "font-size": fontSize.toFixed(1),
           transform: "rotate(" + angle.toFixed(1) + " " + cx.toFixed(1) + " " + cy.toFixed(1) + ")"
         });
-        t.textContent = symbols[r];
+        t.textContent = colSyms[r];
         svg.appendChild(t);
       }
 
@@ -88,6 +90,18 @@
       }
     }
   }
+
+  // По подразбиране – цифри и знаци; игрите могат да сложат малки картинки по темата.
+  var symbols = DIGITS;
+  var pictures = false;
+
+  window.Background = {
+    set: function (list) {
+      symbols = list && list.length ? list : DIGITS;
+      pictures = !!(list && list.length);
+      draw();
+    }
+  };
 
   draw();
 

@@ -13,13 +13,20 @@
   var MAX_VALUE = 10;
   var MAX_LEVEL = 6;
 
+  // from → to; bg – малките картинки по фона за тази тема
   var THEMES = [
-    { from: "🐰", to: "🥕", tone: "neutral" }, { from: "🐿️", to: "🌰", tone: "neutral" },
-    { from: "🐶", to: "🦴", tone: "neutral" }, { from: "🐟", to: "🐚", tone: "neutral" },
-    { from: "🐝", to: "🌸", tone: "girl" },    { from: "👸", to: "🏰", tone: "girl" },
-    { from: "🦋", to: "🌷", tone: "girl" },    { from: "🦄", to: "🌈", tone: "girl" },
-    { from: "🚂", to: "🏁", tone: "boy" },     { from: "🚀", to: "🌙", tone: "boy" },
-    { from: "⚽", to: "🥅", tone: "boy" },     { from: "🚒", to: "🔥", tone: "boy" }
+    { from: "🐰", to: "🥕", tone: "neutral", bg: ["🐰", "🥕", "🌱", "🌼", "🐾"] },
+    { from: "🐿️", to: "🌰", tone: "neutral", bg: ["🐿️", "🌰", "🍂", "🌳", "🍄"] },
+    { from: "🐶", to: "🦴", tone: "neutral", bg: ["🐶", "🦴", "🐾", "🎾", "🏠"] },
+    { from: "🐟", to: "🐚", tone: "neutral", bg: ["🐟", "🐚", "🐠", "🐙", "🌊"] },
+    { from: "🐝", to: "🌸", tone: "girl", bg: ["🐝", "🌸", "🌼", "🍯", "🌷"] },
+    { from: "👸", to: "🏰", tone: "girl", bg: ["👸", "🏰", "👑", "💎", "✨"] },
+    { from: "🦋", to: "🌷", tone: "girl", bg: ["🦋", "🌷", "🌸", "🌺", "🍃"] },
+    { from: "🦄", to: "🌈", tone: "girl", bg: ["🦄", "🌈", "⭐", "☁️", "💖"] },
+    { from: "🚂", to: "🏁", tone: "boy", bg: ["🚂", "🏁", "🚃", "🛤️", "🚦"] },
+    { from: "🚀", to: "🌙", tone: "boy", bg: ["🚀", "🌙", "⭐", "🪐", "🛸"] },
+    { from: "⚽", to: "🥅", tone: "boy", bg: ["⚽", "🥅", "👟", "🏆", "🧤"] },
+    { from: "🚒", to: "🔥", tone: "boy", bg: ["🚒", "🔥", "🧯", "🚨", "🪜"] }
   ];
   var TONES = ["girl", "boy", "neutral"];
 
@@ -154,8 +161,13 @@
   function renderChain() {
     var task = state.task, n = task.totals.length;
     var rows = Math.ceil(n / 3);
-    // по-късите верижки са центрирани вертикално – височината на мястото не се променя
+    // по-късите верижки са центрирани – височината на мястото не се променя
     var dy = (H - (ROWS[rows - 1] - ROWS[0] + 2 * ROWS[0])) / 2;
+    var dx = 0;
+    if (n < 3) {
+      var xs = []; for (var q = 0; q < n; q++) xs.push(pos(q).x);
+      dx = W / 2 - (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2;
+    }
 
     chainEl.innerHTML = "";
     chainEl.className = "chain enter tone-" + task.theme.tone;
@@ -166,17 +178,32 @@
     var labels = [];
     for (var i = 1; i < n; i++) {
       var a = pos(i - 1), b = pos(i);
-      a.y += dy; b.y += dy;
-      var x1, y1, x2, y2, lx, ly;
+      a.y += dy; b.y += dy; a.x += dx; b.x += dx;
+      // връзките се редуват: права, крива, права, крива…
+      var curved = i % 2 === 0;
+      var d, lx, ly;
       if (a.y === b.y) {
         var dir = b.x > a.x ? 1 : -1;
-        x1 = a.x + dir * (BOX / 2 + 3); x2 = b.x - dir * (BOX / 2 + 6); y1 = y2 = a.y + 12;
+        var x1 = a.x + dir * (BOX / 2 + 3), x2 = b.x - dir * (BOX / 2 + 6);
         lx = (a.x + b.x) / 2; ly = a.y - 10;
+        if (curved) {
+          // вълничка в същия коридор между кутийките (не пресича сметката)
+          var yy = a.y + 12;
+          d = "M" + x1 + " " + yy + " C" + (x1 + dir * 22) + " " + (yy - 22) + " " + (x2 - dir * 22) + " " + (yy + 22) + " " + x2 + " " + yy;
+        } else {
+          d = "M" + x1 + " " + (a.y + 12) + " L" + x2 + " " + (a.y + 12);
+        }
       } else {
-        x1 = x2 = a.x; y1 = a.y + BOX / 2 + 3; y2 = b.y - BOX / 2 - 6;
-        lx = a.x === COLS[2] ? a.x - 42 : a.x + 42; ly = (a.y + b.y) / 2;
+        var out = a.x === COLS[2] + dx ? 1 : -1;   // накъде е краят на картата
+        lx = a.x - out * 42; ly = (a.y + b.y) / 2;
+        if (curved) {
+          var y1 = a.y + BOX / 2 + 3, y2 = b.y - BOX / 2 - 6;
+          d = "M" + a.x + " " + y1 + " C" + (a.x + 22) + " " + (y1 + 22) + " " + (b.x - 22) + " " + (y2 - 22) + " " + b.x + " " + y2;
+        } else {
+          d = "M" + a.x + " " + (a.y + BOX / 2 + 3) + " L" + b.x + " " + (b.y - BOX / 2 - 6);
+        }
       }
-      svg += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" class="link" marker-end="url(#arrow)"/>';
+      svg += '<path d="' + d + '" class="link" fill="none" marker-end="url(#arrow)"/>';
       labels.push({ i: i, x: lx, y: ly });
     }
     svg += "</svg>";
@@ -185,6 +212,7 @@
     // Кутийки
     for (var k = 0; k < n; k++) {
       var p = pos(k);
+      p.x += dx;
       var box = document.createElement("div");
       box.className = "station" + (k === 0 ? " start" : "") + (k === n - 1 ? " end" : "");
       box.dataset.kind = "total";
@@ -229,6 +257,7 @@
 
   function renderTask() {
     setTone(state.task.theme.tone);
+    if (window.Background) Background.set(state.task.theme.bg);
     renderChain();
     renderHeader();
     selectNext();
@@ -383,6 +412,7 @@
     var active = state.task.active;
     renderChain();
     setTone(state.task.theme.tone);
+    if (window.Background) Background.set(state.task.theme.bg);
     if (!state.locked) setActive(active);
     themeBtn.classList.remove("spin");
     void themeBtn.offsetWidth;
