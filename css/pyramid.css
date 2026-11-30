@@ -2,15 +2,22 @@
 
 /* --g е ширината на пирамидата (от game.css), --n е броят редове.
    Тухличката е широка една четвърт (при 4 реда) и не по-широка от една трета. */
+/* Мястото за пирамидата е с постоянна височина (--ph), за да не подскача картата
+   между задачите; пирамидата е центрирана в него, а тухличките се смаляват при нужда.
+   --ratio е височината на тухличката спрямо ширината ѝ. */
 .pyr {
   grid-area: grid;
   --gap: 6px;
+  --ph: calc(var(--g) * 0.7);
+  --ratio: 0.62;
   --bw: min(calc(var(--g) / 3), calc((var(--g) - (var(--n) - 1) * var(--gap)) / var(--n)));
-  --bh: calc(var(--bw) * 0.62);
+  --bh: min(calc(var(--bw) * var(--ratio)), calc((var(--ph) - (var(--n) - 1) * var(--gap)) / var(--n)));
   width: var(--g);
+  height: var(--ph);
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: var(--gap);
 }
 .pyr.enter { animation: grid-in .35s ease-out; }
@@ -93,7 +100,7 @@
 }
 
 /* Картинки една над друга: тухличките са по-високи и по-тесни */
-.pyr.layout-v { --bw: min(calc(var(--g) / 3.3), calc((var(--g) - (var(--n) - 1) * var(--gap)) / var(--n))); --bh: calc(var(--bw) * 1.05); }
+.pyr.layout-v { --bw: min(calc(var(--g) / 3.3), calc((var(--g) - (var(--n) - 1) * var(--gap)) / var(--n))); --ratio: 1.05; }
 
 /* Комбинации: една голяма картинка; цветните тухлички са изцяло в цвета си */
 .vals.combo { --s: calc(min(var(--w) - 16px, var(--h) - 12px) * 0.95); }
@@ -102,7 +109,6 @@
 /* Нивата: 6 в един ред на нисък хоризонтален екран */
 @media (min-aspect-ratio: 6/5) and (max-height: 560px) {
   .levels-list { grid-template-columns: repeat(var(--count, 6), 1fr); }
-  .pyr.layout-v { --bw: min(calc((100dvh - 110px) / 3.3), calc(var(--g) / 3.3)); }
   .pyr { --gap: 4px; }
   .brick { border-width: 3px; border-radius: 10px; box-shadow: 2px 3px 0 var(--ink); }
 }
@@ -110,12 +116,14 @@
 /* На широк екран пирамидата е вляво; височината ѝ е по-малка от ширината */
 /* Бутоните с отговорите остават със същия размер като в судокото (не зависят от --g). */
 @media (min-aspect-ratio: 6/5) {
+  .pyr { --ph: min(calc(var(--g) * 0.7), calc(100dvh - 170px)); }
   .card {
     --g: min(calc((100dvh - 150px) * 1.5), 50vw, 620px);
     --o: calc(min(calc(100dvh - 150px), 46vw, 560px) / 3.2);
   }
 }
 @media (min-aspect-ratio: 6/5) and (max-height: 560px) {
+  .pyr { --ph: min(calc(var(--g) * 0.7), calc(100dvh - 84px)); }
   .card {
     --g: min(calc((100dvh - 74px) * 1.5), 50vw);
     --o: calc(min(calc(100dvh - 74px), 44vw) / 2.8);
@@ -127,4 +135,4 @@
 }
 
 /* Комбинациите и броенето са с 2 реда – тухличките са по-високи, за да са картинките големи */
-.pyr.kind-combo { --bh: calc(var(--bw) * 0.85); }
+.pyr.kind-combo { --ratio: 0.85; }

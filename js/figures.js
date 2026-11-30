@@ -113,6 +113,7 @@
       var pic = gen(cfg.real);
       task.kind = "real";
       task.pic = pic;
+      task.flip = rand(2) === 1;   // огледално обърната – изглежда различно, броят е същият
       task.tone = pic.tone;
       task.items = { tri: [], sq: [], circ: [] };
       pic.parts.forEach(function (p, i) { if (task.items[p.t]) task.items[p.t].push(i); });
@@ -143,6 +144,7 @@
   function renderReal(task) {
     var html = "";
     task.pic.parts.forEach(function (p, i) { html += '<g class="part" data-i="' + i + '">' + p.svg + "</g>"; });
+    if (task.flip) html = '<g transform="translate(' + task.pic.w + ' 0) scale(-1 1)">' + html + "</g>";
     html += '<g class="labels"></g>';
     return svgEl(html, "0 0 " + task.pic.w + " " + task.pic.h);
   }
@@ -275,6 +277,7 @@
         var g = svg.querySelector('.part[data-i="' + idx + '"]');
         g.classList.add("hl");
         var c = task.pic.parts[idx].c;
+        if (task.flip) c = [task.pic.w - c[0], c[1]];
         svg.querySelector(".labels").insertAdjacentHTML("beforeend",
           '<g class="num-label"><circle cx="' + c[0] + '" cy="' + c[1] + '" r="5.2"/><text x="' + c[0] + '" y="' + (c[1] + 0.3) + '">' + (i + 1) + "</text></g>");
       } else {

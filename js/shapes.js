@@ -348,6 +348,126 @@
       if (d >= 3) { p.push(pTri([40, 95], [54, 95], [47, 86], "#555")); p.push(pTri([66, 95], [80, 95], [73, 86], "#555")); }
       return { w: 120, h: 100, tone: "boy", parts: p };
     }
+,
+    function fish(d) {
+      var p = [pX('<rect x="0" y="0" width="120" height="100" fill="#5fb3f0"/><path d="M0 92 q10 -8 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 L120 100 L0 100 Z" fill="#f2d48a"/>')];
+      p.push(pX('<ellipse cx="52" cy="48" rx="26" ry="17" fill="#ff9a3c"' + ST + '/>', [52, 48]));
+      p.push(pTri([77, 48], [96, 34], [96, 62], "#ff9a3c"));
+      p.push(pCirc(38, 44, 4, "#ffffff"));
+      if (d >= 2) p.push(pTri([44, 32], [60, 32], [52, 22], "#e0571b"));
+      var bubbles = Math.min(4, ri(1, d + 1));
+      [[24, 26, 3], [18, 14, 4], [28, 8, 3], [12, 34, 2.5]].slice(0, bubbles).forEach(function (b) { p.push(pCirc(b[0], b[1], b[2], "#e9f6ff")); });
+      if (d >= 3) { p.push(pTri([100, 92], [110, 92], [105, 72], "#3cb54a")); p.push(pTri([8, 92], [18, 92], [13, 76], "#3cb54a")); }
+      if (d >= 4) p.push(pSq(60, 80, 9, "#b9c3cf"));
+      return { w: 120, h: 100, tone: "neutral", parts: p };
+    },
+    function caterpillar(d) {
+      var p = [ground(76, 120)];
+      // цветята са отзад, гъсеницата е пред стъблата
+      var flowers = Math.min(3, ri(0, d));
+      [[14, 30], [38, 22], [100, 20]].slice(0, flowers).forEach(function (f) {
+        p.push(pX('<line x1="' + f[0] + '" y1="' + (f[1] + 6) + '" x2="' + f[0] + '" y2="76" stroke="#2f9e3f" stroke-width="2"/>'));
+        p.push(pCirc(f[0], f[1], 6, "#ff6fae"));
+      });
+      var segs = Math.min(5, 1 + d);
+      var x = 90;
+      for (var i = 0; i < segs; i++) { p.push(pCirc(x, 64, 9, i % 2 ? "#7ed957" : "#3cb54a")); x -= 18; }
+      p.push(pX('<line x1="102" y1="40" x2="98" y2="28" stroke="' + INK + '" stroke-width="1.6"/><line x1="112" y1="40" x2="114" y2="28" stroke="' + INK + '" stroke-width="1.6"/>'));
+      p.push(pCirc(108, 50, 11, "#5fd16b"));   // главата
+      // хвърчило в небето
+      if (d >= 3) {
+        p.push(pX('<path d="M70 18 Q66 30 74 38" fill="none" stroke="' + INK + '" stroke-width="1.2"/>'));
+        p.push(pTri([62, 10], [78, 10], [70, 20], "#ff9a3c"));
+        p.push(pTri([62, 10], [78, 10], [70, 2], "#3a8dff"));
+      }
+      return { w: 120, h: 100, tone: "neutral", parts: p };
+    },
+    function bus(d) {
+      var p = [pX('<rect x="0" y="78" width="120" height="22" fill="#9a9a9a"/>')];
+      p = p.concat(sun(104, 14, 6));
+      p.push(pRect(10, 34, 100, 40, "#ffd23f", 6));
+      var wins = Math.min(4, 1 + d);
+      for (var i = 0; i < wins; i++) p.push(pSq(18 + i * 18, 40, 12, "#9fd8ff"));
+      p.push(pRect(96, 42, 10, 26, "#e9f6ff"));
+      p.push(pCirc(32, 76, 8, "#333")); p.push(pCirc(88, 76, 8, "#333"));
+      if (d >= 3) p.push(pCirc(106, 70, 2.5, "#e8333a"));
+      if (d >= 4) p.push(pTri([2, 78], [14, 78], [8, 66], "#ff9a3c"));
+      return { w: 120, h: 100, tone: "boy", parts: p };
+    },
+    function trafficLight(d) {
+      var p = [ground(88, 120)];
+      p.push(pRect(56, 60, 8, 28, "#555"));
+      p.push(pRect(46, 10, 28, 50, "#2b2b2b", 4));
+      [["#e8333a", 20], ["#ffd23f", 35], ["#3cb54a", 50]].forEach(function (l) { p.push(pCirc(60, l[1], 6, l[0])); });
+      if (d >= 2) { p.push(pTri([14, 50], [34, 50], [24, 32], "#ffffff")); p.push(pRect(23, 50, 3, 38, "#888")); }
+      if (d >= 3) { p.push(pSq(88, 36, 18, "#3a8dff")); p.push(pRect(96, 54, 3, 34, "#888")); }
+      if (d >= 4) p.push(pCirc(108, 12, 5, "#ffd23f"));
+      if (d >= 5) p.push(pTri([4, 88], [14, 88], [9, 78], "#ff9a3c"));
+      return { w: 120, h: 100, tone: "boy", parts: p };
+    },
+    function cake(d) {
+      var p = [pX('<rect x="0" y="84" width="120" height="16" fill="#f2d48a"/>')];
+      p.push(pRect(24, 60, 72, 24, "#ff9fc8", 3));
+      p.push(pRect(34, 40, 52, 20, "#fff3a3", 3));
+      var candles = Math.min(4, ri(1, d + 1));
+      var cx = [44, 54, 64, 74].slice(0, candles);
+      cx.forEach(function (x) { p.push(pRect(x - 2, 26, 4, 14, "#3a8dff")); p.push(pTri([x - 3, 26], [x + 3, 26], [x, 18], "#ff9a3c")); });
+      var cherries = Math.min(3, ri(0, d));
+      [[32, 72], [60, 72], [88, 72]].slice(0, cherries).forEach(function (c) { p.push(pCirc(c[0], c[1], 3.5, "#e8333a")); });
+      if (d >= 3) p.push(pSq(100, 70, 12, "#a77bf3"));
+      return { w: 120, h: 100, tone: "girl", parts: p };
+    },
+    function flowers(d) {
+      var p = [ground(80, 120)];
+      p = p.concat(sun(16, 16, 7));
+      var n = Math.min(3, 1 + Math.floor(d / 2));
+      var xs = [[60], [40, 80], [24, 60, 96]][n - 1];
+      xs.forEach(function (x, i) {
+        p.push(pX('<line x1="' + x + '" y1="52" x2="' + x + '" y2="80" stroke="#2f9e3f" stroke-width="2.5"/>'));
+        var col = ["#ff6fae", "#a77bf3", "#ff9a3c"][i];
+        // листенцата около средата: допират се до нея, не я закриват
+        [[0, -11], [11, 0], [0, 11], [-11, 0]].forEach(function (o) { p.push(pCirc(x + o[0], 42 + o[1], 5, col)); });
+        p.push(pCirc(x, 42, 6, "#ffd23f"));
+      });
+      if (d >= 3) p.push(pTri([100, 80], [116, 80], [108, 66], "#3cb54a"));
+      return { w: 120, h: 100, tone: "girl", parts: p };
+    },
+    function iceCream(d) {
+      var p = [pX('<rect x="0" y="0" width="120" height="100" fill="#ffe0ee"/>')];
+      var scoops = Math.min(3, 1 + Math.floor(d / 2));
+      p.push(pTri([48, 66], [72, 66], [60, 96], "#e0a85a"));
+      var cols = ["#ffffff", "#ff9fc8", "#8a5a2b"];
+      for (var i = 0; i < scoops; i++) p.push(pCirc(60, 57 - i * 18, 9, cols[i]));   // топките се допират
+      if (d >= 2) p.push(pCirc(60, 57 - (scoops - 1) * 18 - 12.5, 3, "#e8333a"));
+      var extra = Math.min(2, ri(0, d - 1));
+      [[16, 76, 12, "#3a8dff"], [92, 78, 12, "#ffd23f"]].slice(0, extra).forEach(function (g) { p.push(pSq(g[0], g[1], g[2], g[3])); });
+      return { w: 120, h: 100, tone: "girl", parts: p };
+    },
+    function camping(d) {
+      var p = [pX('<rect x="0" y="0" width="120" height="70" fill="#1d2b5c"/><rect x="0" y="70" width="120" height="30" fill="#3f7d3a"/>')];
+      p.push(pCirc(100, 16, 7, "#fff3a3"));
+      p.push(pTri([14, 82], [54, 82], [34, 44], "#ff9a3c"));
+      if (d >= 2) p.push(pTri([70, 84], [104, 84], [87, 52], "#3a8dff"));
+      p.push(pX('<path d="M30 79 L34 66 L38 79 Z" fill="#2b2b2b"/>', [34, 74]));
+      p.push(pTri([56, 94], [68, 94], [62, 82], "#ffd23f"));
+      var stars = Math.min(4, ri(0, d));
+      [[14, 12], [40, 20], [64, 10], [80, 28]].slice(0, stars).forEach(function (s) { p.push(pCirc(s[0], s[1], 2, "#fff3a3")); });
+      if (d >= 4) p.push(pSq(4, 86, 8, "#8a5a2b"));
+      return { w: 120, h: 100, tone: "boy", parts: p };
+    },
+    function owl(d) {
+      var p = [pX('<rect x="0" y="0" width="120" height="100" fill="#cfe9ff"/><rect x="0" y="74" width="120" height="8" rx="3" fill="#8a5a2b"/>')];
+      p.push(pX('<ellipse cx="60" cy="50" rx="24" ry="26" fill="#a0703a"' + ST + '/>', [60, 56]));
+      p.push(pTri([38, 30], [48, 28], [40, 16], "#a0703a"));
+      p.push(pTri([82, 30], [72, 28], [80, 16], "#a0703a"));
+      p.push(pCirc(50, 40, 8, "#ffffff")); p.push(pCirc(70, 40, 8, "#ffffff"));
+      p.push(pTri([56, 50], [64, 50], [60, 57], "#ff9a3c"));
+      if (d >= 2) p.push(pCirc(102, 18, 8, "#fff3a3"));
+      var leaves = Math.min(3, ri(0, d));
+      [[12, 70], [22, 64], [104, 66]].slice(0, leaves).forEach(function (l) { p.push(pTri([l[0] - 5, l[1] + 4], [l[0] + 5, l[1] + 4], [l[0], l[1] - 6], "#3cb54a")); });
+      if (d >= 4) p.push(pSq(10, 10, 12, "#ffffff"));
+      return { w: 120, h: 100, tone: "neutral", parts: p };
+    }
   ];
 
   root.Shapes = { analyze: analyze, SPECIAL: SPECIAL, REAL: REAL };
