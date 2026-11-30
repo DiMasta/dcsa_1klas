@@ -199,10 +199,11 @@
       var win = pick([[27, 50], [48, 50], [27, 66], [48, 66]], Math.min(4, d));
       win.forEach(function (w) { p.push(pSq(w[0], w[1], 9, "#9fd8ff")); });
       p.push(pRect(38, 64, 8, 20, "#8a5a2b"));
-      // дърво: стъбло и корона от кръгове
+      // дърво с кръгла корона и храстчета до него (кръговете не се застъпват)
       p.push(pRect(86, 58, 6, 26, "#8a5a2b"));
-      var crowns = Math.min(3, ri(1, Math.max(1, d - 1)));
-      [[89, 50, 11], [81, 58, 7], [97, 58, 7]].slice(0, crowns).reverse().forEach(function (c) { p.push(pCirc(c[0], c[1], c[2], "#3cb54a")); });
+      p.push(pCirc(89, 48, 11, "#3cb54a"));
+      var bushes = Math.min(2, ri(0, d - 1));
+      [[75, 79, 5], [105, 79, 5]].slice(0, bushes).forEach(function (c) { p.push(pCirc(c[0], c[1], c[2], "#2f9e3f")); });
       return { w: 120, h: 100, tone: "neutral", parts: p };
     },
     function train(d) {
@@ -250,9 +251,17 @@
     function xmasTree(d) {
       var p = [pX('<rect x="0" y="86" width="120" height="14" fill="#ffffff"/>')];
       var layers = d >= 3 ? 3 : 2;
-      p.push(pRect(57, 74, 6, 12, "#8a5a2b"));
-      var L = [[[30, 76], [90, 76], [60, 44]], [[36, 56], [84, 56], [60, 28]], [[42, 38], [78, 38], [60, 12]]];
-      L.slice(0, layers).forEach(function (t) { p.push(pTri(t[0], t[1], t[2], "#2f9e3f")); });
+      p.push(pRect(57, 76, 6, 10, "#8a5a2b"));
+      // Долните етажи на елхата са трапци (горният етаж ги закрива), само върхът е триъгълник.
+      function trap(pts) { return pX('<polygon points="' + pts.map(function (q) { return q.join(","); }).join(" ") + '" fill="#2f9e3f"' + ST + '/>', [60, pts[0][1] - 8]); }
+      if (layers === 3) {
+        p.push(trap([[30, 76], [90, 76], [72, 56], [48, 56]]));
+        p.push(trap([[36, 56], [84, 56], [69, 38], [51, 38]]));
+        p.push(pTri([42, 38], [78, 38], [60, 12], "#2f9e3f"));
+      } else {
+        p.push(trap([[30, 76], [90, 76], [72, 56], [48, 56]]));
+        p.push(pTri([36, 56], [84, 56], [60, 28], "#2f9e3f"));
+      }
       var spots = pick([[48, 68], [72, 68], [60, 60], [52, 48], [68, 48], [60, 30]].filter(function (s) { return layers === 3 || s[1] > 40; }), Math.min(5, d + 1));
       var cols = ["#e8333a", "#ffd23f", "#3a8dff", "#ff6fae", "#a77bf3"];
       spots.forEach(function (s, i) { p.push(pCirc(s[0], s[1], 3.5, cols[i % cols.length])); });
@@ -263,16 +272,18 @@
     function snowman(d) {
       var p = [pX('<rect x="0" y="82" width="120" height="18" fill="#ffffff"/><rect x="0" y="0" width="120" height="82" fill="#dff1ff"/>')];
       var balls = d >= 2 ? 3 : 2;
-      var B = [[60, 70, 16], [60, 46, 12], [60, 27, 9]];
+      // топките само се допират (разстояние = сбор от радиусите), за да се виждат цели
+      var B = [[60, 68, 14], [60, 44, 10], [60, 27, 7]];
       B.slice(0, balls).forEach(function (b) { p.push(pCirc(b[0], b[1], b[2], "#ffffff")); });
       var head = B[balls - 1];
       p.push(pX('<path d="M' + (head[0] - 5) + ' ' + (head[1] - 2) + ' q2 -3 4 0 M' + (head[0] + 1) + ' ' + (head[1] - 2) + ' q2 -3 4 0" fill="none" stroke="' + INK + '" stroke-width="1.6" stroke-linecap="round"/>'));
-      p.push(pTri([head[0], head[1] + 1], [head[0], head[1] + 5], [head[0] + 12, head[1] + 3], "#ff9a3c"));
-      p.push(pRect(head[0] - 12, head[1] - head[2] - 2, 24, 4, "#2b2b2b"));
-      p.push(pSq(head[0] - 7, head[1] - head[2] - 16, 14, "#2b2b2b"));
+      // носът е изцяло в главата, шапката е над нея
+      p.push(pTri([head[0] - 1, head[1] + 1], [head[0] - 1, head[1] + 4.6], [head[0] + 5.5, head[1] + 2.8], "#ff9a3c"));
+      p.push(pRect(head[0] - 11, head[1] - head[2] - 4, 22, 4, "#2b2b2b"));
+      p.push(pSq(head[0] - 6, head[1] - head[2] - 16, 12, "#2b2b2b"));
       var buttons = Math.min(3, ri(1, d));
       var body = B[balls - 2];
-      [-5, 0, 5].slice(0, buttons).forEach(function (dy) { p.push(pCirc(body[0], body[1] + dy, 2, "#1b1b1b")); });
+      [-5, 0, 5].slice(0, buttons).forEach(function (dy) { p.push(pCirc(body[0], body[1] + dy, 1.8, "#1b1b1b")); });
       if (d >= 3) p.push(pTri([14, 82], [34, 82], [24, 56], "#2f9e3f"));
       if (d >= 4) p.push(pTri([90, 82], [110, 82], [100, 60], "#2f9e3f"));
       return { w: 120, h: 100, tone: "neutral", parts: p };
