@@ -247,6 +247,137 @@
     { color: "#ff9a3c", face: true, knotY: 70 }
   ];
 
+  /* ---------- Обличане: животно + аксесоар (за комбинациите в пирамидите) ---------- */
+  function bunny() {
+    return '<ellipse cx="38" cy="24" rx="8" ry="21" transform="rotate(-8 38 24)" fill="#ffffff"' + S + '/>' +
+      '<ellipse cx="62" cy="24" rx="8" ry="21" transform="rotate(8 62 24)" fill="#ffffff"' + S + '/>' +
+      '<ellipse cx="38" cy="26" rx="3.5" ry="14" transform="rotate(-8 38 26)" fill="#ffb3c7"/>' +
+      '<ellipse cx="62" cy="26" rx="3.5" ry="14" transform="rotate(8 62 26)" fill="#ffb3c7"/>' +
+      '<ellipse cx="50" cy="62" rx="28" ry="25" fill="#ffffff"' + S + '/>' +
+      eye(40, 58, 4.5) + eye(60, 58, 4.5) +
+      '<path d="M46.5 66 L53.5 66 L50 70 Z" fill="#ff7aa2"' + S + '/>' +
+      '<path d="M42 73 Q46 77 50 72 Q54 77 58 73" fill="none"' + S + '/>' +
+      '<rect x="47" y="74" width="6" height="6" rx="1" fill="#fff"' + S + '/>' +
+      '<circle cx="31" cy="68" r="4" fill="#ffb3c7" opacity=".7"/><circle cx="69" cy="68" r="4" fill="#ffb3c7" opacity=".7"/>';
+  }
+
+  // Котки и кученца без аксесоари; anchor: къде са главата, очите и вратът.
+  var ANIMALS = {
+    bunny:  { draw: bunny, top: 38, eyeY: 58, eyeL: 40, eyeR: 60, neck: 86 },
+    kitten: { draw: function () { return kitten({ fur: "#a9b1bd" }); }, top: 32, eyeY: 55, eyeL: 38, eyeR: 62, neck: 84 },
+    puppy:  { draw: function () { return puppy({ fur: "#c68a4e", ear: "#7a4a22", muzzle: "#f2d7b0" }); }, top: 29, eyeY: 50, eyeL: 38, eyeR: 62, neck: 83 }
+  };
+
+  var ACCESSORIES = {
+    scarf: { emoji: "🧣", draw: function (a) {
+      var y = a.neck;
+      return '<path d="M22 ' + (y - 6) + ' Q50 ' + (y + 6) + ' 78 ' + (y - 6) + ' L78 ' + (y + 3) + ' Q50 ' + (y + 15) + ' 22 ' + (y + 3) + ' Z" fill="#e8333a"' + S + '/>' +
+        '<path d="M60 ' + (y + 4) + ' L70 ' + (y + 2) + ' L72 ' + Math.min(y + 15, 97) + ' L62 ' + Math.min(y + 16, 98) + ' Z" fill="#e8333a"' + S + '/>' +
+        '<path d="M36 ' + (y + 1) + ' L36 ' + (y + 8) + ' M50 ' + (y + 3) + ' L50 ' + (y + 10) + ' M64 ' + (y + 1) + ' L64 ' + (y + 8) + '" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
+    } },
+    crown: { emoji: "👑", draw: function (a) {
+      var t = a.top;
+      return '<path d="M36 ' + (t + 4) + ' L36 ' + (t - 14) + ' L43 ' + (t - 6) + ' L50 ' + (t - 18) + ' L57 ' + (t - 6) + ' L64 ' + (t - 14) + ' L64 ' + (t + 4) + ' Z" fill="#ffd23f"' + S + '/>' +
+        '<circle cx="50" cy="' + (t - 2) + '" r="3" fill="#e8333a"/>';
+    } },
+    bow: { emoji: "🎀", draw: function (a) {
+      var t = a.top + 4;
+      return '<path d="M16 ' + t + ' L30 ' + (t - 8) + ' L30 ' + (t + 8) + ' Z M44 ' + t + ' L30 ' + (t - 8) + ' L30 ' + (t + 8) + ' Z" fill="#ff4f9a"' + S + '/>' +
+        '<circle cx="30" cy="' + t + '" r="4" fill="#ff4f9a"' + S + '/>';
+    } },
+    hat: { emoji: "🎩", draw: function (a) {
+      var t = a.top + 3;
+      return '<rect x="30" y="' + (t - 4) + '" width="40" height="7" rx="3" fill="#2b2b2b"' + S + '/>' +
+        '<rect x="37" y="' + (t - 26) + '" width="26" height="23" rx="3" fill="#2b2b2b"' + S + '/>' +
+        '<rect x="37" y="' + (t - 10) + '" width="26" height="5" fill="#e8333a"/>';
+    } },
+    glasses: { emoji: "👓", draw: function (a) {
+      var y = a.eyeY;
+      return '<circle cx="' + a.eyeL + '" cy="' + y + '" r="9" fill="#bfe3ff" fill-opacity=".45" stroke="' + INK + '" stroke-width="3"/>' +
+        '<circle cx="' + a.eyeR + '" cy="' + y + '" r="9" fill="#bfe3ff" fill-opacity=".45" stroke="' + INK + '" stroke-width="3"/>' +
+        '<path d="M' + (a.eyeL + 9) + ' ' + y + ' Q50 ' + (y - 4) + ' ' + (a.eyeR - 9) + ' ' + y + '" fill="none" stroke="' + INK + '" stroke-width="3"/>';
+    } },
+    flower: { emoji: "🌸", draw: function (a) {
+      var t = a.top + 6;
+      return '<g transform="translate(70 ' + t + ')">' +
+        '<circle cx="0" cy="-7" r="5" fill="#ff7ab8"' + S + '/><circle cx="7" cy="0" r="5" fill="#ff7ab8"' + S + '/>' +
+        '<circle cx="0" cy="7" r="5" fill="#ff7ab8"' + S + '/><circle cx="-7" cy="0" r="5" fill="#ff7ab8"' + S + '/>' +
+        '<circle cx="0" cy="0" r="4" fill="#ffd23f"' + S + '/></g>';
+    } }
+  };
+
+  var DRESS = [];
+  Object.keys(ANIMALS).forEach(function (an) {
+    var A = ANIMALS[an];
+    Content.registerSvg("plain-" + an, A.draw());
+    Object.keys(ACCESSORIES).forEach(function (ac) {
+      Content.registerSvg(an + "-" + ac, A.draw() + ACCESSORIES[ac].draw(A));
+      DRESS.push({ a: "svg:plain-" + an, b: ACCESSORIES[ac].emoji, top: "svg:" + an + "-" + ac });
+    });
+  });
+
+  /* ---------- Цветове: два цвята → предмет с тези цветове ---------- */
+  var COLORS = ["#e8333a", "#3cb54a", "#3a8dff", "#ffd23f", "#a77bf3", "#ff9a3c", "#ff6fae"];
+
+  var OBJECTS = {
+    ornament: function (a, b) {
+      return '<rect x="43" y="6" width="14" height="10" rx="2" fill="#c9a227"' + S + '/>' +
+        '<path d="M46 6 Q50 -2 54 6" fill="none"' + S + '/>' +
+        '<defs><clipPath id="co"><circle cx="50" cy="56" r="38"/></clipPath></defs>' +
+        '<g clip-path="url(#co)"><rect x="0" y="0" width="100" height="100" fill="' + a + '"/>' +
+        '<rect x="0" y="44" width="100" height="24" fill="' + b + '"/></g>' +
+        '<circle cx="50" cy="56" r="38" fill="none"' + S + '/>' +
+        '<ellipse cx="36" cy="38" rx="6" ry="9" transform="rotate(35 36 38)" fill="#fff" opacity=".6"/>';
+    },
+    egg: function (a, b) {
+      return '<defs><clipPath id="ce"><path d="M50 6 C76 6 88 48 86 66 C84 86 68 96 50 96 C32 96 16 86 14 66 C12 48 24 6 50 6 Z"/></clipPath></defs>' +
+        '<g clip-path="url(#ce)"><rect x="0" y="0" width="100" height="100" fill="' + a + '"/>' +
+        '<path d="M0 52 L12 42 L24 52 L36 42 L48 52 L60 42 L72 52 L84 42 L100 52 L100 66 L84 56 L72 66 L60 56 L48 66 L36 56 L24 66 L12 56 L0 66 Z" fill="' + b + '"/></g>' +
+        '<path d="M50 6 C76 6 88 48 86 66 C84 86 68 96 50 96 C32 96 16 86 14 66 C12 48 24 6 50 6 Z" fill="none"' + S + '/>';
+    },
+    ball: function (a, b) {
+      return '<defs><clipPath id="cb"><circle cx="50" cy="50" r="42"/></clipPath></defs>' +
+        '<g clip-path="url(#cb)"><rect x="0" y="0" width="100" height="100" fill="' + a + '"/>' +
+        '<path d="M50 50 L50 0 L100 0 Z M50 50 L100 50 L100 100 Z M50 50 L50 100 L0 100 Z M50 50 L0 50 L0 0 Z" fill="' + b + '"/></g>' +
+        '<circle cx="50" cy="50" r="42" fill="none"' + S + '/>' +
+        '<circle cx="50" cy="50" r="7" fill="#fff"' + S + '/>';
+    },
+    umbrella: function (a, b) {
+      return '<path d="M50 50 L50 86 Q50 94 42 92" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M8 52 Q10 12 50 10 Q90 12 92 52 Q82 44 71 52 Q60 44 50 52 Q40 44 29 52 Q18 44 8 52 Z" fill="' + a + '"' + S + '/>' +
+        '<path d="M50 10 Q38 22 29 52 Q40 44 50 52 Z M50 10 Q62 22 71 52 Q82 44 92 52 Q90 12 50 10 Z" fill="' + b + '"' + S + '/>';
+    },
+    kite: function (a, b) {
+      return '<path d="M50 90 Q56 94 52 98 M50 90 Q44 92 48 96" fill="none" stroke="' + INK + '" stroke-width="2"/>' +
+        '<path d="M50 4 L82 40 L50 90 Z" fill="' + a + '"' + S + '/>' +
+        '<path d="M50 4 L18 40 L50 90 Z" fill="' + b + '"' + S + '/>' +
+        '<path d="M18 40 L82 40" stroke="' + INK + '" stroke-width="3"/>';
+    }
+  };
+
+  // Предметът с цветове a и b; рисува се при нужда (id съдържа цветовете).
+  function colorObject(obj, a, b) {
+    var id = obj + "-" + a.slice(1) + "-" + b.slice(1);
+    Content.registerSvg(id, OBJECTS[obj](a, b).replace(/id="c(\w)"/g, 'id="c$1-' + id + '"').replace(/url\(#c(\w)\)/g, "url(#c$1-" + id + ")"));
+    return "svg:" + id;
+  }
+
+  /* ---------- Предмети: две неща правят трето ---------- */
+  var THINGS = [
+    ["🪜", "🚚", "🚒"], ["☁️", "💧", "🌧️"], ["☀️", "🌧️", "🌈"], ["❄️", "🥕", "⛄"],
+    ["🐝", "🌸", "🍯"], ["🍅", "🧀", "🍕"], ["🌽", "🔥", "🍿"], ["🥛", "❄️", "🍦"],
+    ["🍞", "🧀", "🥪"], ["🔑", "🔒", "🔓"], ["✏️", "📄", "📝"], ["🌱", "💧", "🌻"],
+    ["☁️", "⚡", "⛈️"], ["🏠", "🌲", "🏡"], ["🎂", "🎈", "🥳"], ["☀️", "☁️", "⛅"]
+  ];
+
+  window.Combos = {
+    dress: DRESS,
+    things: THINGS.map(function (t) { return { a: t[0], b: t[1], top: t[2] }; }),
+    colors: COLORS,
+    objects: Object.keys(OBJECTS),
+    colorObject: colorObject
+  };
+
   /* ---------- Регистриране ---------- */
   function add(prefix, list, draw) {
     return list.map(function (o, i) {

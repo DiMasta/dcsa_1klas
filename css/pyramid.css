@@ -95,6 +95,10 @@
 /* Картинки една над друга: тухличките са по-високи и по-тесни */
 .pyr.layout-v { --bw: min(calc(var(--g) / 3.3), calc((var(--g) - (var(--n) - 1) * var(--gap)) / var(--n))); --bh: calc(var(--bw) * 1.05); }
 
+/* Комбинации: една голяма картинка; цветните тухлички са изцяло в цвета си */
+.vals.combo { --s: calc(min(var(--w) - 16px, var(--h) - 12px) * 0.95); }
+.brick.swatch, .option.swatch { color: transparent; }
+
 /* Нивата: 6 в един ред на нисък хоризонтален екран */
 @media (min-aspect-ratio: 6/5) and (max-height: 560px) {
   .levels-list { grid-template-columns: repeat(var(--count, 6), 1fr); }
@@ -121,3 +125,6 @@
 @media (prefers-reduced-motion: reduce) {
   .pyr.enter, .brick.empty.active, .brick.solved, .brick.hint { animation: none; }
 }
+
+/* Комбинациите и броенето са с 2 реда – тухличките са по-високи, за да са картинките големи */
+.pyr.kind-combo { --bh: calc(var(--bw) * 0.85); }
