@@ -87,9 +87,41 @@ window.Content = (function () {
     list.forEach(function (t) { THEMES.push(t); });
   }
 
-  /* Слага елемент (емоджи, знаме, герой или картинка) в даден HTML елемент. */
+  /* Шарени букви: всяка буква винаги е в един и същ цвят, за да не се бъркат с цифрите
+     (З и 3, О и 0). Гласните са в топли цветове (червено, оранжево, розово),
+     съгласните – в студени (синьо, зелено, лилаво), така в сричката МА двете се различават. */
+  var VOWEL_COLORS = { "А": "#c0262d", "О": "#e0571b", "У": "#d6246e", "Е": "#b8338f", "И": "#c4501a",
+                       "Ъ": "#c0262d", "Ю": "#d6246e", "Я": "#e0571b" };
+  var CONS_COLORS = ["#1f5fc0", "#2f9e3f", "#8a3fd1", "#0f8a8a", "#3b4fd8"];
+  var CONSONANTS_ORDER = "БВГДЖЗЙКЛМНПРСТФХЦЧШЩЬ";
+
+  function letterColor(ch) {
+    if (VOWEL_COLORS[ch]) return VOWEL_COLORS[ch];
+    var i = CONSONANTS_ORDER.indexOf(ch);
+    return i >= 0 ? CONS_COLORS[i % CONS_COLORS.length] : null;
+  }
+
+  function letters(el, text) {
+    el.innerHTML = "";
+    // Буквите са в обща обвивка, за да стоят на един ред в тухличката.
+    var word = document.createElement("span");
+    word.className = "ltrs";
+    el.appendChild(word);
+    text.split("").forEach(function (ch) {
+      var sp = document.createElement("span");
+      sp.className = "ltr";
+      sp.textContent = ch;
+      var col = letterColor(ch);
+      if (col) sp.style.color = col;
+      word.appendChild(sp);
+    });
+  }
+
+  /* Слага елемент (емоджи, знаме, герой, картинка или букви) в даден HTML елемент. */
   function render(el, item) {
-    if (item.indexOf("svg:") === 0) {
+    if (/^[А-ЯЁ]+$/.test(item)) {
+      letters(el, item);
+    } else if (item.indexOf("svg:") === 0) {
       el.innerHTML = SVGS[item.slice(4)] || "";
     } else if (item.indexOf("flag:") === 0) {
       el.innerHTML = flagSvg(item.slice(5));
@@ -116,6 +148,7 @@ window.Content = (function () {
     NUMBERS: NUMBERS,
     LETTERS: LETTERS,
     render: render,
+    letters: letters,
     star: star,
     registerSvg: registerSvg,
     addThemes: addThemes

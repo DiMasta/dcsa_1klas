@@ -155,3 +155,4 @@ body.leaving .welcome { transition: opacity .25s, transform .25s; opacity: 0; tr
   .topbar .progress { gap: 3px; }
   .topbar .score { padding: 3px 8px; font-size: 18px; gap: 4px; }
 }
+.ltrs { white-space: nowrap; }

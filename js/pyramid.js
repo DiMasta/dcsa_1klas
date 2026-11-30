@@ -274,7 +274,7 @@
       return;
     }
     if (task.kind === "word") {
-      el.textContent = v;
+      Content.letters(el, v);
       el.classList.add("txt");
       el.style.setProperty("--len", Math.max(2, v.length));
       return;
