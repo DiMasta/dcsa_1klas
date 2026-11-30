@@ -176,17 +176,16 @@
     svg.appendChild(walls);
     svg.appendChild(decoG);
     // целта
-    // целта – по-голяма от квадратчето и пулсира
+    // целта – по-голяма от квадратчето, без фон, и пулсира
     var goalG = el("g", { class: "goal" });
-    goalG.appendChild(el("circle", { cx: t.goal[0] + 0.5, cy: t.goal[1] + 0.5, r: 0.78, class: "goal-ring" }));
-    goalG.appendChild(el("text", { x: t.goal[0] + 0.5, y: t.goal[1] + 0.58, class: "emoji", "font-size": 1.25 }, th.to));
+    goalG.appendChild(el("text", { x: t.goal[0] + 0.5, y: t.goal[1] + 0.58, class: "emoji", "font-size": 1.7 }, th.to));
     svg.appendChild(goalG);
     // пътят
     pathLine = el("polyline", { class: "trail", fill: "none", stroke: th.pen, "stroke-width": 0.36, "stroke-linecap": "round", "stroke-linejoin": "round" });
     pathDots = el("g", { fill: th.pen });
     svg.appendChild(pathLine);
     svg.appendChild(pathDots);
-    heroEl = el("text", { class: "emoji hero", "font-size": 1.05 }, th.from);
+    heroEl = el("text", { class: "emoji hero", "font-size": 1.2 }, th.from);
     svg.appendChild(heroEl);
     mazeEl.appendChild(svg);
     attachPointer();
@@ -221,12 +220,29 @@
       btn.className = "option pad pad-" + b.id;
       btn.textContent = b.label;
       btn.setAttribute("aria-label", b.name);
-      btn.addEventListener("click", function () {
-        if (b.dir) step(b.dir);
-        else askRestart();
-      });
+      if (b.dir) holdToRepeat(btn, function () { step(b.dir); });
+      else btn.addEventListener("click", askRestart);
       toolsEl.appendChild(btn);
     });
+  }
+
+  // Задържане на стрелка: стъпка веднага, после още стъпки, докато е натисната.
+  function holdToRepeat(btn, fn) {
+    var timer = null;
+    function stop() { clearTimeout(timer); timer = null; btn.classList.remove("held"); }
+    btn.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      stop();
+      btn.classList.add("held");
+      fn();
+      (function loop(delay) {
+        timer = setTimeout(function () { fn(); loop(140); }, delay);
+      })(350);
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { btn.addEventListener(ev, stop); });
+    btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    // клавиатура (Enter/интервал върху бутона)
+    btn.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } });
   }
 
   // Една стъпка със стрелка: напред по свободна пътечка или назад по пътя.
@@ -277,27 +293,34 @@
   }
   function open(c) { return !state.task.grid[c[1]][c[0]]; }
 
-  // Опит да продължим пътя до клетка c (по права линия през отворени клетки).
+  /* Героят „следва“ пръста: стъпка по стъпка по пътечката към мястото на пръста,
+     като избира посоката, която го доближава (първо по-голямата разлика).
+     Пръстът не трябва да уцелва точно съседното квадратче. Ако пръстът е върху
+     вече нарисувания път – пътят се връща до там. */
   function extendTo(c) {
-    var t = state.task, p = t.path, last = p[p.length - 1];
-    if (same(last, t.goal)) return;
+    var t = state.task;
     var idx = indexInPath(c);
-    if (idx >= 0) {                       // връщане назад по пътя – изтриване
-      if (idx < p.length - 1) { t.path = p.slice(0, idx + 1); drawPath(); }
+    if (idx >= 0) {
+      if (idx < t.path.length - 1) { t.path = t.path.slice(0, idx + 1); drawPath(); }
       return;
     }
-    var dx = Math.sign(c[0] - last[0]), dy = Math.sign(c[1] - last[1]);
-    if (dx && dy) return;                 // по диагонал не се минава
-    var cur = last, added = false;
-    while (!same(cur, c)) {
-      var nxt = [cur[0] + dx, cur[1] + dy];
-      if (!open(nxt) || indexInPath(nxt) >= 0) break;
-      t.path.push(nxt);
-      cur = nxt;
-      added = true;
-      if (same(nxt, t.goal)) break;
+    var moved = false;
+    for (var guard = 0; guard < t.S * t.S; guard++) {
+      var p = t.path, last = p[p.length - 1];
+      if (same(last, t.goal) || same(last, c)) break;
+      var ddx = c[0] - last[0], ddy = c[1] - last[1];
+      var moves = [];
+      if (ddx) moves.push([Math.sign(ddx), 0, Math.abs(ddx)]);
+      if (ddy) moves.push([0, Math.sign(ddy), Math.abs(ddy)]);
+      moves.sort(function (a, b2) { return b2[2] - a[2]; });
+      var took = false;
+      for (var m = 0; m < moves.length; m++) {
+        var nxt = [last[0] + moves[m][0], last[1] + moves[m][1]];
+        if (open(nxt) && indexInPath(nxt) < 0) { p.push(nxt); took = true; moved = true; break; }
+      }
+      if (!took) break;
     }
-    if (added) {
+    if (moved) {
       drawPath();
       if (same(t.path[t.path.length - 1], t.goal)) win();
     }
