@@ -1,6 +1,7 @@
-/* Лабиринт: детето рисува пътя квадратче по квадратче от героя до целта.
-   Инструменти: молив (рисува; връщане назад по пътя го изтрива), гума (изтрива от
-   докоснатото квадратче до края) и „изчисти“. Звезда – ако пътят е намерен без гума.
+/* Лабиринт: детето рисува пътя квадратче по квадратче от героя до целта –
+   с пръст по лабиринта или със стрелките (подредени като „плюс“). Връщането назад
+   по пътя го изтрива. Бутонът в средата на стрелките започва отначало (с потвърждение).
+   Звезда – ако пътят е намерен, без да се започва отначало.
    Лабиринтът е „блоков“: стените са квадратчета (дървета, скали, вода…), пътеките – също.
    С всяко ниво лабиринтът расте. */
 (function () {
@@ -41,7 +42,6 @@
   var state = null;
   var advanceTimer = null;
   var toneTurn = Math.floor(Math.random() * 3);
-  var tool = "pen";
 
   /* ---------- Напредък ---------- */
 
@@ -176,8 +176,11 @@
     svg.appendChild(walls);
     svg.appendChild(decoG);
     // целта
-    svg.appendChild(el("circle", { cx: t.goal[0] + 0.5, cy: t.goal[1] + 0.5, r: 0.46, class: "goal-ring" }));
-    svg.appendChild(el("text", { x: t.goal[0] + 0.5, y: t.goal[1] + 0.56, class: "emoji", "font-size": 0.95 }, th.to));
+    // целта – по-голяма от квадратчето и пулсира
+    var goalG = el("g", { class: "goal" });
+    goalG.appendChild(el("circle", { cx: t.goal[0] + 0.5, cy: t.goal[1] + 0.5, r: 0.78, class: "goal-ring" }));
+    goalG.appendChild(el("text", { x: t.goal[0] + 0.5, y: t.goal[1] + 0.58, class: "emoji", "font-size": 1.25 }, th.to));
+    svg.appendChild(goalG);
     // пътят
     pathLine = el("polyline", { class: "trail", fill: "none", stroke: th.pen, "stroke-width": 0.36, "stroke-linecap": "round", "stroke-linejoin": "round" });
     pathDots = el("g", { fill: th.pen });
@@ -202,26 +205,58 @@
     heroEl.setAttribute("y", end[1] + 0.56);
   }
 
+  // Стрелки като „плюс“; в средата – започни отначало.
   function renderTools() {
     toolsEl.innerHTML = "";
-    toolsEl.className = "options tools";
+    toolsEl.className = "options dpad";
     [
-      { id: "pen", label: "✏️", title: "Молив" },
-      { id: "eraser", label: '<svg viewBox="0 0 40 40" class="eraser-icon"><g transform="rotate(-35 20 20)"><rect x="6" y="12" width="28" height="16" rx="3" fill="#ff8fb7" stroke="#1b1b1b" stroke-width="2.5"/><rect x="6" y="12" width="10" height="16" rx="3" fill="#7fb8ff" stroke="#1b1b1b" stroke-width="2.5"/></g></svg>', title: "Гума" },
-      { id: "clear", label: "🗑️", title: "Изчисти" }
+      { id: "up", label: "▲", dir: [0, -1], name: "Нагоре" },
+      { id: "left", label: "◀", dir: [-1, 0], name: "Наляво" },
+      { id: "restart", label: "↺", name: "Започни отначало" },
+      { id: "right", label: "▶", dir: [1, 0], name: "Надясно" },
+      { id: "down", label: "▼", dir: [0, 1], name: "Надолу" }
     ].forEach(function (b) {
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "option tool" + (b.id === tool ? " selected" : "");
-      btn.innerHTML = b.label;
-      btn.setAttribute("aria-label", b.title);
+      btn.className = "option pad pad-" + b.id;
+      btn.textContent = b.label;
+      btn.setAttribute("aria-label", b.name);
       btn.addEventListener("click", function () {
-        if (b.id === "clear") { clearPath(); return; }
-        tool = b.id;
-        renderTools();
+        if (b.dir) step(b.dir);
+        else askRestart();
       });
       toolsEl.appendChild(btn);
     });
+  }
+
+  // Една стъпка със стрелка: напред по свободна пътечка или назад по пътя.
+  function step(d) {
+    if (state.locked) return;
+    var t = state.task, p = t.path, last = p[p.length - 1];
+    var nxt = [last[0] + d[0], last[1] + d[1]];
+    if (nxt[0] < 0 || nxt[1] < 0 || nxt[0] >= t.S || nxt[1] >= t.S) return;
+    if (p.length > 1 && same(p[p.length - 2], nxt)) { p.pop(); drawPath(); return; }
+    if (!open(nxt) || indexInPath(nxt) >= 0) return;
+    p.push(nxt);
+    drawPath();
+    if (same(nxt, t.goal)) win();
+  }
+
+  // Потвърждение преди да се изтрие пътят.
+  function askRestart() {
+    if (state.locked || state.task.path.length <= 1) return;
+    var old = mazeEl.querySelector(".confirm");
+    if (old) old.remove();
+    var box = document.createElement("div");
+    box.className = "confirm";
+    box.innerHTML = '<p>Започваме отначало?</p><div class="confirm-btns">' +
+      '<button type="button" class="big-btn big-btn-danger">Да</button>' +
+      '<button type="button" class="big-btn">Не</button></div>';
+    var btns = box.querySelectorAll("button");
+    btns[0].addEventListener("click", function () { box.remove(); clearPath(); });
+    btns[1].addEventListener("click", function () { box.remove(); });
+    box.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+    mazeEl.appendChild(box);
   }
 
   /* ---------- Рисуване с пръст ---------- */
@@ -256,7 +291,7 @@
     var cur = last, added = false;
     while (!same(cur, c)) {
       var nxt = [cur[0] + dx, cur[1] + dy];
-      if (!open(nxt) || indexInPath(nxt) >= 0) { if (!open(nxt)) bump(nxt); break; }
+      if (!open(nxt) || indexInPath(nxt) >= 0) break;
       t.path.push(nxt);
       cur = nxt;
       added = true;
@@ -265,23 +300,6 @@
     if (added) {
       drawPath();
       if (same(t.path[t.path.length - 1], t.goal)) win();
-    }
-  }
-
-  var lastBump = 0;
-  function bump() {
-    var now = Date.now();
-    if (now - lastBump < 500) return;
-    lastBump = now;
-    mazeEl.classList.remove("bump"); void mazeEl.offsetWidth; mazeEl.classList.add("bump");
-  }
-
-  function eraseAt(c) {
-    var idx = indexInPath(c);
-    if (idx > 0) {
-      state.task.path = state.task.path.slice(0, idx);
-      state.task.erased = true;
-      drawPath();
     }
   }
 
@@ -300,16 +318,14 @@
       if (!c) return;
       drawing = true;
       svg.setPointerCapture(ev.pointerId);
-      if (tool === "eraser") eraseAt(c);
-      else extendTo(c);
+      extendTo(c);
       ev.preventDefault();
     });
     svg.addEventListener("pointermove", function (ev) {
       if (!drawing || state.locked) return;
       var c = cellAt(ev);
       if (!c) return;
-      if (tool === "eraser") eraseAt(c);
-      else extendTo(c);
+      extendTo(c);
     });
     var stop = function () { drawing = false; };
     svg.addEventListener("pointerup", stop);
@@ -427,6 +443,11 @@
     $("reset-yes").hidden = !show;
     $("reset-no").hidden = !show;
   }
+
+  document.addEventListener("keydown", function (e) {
+    var d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+    if (d && finishEl.hidden && levelsEl.hidden) { step(d); e.preventDefault(); }
+  });
 
   $("score-star").innerHTML = Content.star();
   levelBtn.addEventListener("click", openLevels);
