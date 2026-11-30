@@ -1,0 +1,74 @@
+/* ---------- Смятане ---------- */
+
+/* Мястото е с постоянна височина; размерът на знаците (--t) зависи от най-дългия ред
+   (--cols, в „знаци“) и броя редове (--lines), задавани от js/calc.js. */
+.calc {
+  grid-area: grid;
+  width: var(--g);
+  height: calc(var(--g) * 0.95);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  --t: min(calc(var(--g) / (var(--cols) * 0.9 + 0.6)), calc(var(--g) * 0.95 / (var(--lines) * 1.45)), calc(var(--g) / 5.5));
+  gap: calc(var(--t) * 0.35);
+}
+.calc.enter { animation: grid-in .35s ease-out; }
+
+.calc-line { display: flex; align-items: center; justify-content: center; gap: calc(var(--t) * 0.6); flex-wrap: nowrap; }
+.calc-line.first-ask { margin-top: calc(var(--t) * 0.3); padding-top: calc(var(--t) * 0.35); border-top: 3px dashed #c9d3e6; }
+.calc-line.shake { animation: shake .45s; }
+.grp { display: inline-flex; align-items: center; gap: calc(var(--t) * 0.12); }
+
+.tk {
+  display: inline-grid;
+  place-items: center;
+  min-width: calc(var(--t) * 0.62);
+  height: var(--t);
+  font-size: calc(var(--t) * 0.72);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--ink);
+  user-select: none;
+}
+.tk.op { min-width: calc(var(--t) * 0.5); color: #8a3fd1; }
+.tk.pic { width: var(--t); font-size: calc(var(--t) * 0.8); font-weight: 400; }
+.tk.pic svg { width: 100%; height: auto; }
+
+.tk.blank {
+  width: var(--t);
+  background: #fffbe0;
+  color: #c9b25a;
+  border: calc(var(--t) * 0.07) solid var(--ink);
+  border-radius: calc(var(--t) * 0.22);
+  box-shadow: calc(var(--t) * 0.05) calc(var(--t) * 0.07) 0 var(--ink);
+  cursor: pointer;
+}
+.tk.blank-sign, .tk.blank-cmp { border-radius: 50%; }
+.tk.blank.active { background: #fff; color: var(--bad-ink); animation: breathe 1.4s ease-in-out infinite; }
+.tk.blank.done { background: var(--good); color: var(--ink); cursor: default; }
+.tk.blank.solved { animation: pop-in .4s cubic-bezier(.2, 1.6, .4, 1); }
+.tk.blank-sign.done, .tk.blank-cmp.done { color: #8a3fd1; }
+.calc-line.glow .tk.blank { background: #e3fbe5; }
+
+/* 3 отговора (знаци) – по-широки бутони */
+.options.three { max-width: calc(var(--o) * 3 + 24px); }
+
+/* Широк екран: задачата вляво */
+@media (min-aspect-ratio: 6/5) {
+  .card {
+    --g: min(calc((100dvh - 150px) / 0.95), 50vw, 600px);
+    --o: calc(min(calc(100dvh - 150px), 46vw, 560px) / 3.2);
+  }
+}
+@media (min-aspect-ratio: 6/5) and (max-height: 560px) {
+  .card {
+    --g: min(calc((100dvh - 80px) / 0.95), 52vw);
+    --o: calc(min(calc(100dvh - 74px), 44vw) / 2.8);
+  }
+  .levels-list { grid-template-columns: repeat(var(--count, 6), 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calc.enter, .tk.blank.active, .tk.blank.solved, .calc-line.shake { animation: none; }
+}
