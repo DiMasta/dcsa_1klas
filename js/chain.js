@@ -83,8 +83,45 @@
      signs – по стрелката има само знак: A (+) B (=) C (−) D (=) E …
              C = A + B, E = C − D; неизвестни са резултатите.
      links[i] е видът на стрелката към кутийка i: "op", "sign" или "eq". */
+  /* compare – сравняване: между кутийките се слага <, = или >. Кутийките са числа,
+     а от ниво 3 някои са сметки (4 + 3). На ниво N има N знака за слагане. */
+  function makeCompare(level, keepTheme) {
+    var n = Math.min(level, 6) + 1, totals = [], texts = [], ops = [null], links = [null], hidden = [];
+    for (var tries = 0; tries < 200; tries++) {
+      totals = []; texts = [];
+      for (var i = 0; i < n; i++) {
+        // понякога същото число (за „=“), иначе близко число
+        var v = i > 0 && rand(4) === 0 ? totals[i - 1] : rand(11);
+        totals.push(v);
+      }
+      var signs = totals.slice(1).map(function (v, k) { return Math.sign(totals[k] - v); });
+      if (n === 2 || new Set(signs).size >= 2) break;
+    }
+    totals.forEach(function (v, i) {
+      // от ниво 3 – около половината кутийки са сметки със същата стойност
+      if (level >= 3 && rand(2)) {
+        var a = rand(v + 1), plus = v < 10 && rand(2);
+        if (plus || v === 0) texts.push(a + "+" + (v - a));
+        else { var b = 1 + rand(10 - v); texts.push((v + b) + "−" + b); }
+      } else texts.push(String(v));
+    });
+    for (var k = 1; k < n; k++) {
+      ops.push(Math.sign(totals[k - 1] - totals[k]));
+      links.push("cmp");
+      hidden.push({ kind: "op", i: k });
+    }
+    var tone = TONES[toneTurn++ % 3];
+    return {
+      mode: "compare", totals: totals, texts: texts, ops: ops, links: links, hidden: hidden,
+      theme: keepTheme || pickTheme(tone), known: {}, active: 0, mistakes: 0
+    };
+  }
+
+  var CMP = { "1": ">", "0": "=", "-1": "<" };
+
   function makeTask(level, keepTheme, index) {
-    var mode = index % 2 === 1 ? "signs" : "steps";
+    if (index % 3 === 2) return makeCompare(level, keepTheme);
+    var mode = index % 3 === 1 ? "signs" : "steps";
     var steps = mode === "signs" ? Math.min(level, 4) : level;
     var maxOp = level <= 2 ? 4 : 6;
     var totals, ops, links;
@@ -133,6 +170,7 @@
   }
 
   function answerOf(task, h) {
+    if (h.kind === "op" && task.links[h.i] === "cmp") return CMP[task.ops[h.i]];
     return h.kind === "total" ? task.totals[h.i] : Math.abs(task.ops[h.i]);
   }
   function isHidden(task, kind, i) {
@@ -241,12 +279,6 @@
       box.style.left = pct(p.x - BOX / 2, W);
       box.style.top = pct(p.y + dy - BOX / 2, H);
       fillStation(box, task, "total", k);
-      if (k === n - 1) {
-        var badge = document.createElement("span");
-        badge.className = "badge";
-        badge.textContent = task.theme.to;
-        box.appendChild(badge);
-      }
       chainEl.appendChild(box);
     }
 
@@ -266,8 +298,9 @@
     // Сметките по стрелките
     labels.forEach(function (l) {
       var op = document.createElement("div");
-      op.className = "op " + (task.links[l.i] === "eq" ? "eq" : task.ops[l.i] > 0 ? "plus" : "minus") +
-        (task.links[l.i] === "op" ? "" : " sign");
+      var lk = task.links[l.i];
+      op.className = "op " + (lk === "cmp" ? "cmp" : lk === "eq" ? "eq" : task.ops[l.i] > 0 ? "plus" : "minus") +
+        (lk === "op" ? "" : " sign");
       op.dataset.kind = "op";
       op.dataset.i = l.i;
       op.style.left = pct(l.x, W);
@@ -290,6 +323,19 @@
   }
 
   function fillStation(el, task, kind, i) {
+    if (kind === "op" && task.links[i] === "cmp") {
+      var h = isHidden(task, kind, i);
+      el.classList.toggle("empty", h);
+      el.innerHTML = '<span class="val">' + (h ? "?" : CMP[task.ops[i]]) + "</span>";
+      return;
+    }
+    if (kind === "total" && task.texts) {
+      el.innerHTML = '<span class="val">' + task.texts[i].replace(/([+−])/, '<span class="ex-op">$1</span>') + "</span>";
+      el.classList.toggle("expr", task.texts[i].length === 3);
+      el.classList.toggle("expr4", task.texts[i].length >= 4);
+      addTarget(el, task, i);
+      return;
+    }
     if (kind === "op" && task.links[i] !== "op") {
       el.innerHTML = '<span class="val">' + (task.links[i] === "eq" ? "=" : task.ops[i] > 0 ? "+" : "−") + "</span>";
       return;
@@ -298,6 +344,16 @@
     var hiddenNow = isHidden(task, kind, i);
     el.classList.toggle("empty", hiddenNow);
     el.innerHTML = '<span class="val">' + sign + (hiddenNow ? "?" : (kind === "op" ? Math.abs(task.ops[i]) : task.totals[i])) + "</span>";
+    if (kind === "total") addTarget(el, task, i);
+  }
+
+  // Целта (🥕, 🏰…) стои на последната кутийка и не изчезва, когато кутийката се попълни.
+  function addTarget(el, task, i) {
+    if (i !== task.totals.length - 1) return;
+    var badge = document.createElement("span");
+    badge.className = "badge";
+    badge.textContent = task.theme.to;
+    el.appendChild(badge);
   }
 
   function elFor(h) {
@@ -336,6 +392,19 @@
   function renderOptions() {
     var task = state.task, h = task.hidden[task.active];
     var correct = answerOf(task, h);
+    if (h.kind === "op" && task.links[h.i] === "cmp") {
+      optionsEl.innerHTML = "";
+      optionsEl.className = "options kind-num cmp-options";
+      ["<", "=", ">"].forEach(function (sgn) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "option";
+        b.textContent = sgn;
+        b.addEventListener("click", function () { choose(sgn, b); });
+        optionsEl.appendChild(b);
+      });
+      return;
+    }
     var lo = h.kind === "op" ? 1 : 0;
     var cand = [];
     if (h.kind === "total") {

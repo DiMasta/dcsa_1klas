@@ -67,6 +67,12 @@
 }
 .op.plus  { background: #2f9e3f; }
 .op.eq    { background: #14286b; }
+.op.cmp   { background: #8a3fd1; min-width: calc(34 * var(--u)); font-size: calc(24 * var(--u)); }
+.op.cmp.empty .val { color: #fff3a3; }
+/* сметка в кутийката (4+3) – по-малък шрифт, знакът е оцветен */
+.station.expr  { font-size: calc(20 * var(--u)); letter-spacing: -0.5px; }
+.station.expr4 { font-size: calc(16 * var(--u)); letter-spacing: -0.5px; }
+.station .ex-op { color: #8a3fd1; padding: 0 1px; }
 .op.sign  { min-width: calc(30 * var(--u)); font-size: calc(22 * var(--u)); }
 
 /* Героят пристъпва от кутийка на кутийка */
@@ -82,7 +88,7 @@
   border: calc(2.5 * var(--u)) solid var(--ink);
   border-radius: 50%;
   box-shadow: calc(2 * var(--u)) calc(3 * var(--u)) 0 var(--ink);
-  transform: translate(-30%, -30%);
+  transform: translate(-45%, -45%);   /* повече навън, за да не закрива числото */
   transition: left .6s cubic-bezier(.4, 1.5, .5, 1), top .6s cubic-bezier(.4, 1.5, .5, 1);
   pointer-events: none;
 }
