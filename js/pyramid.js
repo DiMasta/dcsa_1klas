@@ -53,6 +53,10 @@
   var picTurn = rand(PIC_ORDER.length);
   var comboTurn = rand(COMBO_ORDER.length);
   var otherTurn = 0;   // първо числа, после букви
+  // Картинковите задачи се редуват по вид: момичешка → момчешка → неутрална,
+  // за да се сменя и фонът: розов, син, зелен.
+  var TONES = ["girl", "boy", "neutral"];
+  var toneTurn = rand(TONES.length);
 
   var $ = function (id) { return document.getElementById(id); };
   var pyrEl = $("pyramid");
@@ -113,8 +117,9 @@
     return Array.isArray(a) ? a.join("|") === b.join("|") : a === b;
   }
 
-  function pickTheme() {
-    return PIC_THEMES[rand(PIC_THEMES.length)];
+  function pickTheme(tone) {
+    var pool = PIC_THEMES.filter(function (t) { return !tone || t.tone === tone; });
+    return pool[rand(pool.length)];
   }
 
   // Случайна пирамида с числа: всички ≤ max, върхът поне 4, най-много една нула.
@@ -187,14 +192,13 @@
   }
 
   // Случайна комбинация от дадения вид.
-  function makeCombo(type) {
-    if (type === "dress") {
-      var d = Combos.dress[rand(Combos.dress.length)];
-      return { type: type, a: d.a, b: d.b, top: d.top };
-    }
-    if (type === "things") {
-      var t = Combos.things[rand(Combos.things.length)];
-      return { type: type, a: t.a, b: t.b, top: t.top };
+  // Цветовете са само неутрални – за момичешка/момчешка задача се взима друг вид.
+  function makeCombo(type, tone) {
+    if (type === "color" && tone !== "neutral") type = rand(2) ? "dress" : "things";
+    if (type === "dress" || type === "things") {
+      var list = (type === "dress" ? Combos.dress : Combos.things).filter(function (x) { return x.tone === tone; });
+      var d = list[rand(list.length)];
+      return { type: type, a: d.a, b: d.b, top: d.top, tone: tone };
     }
     var cols = shuffle(Combos.colors.slice());
     var obj = Combos.objects[rand(Combos.objects.length)];
@@ -206,8 +210,12 @@
     var kind = forcedKind || kindFor(index);
     var rows = cfg.rows, hidden = cfg.hidden;
     var extra = {};
+    var tone = "neutral";
+    if (kind === "seq" || kind === "count" || kind === "combo") {
+      tone = (state && state.levelTheme) ? state.levelTheme.tone : TONES[toneTurn++ % TONES.length];
+    }
     if (kind === "seq" || kind === "count") {
-      extra.theme = (state && state.levelTheme) || pickTheme();
+      extra.theme = (state && state.levelTheme) || pickTheme(tone);
       extra.item = extra.theme.items[rand(extra.theme.items.length)];
       extra.layout = rand(2) ? "v" : "h";
     }
@@ -219,7 +227,7 @@
       rows = 2;
       hidden = 1;
     }
-    if (kind === "combo") extra.combo = makeCombo(COMBO_ORDER[comboTurn++ % COMBO_ORDER.length]);
+    if (kind === "combo") extra.combo = makeCombo(COMBO_ORDER[comboTurn++ % COMBO_ORDER.length], tone);
     if (kind === "word") extra.wordMode = level === 1 || rand(3) === 0 ? "syllable" : "word";
 
     for (var attempt = 0; attempt < 200; attempt++) {
@@ -234,7 +242,7 @@
           return {
             kind: kind, values: values, shown: shown, active: null, mistakes: 0,
             theme: extra.theme || null, item: extra.item, layout: extra.layout || "h",
-            combo: extra.combo || null
+            combo: extra.combo || null, tone: tone
           };
         }
       }
@@ -410,7 +418,7 @@
     pyrEl.innerHTML = "";
     pyrEl.style.setProperty("--n", rowsCount);
     pyrEl.className = "pyr enter kind-" + task.kind + (task.kind === "seq" ? " layout-" + task.layout : "");
-    setTone(task.theme ? task.theme.tone : "neutral");
+    setTone(task.tone);
     task.shown.forEach(function (row, r) {
       var rowEl = document.createElement("div");
       rowEl.className = "pyr-row";

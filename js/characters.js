@@ -269,35 +269,35 @@
   };
 
   var ACCESSORIES = {
-    scarf: { emoji: "🧣", draw: function (a) {
+    scarf: { tone: "neutral", emoji: "🧣", draw: function (a) {
       var y = a.neck;
       return '<path d="M22 ' + (y - 6) + ' Q50 ' + (y + 6) + ' 78 ' + (y - 6) + ' L78 ' + (y + 3) + ' Q50 ' + (y + 15) + ' 22 ' + (y + 3) + ' Z" fill="#e8333a"' + S + '/>' +
         '<path d="M60 ' + (y + 4) + ' L70 ' + (y + 2) + ' L72 ' + Math.min(y + 15, 97) + ' L62 ' + Math.min(y + 16, 98) + ' Z" fill="#e8333a"' + S + '/>' +
         '<path d="M36 ' + (y + 1) + ' L36 ' + (y + 8) + ' M50 ' + (y + 3) + ' L50 ' + (y + 10) + ' M64 ' + (y + 1) + ' L64 ' + (y + 8) + '" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
     } },
-    crown: { emoji: "👑", draw: function (a) {
+    crown: { tone: "girl", emoji: "👑", draw: function (a) {
       var t = a.top;
       return '<path d="M36 ' + (t + 4) + ' L36 ' + (t - 14) + ' L43 ' + (t - 6) + ' L50 ' + (t - 18) + ' L57 ' + (t - 6) + ' L64 ' + (t - 14) + ' L64 ' + (t + 4) + ' Z" fill="#ffd23f"' + S + '/>' +
         '<circle cx="50" cy="' + (t - 2) + '" r="3" fill="#e8333a"/>';
     } },
-    bow: { emoji: "🎀", draw: function (a) {
+    bow: { tone: "girl", emoji: "🎀", draw: function (a) {
       var t = a.top + 4;
       return '<path d="M16 ' + t + ' L30 ' + (t - 8) + ' L30 ' + (t + 8) + ' Z M44 ' + t + ' L30 ' + (t - 8) + ' L30 ' + (t + 8) + ' Z" fill="#ff4f9a"' + S + '/>' +
         '<circle cx="30" cy="' + t + '" r="4" fill="#ff4f9a"' + S + '/>';
     } },
-    hat: { emoji: "🎩", draw: function (a) {
+    hat: { tone: "boy", emoji: "🎩", draw: function (a) {
       var t = a.top + 3;
       return '<rect x="30" y="' + (t - 4) + '" width="40" height="7" rx="3" fill="#2b2b2b"' + S + '/>' +
         '<rect x="37" y="' + (t - 26) + '" width="26" height="23" rx="3" fill="#2b2b2b"' + S + '/>' +
         '<rect x="37" y="' + (t - 10) + '" width="26" height="5" fill="#e8333a"/>';
     } },
-    glasses: { emoji: "👓", draw: function (a) {
+    glasses: { tone: "boy", emoji: "👓", draw: function (a) {
       var y = a.eyeY;
       return '<circle cx="' + a.eyeL + '" cy="' + y + '" r="9" fill="#bfe3ff" fill-opacity=".45" stroke="' + INK + '" stroke-width="3"/>' +
         '<circle cx="' + a.eyeR + '" cy="' + y + '" r="9" fill="#bfe3ff" fill-opacity=".45" stroke="' + INK + '" stroke-width="3"/>' +
         '<path d="M' + (a.eyeL + 9) + ' ' + y + ' Q50 ' + (y - 4) + ' ' + (a.eyeR - 9) + ' ' + y + '" fill="none" stroke="' + INK + '" stroke-width="3"/>';
     } },
-    flower: { emoji: "🌸", draw: function (a) {
+    flower: { tone: "girl", emoji: "🌸", draw: function (a) {
       var t = a.top + 6;
       return '<g transform="translate(70 ' + t + ')">' +
         '<circle cx="0" cy="-7" r="5" fill="#ff7ab8"' + S + '/><circle cx="7" cy="0" r="5" fill="#ff7ab8"' + S + '/>' +
@@ -312,7 +312,7 @@
     Content.registerSvg("plain-" + an, A.draw());
     Object.keys(ACCESSORIES).forEach(function (ac) {
       Content.registerSvg(an + "-" + ac, A.draw() + ACCESSORIES[ac].draw(A));
-      DRESS.push({ a: "svg:plain-" + an, b: ACCESSORIES[ac].emoji, top: "svg:" + an + "-" + ac });
+      DRESS.push({ a: "svg:plain-" + an, b: ACCESSORIES[ac].emoji, top: "svg:" + an + "-" + ac, tone: ACCESSORIES[ac].tone });
     });
   });
 
@@ -363,16 +363,17 @@
   }
 
   /* ---------- Предмети: две неща правят трето ---------- */
+  // [съставка, съставка, резултат, вид: girl / boy / neutral – за цвета на фона]
   var THINGS = [
-    ["🪜", "🚚", "🚒"], ["☁️", "💧", "🌧️"], ["☀️", "🌧️", "🌈"], ["❄️", "🥕", "⛄"],
-    ["🐝", "🌸", "🍯"], ["🍅", "🧀", "🍕"], ["🌽", "🔥", "🍿"], ["🥛", "❄️", "🍦"],
-    ["🍞", "🧀", "🥪"], ["🔑", "🔒", "🔓"], ["✏️", "📄", "📝"], ["🌱", "💧", "🌻"],
-    ["☁️", "⚡", "⛈️"], ["🏠", "🌲", "🏡"], ["🎂", "🎈", "🥳"], ["☀️", "☁️", "⛅"]
+    ["🪜", "🚚", "🚒", "boy"], ["☁️", "💧", "🌧️", "neutral"], ["☀️", "🌧️", "🌈", "girl"], ["❄️", "🥕", "⛄", "neutral"],
+    ["🐝", "🌸", "🍯", "girl"], ["🍅", "🧀", "🍕", "boy"], ["🌽", "🔥", "🍿", "boy"], ["🥛", "❄️", "🍦", "girl"],
+    ["🍞", "🧀", "🥪", "neutral"], ["🔑", "🔒", "🔓", "boy"], ["✏️", "📄", "📝", "neutral"], ["🌱", "💧", "🌻", "girl"],
+    ["☁️", "⚡", "⛈️", "boy"], ["🏠", "🌲", "🏡", "girl"], ["🎂", "🎈", "🥳", "girl"], ["☀️", "☁️", "⛅", "neutral"]
   ];
 
   window.Combos = {
     dress: DRESS,
-    things: THINGS.map(function (t) { return { a: t[0], b: t[1], top: t[2] }; }),
+    things: THINGS.map(function (t) { return { a: t[0], b: t[1], top: t[2], tone: t[3] }; }),
     colors: COLORS,
     objects: Object.keys(OBJECTS),
     colorObject: colorObject
