@@ -1,0 +1,118 @@
+/* ---------- Поредица ---------- */
+
+/* Мястото е с постоянна височина; редиците са центрирани в него. */
+.seq {
+  grid-area: grid;
+  position: relative;
+  width: var(--g);
+  height: calc(var(--g) * 0.95);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--g) * 0.04);
+  /* размер на една форма: колкото позволяват редът и височината (до 3 реда) */
+  --s: min(calc(var(--g) / 4.1), calc((var(--g) - (var(--per) - 1) * var(--g) * 0.03) / var(--per)));
+}
+.seq.enter { animation: grid-in .35s ease-out; }
+
+.seq-row { position: relative; display: flex; gap: calc(var(--g) * 0.03); justify-content: center; }
+
+/* мънистата са нанизани на конец */
+.seq.shape-bead .seq-row::before {
+  content: "";
+  position: absolute;
+  left: -4%; right: -4%;
+  top: 50%;
+  height: 3px;
+  background: #8a3fd1;
+  border-radius: 2px;
+}
+/* вагончетата са свързани */
+.seq.shape-wagon .seq-row::before {
+  content: "";
+  position: absolute;
+  left: 4%; right: 4%;
+  top: 52%;
+  height: 4px;
+  background: #1b1b1b;
+}
+
+.item {
+  position: relative;
+  width: var(--s);
+  height: var(--s);
+  display: grid;
+  place-items: center;
+  cursor: default;
+  user-select: none;
+}
+.item .shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.item .num {
+  position: relative;
+  font-size: calc(var(--s) * 0.44);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--ink);
+}
+.seq.shape-drop .item .num    { transform: translate(-4%, 10%); }
+.seq.shape-bubble .item .num  { transform: translateY(-4%); }
+.seq.shape-balloon .item .num { transform: translateY(-8%); }
+.seq.shape-wagon .item .num   { transform: translateY(-10%); }
+.seq.shape-star .item .num    { font-size: calc(var(--s) * 0.38); transform: translateY(6%); }
+.seq.shape-flower .item .num  { font-size: calc(var(--s) * 0.36); }
+
+.item.empty { cursor: pointer; }
+.item.empty .num { color: #c9b25a; }
+.item.active .num { color: var(--bad-ink); }
+.item.active { animation: breathe 1.4s ease-in-out infinite; }
+.item.solved { animation: pop-in .4s cubic-bezier(.2, 1.6, .4, 1); }
+.item.hint .shape { filter: drop-shadow(0 0 4px #3a8dff) drop-shadow(0 0 4px #3a8dff); }
+.item.glow .shape { filter: drop-shadow(0 0 5px #3cb54a); }
+
+/* Кула: стъпала, които се разширяват надолу, върху зелен триъгълник */
+.seq.layout-tower {
+  gap: 0;
+  --step: calc(var(--g) * 0.85 / 7);
+}
+.seq.layout-tower::before {
+  content: "";
+  position: absolute;
+  width: calc(var(--g) * 0.9);
+  height: calc(var(--n) * var(--step) * 1.18 + var(--step) * 0.6);
+  background: #c7dca8;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  z-index: 0;
+}
+.seq.layout-tower .seq-row { z-index: 1; margin-top: calc(var(--step) * 0.18); }
+.seq.layout-tower .item {
+  width: calc(var(--g) * 0.16 + var(--k) * var(--g) * 0.09);
+  height: var(--step);
+  background: #fff;
+  border: 3px solid #7a9a4a;
+  border-radius: 6px;
+}
+.seq.layout-tower .item .num { font-size: calc(var(--step) * 0.72); color: #4f7a1f; }
+.seq.layout-tower .item.empty .num { color: #c9b25a; }
+.seq.layout-tower .item.active .num { color: var(--bad-ink); }
+.seq.layout-tower .item.solved { background: var(--good); }
+.seq.layout-tower .item.hint { box-shadow: 0 0 0 4px #3a8dff; }
+
+/* Широк екран: редицата вляво */
+@media (min-aspect-ratio: 6/5) {
+  .card {
+    --g: min(calc((100dvh - 150px) / 0.95), 50vw, 600px);
+    --o: calc(min(calc(100dvh - 150px), 46vw, 560px) / 3.2);
+  }
+}
+@media (min-aspect-ratio: 6/5) and (max-height: 560px) {
+  .card {
+    --g: min(calc((100dvh - 80px) / 0.95), 50vw);
+    --o: calc(min(calc(100dvh - 74px), 44vw) / 2.8);
+  }
+  .levels-list { grid-template-columns: repeat(var(--count, 6), 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seq.enter, .item.active, .item.solved { animation: none; }
+}
