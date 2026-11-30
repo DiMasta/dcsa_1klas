@@ -1,7 +1,12 @@
-/* Пирамиди: всяка тухличка е сбор от двете под нея. Числата са от 0 до 10.
-   На ниво N липсват N тухлички; пирамидата расте с нивото.
-   Всяка задача се решава стъпка по стъпка (едно събиране или изваждане наведнъж),
-   без налучкване – това се проверява при създаването ѝ. */
+/* Пирамиди: всяка тухличка е „сбор“ от двете под нея.
+   Задачите се редуват: картинки → числа → букви → картинки → ...
+     num   – числа от 0 до 10;
+     count – картинки за броене (🍎🍎 + 🍎 = 🍎🍎🍎);
+     seq   – картинките на двете долни тухлички заедно (в редица или една над друга);
+     word  – 2 реда, истински срички и думи (М + А = МА, ЛИ + СА = ЛИСА);
+     chain – букви една след друга (М, А, Ш → МА, АШ → МААШ).
+   На ниво N липсват до N тухлички. Всяка задача се решава стъпка по стъпка
+   (от две известни тухлички в една тройка) – това се проверява при създаването ѝ. */
 (function () {
   "use strict";
 
@@ -20,6 +25,29 @@
     { rows: 4, hidden: 6 }
   ];
   var MAX_LEVEL = LEVELS.length;
+  var PIC_ROWS = 3;      // картинките и веригите стигат до 3 реда, иначе върхът е претъпкан
+  var COUNT_MAX = 8;     // най-много картинки в една тухличка при броенето
+
+  // Срички и думи от две срички (главни букви)
+  var CONSONANTS = "МТБДЛРКВНПСЗ".split("");
+  var VOWELS = "АОУЕИ".split("");
+  var WORDS = [
+    ["МА", "МА"], ["ТА", "ТЕ"], ["БА", "БА"], ["ДЯ", "ДО"], ["ЛИ", "СА"], ["РИ", "БА"],
+    ["КО", "ЗА"], ["ВО", "ДА"], ["ЛУ", "НА"], ["КО", "ЛА"], ["ЗИ", "МА"], ["РО", "ЗА"],
+    ["СО", "ВА"], ["ВА", "ЗА"], ["ЖА", "БА"], ["КУ", "ЧЕ"], ["МЕ", "ЧЕ"], ["ПИ", "ЛЕ"],
+    ["ДИ", "НЯ"], ["КИ", "НО"], ["КА", "ФЕ"], ["ЛИ", "МОН"], ["ЛЕ", "ВА"], ["ПА", "ТЕ"],
+    ["СИ", "НЕ"], ["ЛО", "ДКА"], ["ПЧЕ", "ЛА"], ["ТОР", "ТА"]
+  ];
+  var SYLLABLES = [];
+  WORDS.forEach(function (w) { w.forEach(function (x) { if (SYLLABLES.indexOf(x) === -1) SYLLABLES.push(x); }); });
+
+  // Картинки за пирамидите: всички теми (вкл. знамена и нарисуваните герои)
+  var PIC_THEMES = Content.THEMES;
+
+  // Редуване на видовете и вариантите
+  var KIND_ORDER = ["pic", "num", "let"];
+  var picTurn = Math.random() < 0.5 ? 0 : 1;   // seq / count
+  var letTurn = Math.random() < 0.5 ? 0 : 1;   // word / chain
 
   var $ = function (id) { return document.getElementById(id); };
   var pyrEl = $("pyramid");
@@ -59,26 +87,42 @@
     return arr;
   }
 
+  // „Сбор“ на две тухлички: числа се събират, низове и редици от картинки се долепят.
+  function join(a, b) {
+    return Array.isArray(a) ? a.concat(b) : a + b;
+  }
+
   // Пирамида като масив от редове: rows[0] е върхът, последният ред е основата.
   function buildFromBase(base) {
     var rows = [base];
     while (rows[0].length > 1) {
       var below = rows[0], above = [];
-      for (var i = 0; i < below.length - 1; i++) above.push(below[i] + below[i + 1]);
+      for (var i = 0; i < below.length - 1; i++) above.push(join(below[i], below[i + 1]));
       rows.unshift(above);
     }
     return rows;
   }
 
-  // Случайна пирамида: всички числа ≤ 10, върхът поне 4, най-много една нула.
-  function randomPyramid(n) {
+  function same(a, b) {
+    return Array.isArray(a) ? a.join("|") === b.join("|") : a === b;
+  }
+
+  function pickTheme() {
+    return PIC_THEMES[rand(PIC_THEMES.length)];
+  }
+
+  // Случайна пирамида с числа: всички ≤ max, върхът поне 4, най-много една нула.
+  function randomNumbers(n, max, allowZero) {
     for (var tries = 0; tries < 5000; tries++) {
       var base = [];
-      for (var i = 0; i < n; i++) base.push(rand(n === 2 ? 10 : n === 3 ? 6 : 4));
+      for (var i = 0; i < n; i++) {
+        var hi = n === 2 ? max : n === 3 ? Math.ceil(max / 2) + 1 : 4;
+        base.push(allowZero ? rand(hi) : 1 + rand(hi - 1));
+      }
       var rows = buildFromBase(base);
       var all = [].concat.apply([], rows);
       var zeros = all.filter(function (v) { return v === 0; }).length;
-      if (rows[0][0] <= MAX_VALUE && rows[0][0] >= 4 && zeros <= 1) return rows;
+      if (rows[0][0] <= max && rows[0][0] >= 3 && zeros <= 1) return rows;
     }
     return buildFromBase(n === 2 ? [2, 3] : n === 3 ? [1, 2, 1] : [1, 1, 1, 1]);
   }
@@ -109,22 +153,148 @@
     return left === 0;
   }
 
-  function makeTask(level) {
+  // Кой вид е задачата под този номер: картинки → числа → букви → ...
+  function kindFor(index) {
+    var k = KIND_ORDER[index % 3];
+    if (k === "pic") return (picTurn++ % 2) ? "count" : "seq";
+    if (k === "let") return (letTurn++ % 2) ? "chain" : "word";
+    return "num";
+  }
+
+  // Пирамида (всички стойности) за даден вид и брой редове.
+  function makeValues(kind, rows, extra) {
+    if (kind === "num") return randomNumbers(rows, MAX_VALUE, true);
+    if (kind === "count") return randomNumbers(rows, COUNT_MAX, false);
+    if (kind === "seq") {
+      var items = shuffle(extra.theme.items.slice()).slice(0, rows);
+      return buildFromBase(items.map(function (x) { return [x]; }));
+    }
+    if (kind === "word") {
+      if (extra.wordMode === "syllable") {
+        return buildFromBase([CONSONANTS[rand(CONSONANTS.length)], VOWELS[rand(VOWELS.length)]]);
+      }
+      return buildFromBase(WORDS[rand(WORDS.length)].slice());
+    }
+    // chain: съгласна-гласна-съгласна или гласна-съгласна-гласна, за да има срички на втория ред
+    var c = function () { return CONSONANTS[rand(CONSONANTS.length)]; };
+    var v = function () { return VOWELS[rand(VOWELS.length)]; };
+    var base = rand(2) ? [c(), v(), c()] : [v(), c(), v()];
+    return buildFromBase(base.slice(0, rows));
+  }
+
+  function makeTask(level, index) {
     var cfg = LEVELS[level - 1];
+    var kind = kindFor(index);
+    var rows = cfg.rows, hidden = cfg.hidden;
+    var extra = {};
+    if (kind === "seq" || kind === "count") {
+      extra.theme = pickTheme();
+      extra.item = extra.theme.items[rand(extra.theme.items.length)];
+      extra.layout = rand(2) ? "v" : "h";
+    }
+    if (kind === "seq" || kind === "count" || kind === "chain") {
+      rows = Math.min(rows, PIC_ROWS);
+      hidden = Math.min(hidden, rows === 2 ? 1 : 3);
+    }
+    if (kind === "word") {
+      rows = 2;
+      hidden = 1;
+      extra.wordMode = level === 1 || rand(3) === 0 ? "syllable" : "word";
+    }
+
     for (var attempt = 0; attempt < 200; attempt++) {
-      var values = randomPyramid(cfg.rows);
+      var values = makeValues(kind, rows, extra);
       var cells = [];
       values.forEach(function (row, r) { row.forEach(function (_, i) { cells.push([r, i]); }); });
       for (var t = 0; t < 300; t++) {
-        var hidden = shuffle(cells.slice()).slice(0, cfg.hidden);
-        if (solvableStepByStep(cfg.rows, hidden)) {
+        var hid = shuffle(cells.slice()).slice(0, hidden);
+        if (solvableStepByStep(rows, hid)) {
           var shown = values.map(function (row) { return row.slice(); });
-          hidden.forEach(function (p) { shown[p[0]][p[1]] = null; });
-          return { values: values, shown: shown, active: null, mistakes: 0 };
+          hid.forEach(function (p) { shown[p[0]][p[1]] = null; });
+          return {
+            kind: kind, values: values, shown: shown, active: null, mistakes: 0,
+            theme: extra.theme || null, item: extra.item, layout: extra.layout || "h"
+          };
         }
       }
     }
     throw new Error("Не успях да направя пирамида");
+  }
+
+  /* ---------- Съдържание на тухличка или бутон ---------- */
+
+  function pic(item) {
+    var sp = document.createElement("span");
+    sp.className = "pi";
+    Content.render(sp, item);
+    return sp;
+  }
+
+  function renderValue(el, v, task) {
+    el.innerHTML = "";
+    el.classList.remove("txt");
+    if (task.kind === "num") {
+      el.textContent = v;
+      return;
+    }
+    if (task.kind === "word" || task.kind === "chain") {
+      el.textContent = v;
+      el.classList.add("txt");
+      el.style.setProperty("--len", Math.max(2, v.length));
+      return;
+    }
+    var box = document.createElement("span");
+    if (task.kind === "count") {
+      // Широката тухличка – в редица (до 4) или в два реда; квадратният бутон – в квадрат.
+      var square = el.classList.contains("option");
+      var cols = square ? Math.ceil(Math.sqrt(v)) : (v <= 4 ? v : Math.ceil(v / 2));
+      box.className = "vals count";
+      box.style.setProperty("--c", cols);
+      box.style.setProperty("--r", Math.ceil(v / cols));
+      for (var i = 0; i < v; i++) box.appendChild(pic(task.item));
+    } else {
+      box.className = "vals seq seq-" + task.layout;
+      box.style.setProperty("--k", v.length);
+      v.forEach(function (it) { box.appendChild(pic(it)); });
+    }
+    el.appendChild(box);
+  }
+
+  /* 3 грешни отговора, подобни на верния. */
+  function distractors(task, r, i, correct) {
+    var out = [];
+    function add(x) {
+      if (x === null || x === undefined) return;
+      if (typeof x === "number" && (x < (task.kind === "count" ? 1 : 0) || x > (task.kind === "count" ? COUNT_MAX : MAX_VALUE))) return;
+      if (same(x, correct)) return;
+      if (out.some(function (o) { return same(o, x); })) return;
+      out.push(x);
+    }
+    var n = task.values.length;
+    var left = r < n - 1 ? task.values[r + 1][i] : null;
+    var right = r < n - 1 ? task.values[r + 1][i + 1] : null;
+
+    if (task.kind === "num" || task.kind === "count") {
+      shuffle([-1, 1, -2, 2, -3, 3]).forEach(function (d) { add(correct + d); });
+    } else if (task.kind === "seq") {
+      var pool = task.theme.items.filter(function (x) { return correct.indexOf(x) === -1; });
+      if (left) add(right.concat(left));                       // разменени
+      if (correct.length > 1) add(correct.slice().reverse());   // наобратно
+      add(correct.slice(0, -1).concat([pool[0]]));              // грешна последна
+      add([pool[1]].concat(correct.slice(1)));                  // грешна първа
+      if (correct.length > 1) add(correct.slice(1));            // липсва една
+      shuffle(pool).forEach(function (x) { add([x]); });
+    } else {
+      var letters = CONSONANTS.concat(VOWELS);
+      if (left) add(right + left);
+      if (correct.length > 1) add(correct.split("").reverse().join(""));
+      if (task.kind === "word" && r === 1 && correct.length > 1) shuffle(SYLLABLES.slice()).forEach(add);
+      for (var k = 0; k < 20 && out.length < 6; k++) {
+        var pos = rand(correct.length);
+        add(correct.slice(0, pos) + letters[rand(letters.length)] + correct.slice(pos + 1));
+      }
+    }
+    return shuffle(out).slice(0, 3);
   }
 
   /* ---------- Рисуване ---------- */
@@ -137,6 +307,11 @@
     var n = 0;
     state.task.shown.forEach(function (row) { row.forEach(function (v) { if (v === null) n++; }); });
     return n;
+  }
+
+  function setTone(tone) {
+    document.body.classList.remove("theme-neutral", "theme-girl", "theme-boy");
+    document.body.classList.add("theme-" + tone);
   }
 
   function renderHeader() {
@@ -159,7 +334,8 @@
     var rowsCount = task.values.length;
     pyrEl.innerHTML = "";
     pyrEl.style.setProperty("--n", rowsCount);
-    pyrEl.className = "pyr enter";
+    pyrEl.className = "pyr enter kind-" + task.kind + (task.kind === "seq" ? " layout-" + task.layout : "");
+    setTone(task.theme ? task.theme.tone : "neutral");
     task.shown.forEach(function (row, r) {
       var rowEl = document.createElement("div");
       rowEl.className = "pyr-row";
@@ -173,7 +349,7 @@
           b.textContent = "?";
           b.addEventListener("click", onBrickClick);
         } else {
-          b.textContent = v;
+          renderValue(b, v, task);
         }
         rowEl.appendChild(b);
       });
@@ -224,24 +400,21 @@
     renderOptions();
   }
 
-  // 4 отговора: верният и три близки числа (0–10).
+  // 4 отговора: верният и три подобни (за числата – подредени по големина).
   function renderOptions() {
-    var a = state.task.active;
-    var correct = state.task.values[a.r][a.i];
-    var pool = [-1, 1, -2, 2, -3, 3]
-      .map(function (d) { return correct + d; })
-      .filter(function (v) { return v >= 0 && v <= MAX_VALUE; });
-    var opts = [correct].concat(shuffle(pool.slice(0, 4)).slice(0, 3));
-    for (var v = 0; opts.length < 4; v++) if (opts.indexOf(v) === -1) opts.push(v);
-    opts.sort(function (x, y) { return x - y; });
+    var task = state.task, a = task.active;
+    var correct = task.values[a.r][a.i];
+    var opts = [correct].concat(distractors(task, a.r, a.i, correct));
+    if (task.kind === "num" || task.kind === "count") opts.sort(function (x, y) { return x - y; });
+    else shuffle(opts);
 
     optionsEl.innerHTML = "";
-    optionsEl.className = "options kind-num";
+    optionsEl.className = "options kind-" + task.kind;
     opts.forEach(function (val) {
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "option";
-      btn.textContent = val;
+      renderValue(btn, val, task);
       btn.addEventListener("click", function () { choose(val, btn); });
       optionsEl.appendChild(btn);
     });
@@ -266,7 +439,7 @@
     if (state.locked || btn.disabled || !task.active) return;
     var r = task.active.r, i = task.active.i;
 
-    if (val !== task.values[r][i]) {
+    if (!same(val, task.values[r][i])) {
       task.mistakes++;
       btn.disabled = true;
       btn.classList.add("wrong");
@@ -278,7 +451,7 @@
 
     task.shown[r][i] = val;
     var b = brickEl(r, i);
-    b.textContent = val;
+    renderValue(b, val, task);
     b.classList.remove("empty", "active");
     b.classList.add("solved");
     b.removeEventListener("click", onBrickClick);
@@ -314,7 +487,7 @@
   function next() {
     state.index++;
     if (state.index >= TASKS_PER_LEVEL) { finishLevel(); return; }
-    state.task = makeTask(state.level);
+    state.task = makeTask(state.level, state.index);
     state.locked = false;
     renderTask();
   }
@@ -343,7 +516,7 @@
     clearTimeout(advanceTimer);
     finishEl.hidden = true;
     levelsEl.hidden = true;
-    state = { level: level, index: 0, stars: 0, results: [], locked: false, task: makeTask(level) };
+    state = { level: level, index: 0, stars: 0, results: [], locked: false, task: makeTask(level, 0) };
     renderTask();
   }
 

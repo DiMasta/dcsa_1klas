@@ -57,9 +57,48 @@
 .brick.glow   { background: #e3fbe5; }
 .brick.hint   { background: #bfe3ff; animation: shake .45s; }
 
+/* ---------- Картинки и букви в тухличките и бутоните ----------
+   --w и --h са размерите на мястото: тухличка или бутон с отговор. */
+.brick  { --w: var(--bw); --h: var(--bh); }
+.option { --w: var(--o);  --h: var(--o); }
+
+.vals { display: flex; align-items: center; justify-content: center; }
+.pi {
+  width: var(--s);
+  height: var(--s);
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--s) * 0.82);
+  line-height: 1;
+  font-weight: 400;
+}
+.pi svg { width: 100%; height: 100%; display: block; }
+.pi svg.flag { height: auto; }
+
+/* Броене: картинките в мрежичка */
+.vals.count {
+  display: grid;
+  grid-template-columns: repeat(var(--c), var(--s));
+  gap: 1px;
+  --s: calc(min((var(--w) - 16px) / var(--c), (var(--h) - 14px) / var(--r)) * 0.95);
+}
+/* Заедно: в редица или една над друга */
+.vals.seq-h { flex-direction: row;    --s: calc(min((var(--w) - 16px) / var(--k), var(--h) - 16px) * 0.95); }
+.vals.seq-v { flex-direction: column; --s: calc(min((var(--h) - 14px) / var(--k), var(--w) - 16px) * 0.95); }
+
+/* Букви: колкото по-дълга е думата, толкова по-малък е шрифтът */
+.brick.txt, .option.txt {
+  font-size: calc(min(var(--h) * 0.56, (var(--w) - 22px) * 1.12 / var(--len)));
+  letter-spacing: 0.5px;
+}
+
+/* Картинки една над друга: тухличките са по-високи и по-тесни */
+.pyr.layout-v { --bw: min(calc(var(--g) / 3.3), calc((var(--g) - (var(--n) - 1) * var(--gap)) / var(--n))); --bh: calc(var(--bw) * 1.05); }
+
 /* Нивата: 6 в един ред на нисък хоризонтален екран */
 @media (min-aspect-ratio: 6/5) and (max-height: 560px) {
   .levels-list { grid-template-columns: repeat(var(--count, 6), 1fr); }
+  .pyr.layout-v { --bw: min(calc((100dvh - 110px) / 3.3), calc(var(--g) / 3.3)); }
   .pyr { --gap: 4px; }
   .brick { border-width: 3px; border-radius: 10px; box-shadow: 2px 3px 0 var(--ink); }
 }

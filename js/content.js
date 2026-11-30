@@ -17,6 +17,8 @@ window.Content = (function () {
     { id: "flags",      name: "Знамена",    tone: "neutral", always: "flag:bg",
       items: ["flag:bg", "flag:de", "flag:fr", "flag:it", "flag:ro", "flag:nl", "flag:at", "flag:pl",
               "flag:ua", "flag:jp", "flag:se", "flag:dk", "flag:fi", "flag:ch", "flag:ee"] },
+    { id: "toys",       name: "Играчки",    tone: "neutral", items: ["🚂", "🧸", "🪀", "🪁", "🎈", "🛴", "🚲", "🧩", "🎨", "🪅"] },
+    { id: "flowers",    name: "Цветя",      tone: "neutral", items: ["🌸", "🌻", "🌷", "🌹", "🌼", "💐", "🌺"] },
     { id: "princesses", name: "Принцеси",   tone: "girl",    items: ["👸", "👑", "🏰", "🦄", "🧚", "💎", "🪄", "💍", "🌹"] },
     { id: "dolls",      name: "Кукли",      tone: "girl",    items: ["🪆", "👗", "🎀", "🧸", "👒", "👛", "👠", "💄"] },
     { id: "masha",      name: "Маша и Мечока", tone: "girl", items: ["👧", "🐻", "🍯", "🍓", "🌲", "🍄", "🐰", "🐺", "🐧"] },
