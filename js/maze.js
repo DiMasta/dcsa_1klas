@@ -1,0 +1,452 @@
+/* Лабиринт: детето рисува пътя квадратче по квадратче от героя до целта.
+   Инструменти: молив (рисува; връщане назад по пътя го изтрива), гума (изтрива от
+   докоснатото квадратче до края) и „изчисти“. Звезда – ако пътят е намерен без гума.
+   Лабиринтът е „блоков“: стените са квадратчета (дървета, скали, вода…), пътеките – също.
+   С всяко ниво лабиринтът расте. */
+(function () {
+  "use strict";
+
+  var TASKS_PER_LEVEL = 5;
+  var STORAGE_KEY = "maze-progress-v1";
+  var STAR_DELAY = 450;
+  var LEVEL_SIZES = [4, 5, 6, 7, 8, 9];   // брой „стаи“ на страна; мрежата е 2n+1
+  var MAX_LEVEL = LEVEL_SIZES.length;
+  var TONES = ["girl", "boy", "neutral"];
+  var SVG_NS = "http://www.w3.org/2000/svg";
+
+  /* Теми: цвят на пътеката и стените, украса по стените, герой → цел, цвят на молива. */
+  var THEMES = [
+    { name: "river",   tone: "neutral", floor: "#7cc8f5", wall: "#9bd37a", deco: ["🌳", "🌾", "🪨", "🌿"], from: "🚣", to: "🏝️", pen: "#ffffff", bg: ["🐟", "🦆", "🌊", "🐸", "🪷"] },
+    { name: "forest",  tone: "neutral", floor: "#e3c79a", wall: "#3f8f45", deco: ["🌲", "🌳", "🍄", "🌲"], from: "🦊", to: "🏡", pen: "#c0262d", bg: ["🌲", "🍄", "🦔", "🐿️", "🍂"] },
+    { name: "ski",     tone: "boy",     floor: "#ffffff", wall: "#bcd9f2", deco: ["🌲", "⛰️", "❄️", "🌲"], from: "⛷️", to: "🏁", pen: "#1f5fc0", bg: ["⛷️", "🏂", "❄️", "⛄", "🏔️"] },
+    { name: "race",    tone: "boy",     floor: "#8d8f96", wall: "#5fbf5a", deco: ["🚧", "🌳", "🏁", "🌳"], from: "🏎️", to: "🏆", pen: "#ffd23f", bg: ["🏎️", "🏁", "🏆", "🚦", "🛞"] },
+    { name: "dragon",  tone: "boy",     floor: "#e9d8b4", wall: "#6b4f8f", deco: ["🪨", "🔥", "🦴", "🪨"], from: "🐉", to: "💎", pen: "#ff6a00", bg: ["🐉", "🔥", "💎", "🏰", "🗡️"] },
+    { name: "princess", tone: "girl",   floor: "#ffe3ef", wall: "#7fc77a", deco: ["🌷", "🌹", "🌸", "🌼"], from: "👸", to: "🏰", pen: "#d6246e", bg: ["👸", "🏰", "👑", "💎", "✨"] },
+    { name: "bee",     tone: "girl",    floor: "#fff3c4", wall: "#9fdc7a", deco: ["🌼", "🌸", "🌻", "🌷"], from: "🐝", to: "🌻", pen: "#e0a800", bg: ["🐝", "🌼", "🍯", "🌸", "🌻"] },
+    { name: "unicorn", tone: "girl",    floor: "#f3e8ff", wall: "#b9a3f0", deco: ["☁️", "⭐", "🌈", "☁️"], from: "🦄", to: "🌈", pen: "#8a3fd1", bg: ["🦄", "🌈", "⭐", "☁️", "💖"] },
+    { name: "space",   tone: "boy",     floor: "#2b3a75", wall: "#101a3f", deco: ["⭐", "🪐", "☄️", "⭐"], from: "🚀", to: "🪐", pen: "#7ef0ff", bg: ["🚀", "🪐", "⭐", "🛸", "🌙"] },
+    { name: "farm",    tone: "neutral", floor: "#e8d39b", wall: "#8dcf6a", deco: ["🌾", "🌻", "🌳", "🌾"], from: "🐷", to: "🏠", pen: "#c0262d", bg: ["🐷", "🐮", "🐔", "🌾", "🚜"] }
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var mazeEl = $("maze");
+  var toolsEl = $("options");
+  var progressEl = $("progress");
+  var scoreEl = $("score");
+  var levelBtn = $("level-btn");
+  var themeBtn = $("theme-btn");
+  var finishEl = $("finish");
+  var levelsEl = $("levels");
+
+  var state = null;
+  var advanceTimer = null;
+  var toneTurn = Math.floor(Math.random() * 3);
+  var tool = "pen";
+
+  /* ---------- Напредък ---------- */
+
+  function loadProgress() {
+    try {
+      var data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (data && typeof data.level === "number") return { level: data.level, best: data.best || {} };
+    } catch (e) { /* няма достъп */ }
+    return { level: 1, best: {} };
+  }
+  function saveProgress() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) { /* няма значение */ }
+  }
+  var progress = loadProgress();
+
+  function rand(n) { return Math.floor(Math.random() * n); }
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) { var j = rand(i + 1); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+    return arr;
+  }
+
+  /* ---------- Генериране ---------- */
+
+  // Перфектен лабиринт (рекурсивно връщане) + няколко пробива за повече разклонения.
+  function generate(n, extraOpenings) {
+    var S = 2 * n + 1, grid = [];
+    for (var y = 0; y < S; y++) { grid.push([]); for (var x = 0; x < S; x++) grid[y].push(1); }
+    var stack = [[0, 0]], seen = {};
+    seen["0,0"] = true;
+    grid[1][1] = 0;
+    while (stack.length) {
+      var cur = stack[stack.length - 1];
+      var nb = shuffle([[1, 0], [-1, 0], [0, 1], [0, -1]]).filter(function (d) {
+        var nx = cur[0] + d[0], ny = cur[1] + d[1];
+        return nx >= 0 && ny >= 0 && nx < n && ny < n && !seen[nx + "," + ny];
+      });
+      if (!nb.length) { stack.pop(); continue; }
+      var d = nb[0], nx2 = cur[0] + d[0], ny2 = cur[1] + d[1];
+      seen[nx2 + "," + ny2] = true;
+      grid[2 * cur[1] + 1 + d[1]][2 * cur[0] + 1 + d[0]] = 0;
+      grid[2 * ny2 + 1][2 * nx2 + 1] = 0;
+      stack.push([nx2, ny2]);
+    }
+    // няколко допълнителни отвора – повече от един път, но с „капани“
+    for (var k = 0; k < extraOpenings; k++) {
+      var wx = 1 + rand(S - 2), wy = 1 + rand(S - 2);
+      if (grid[wy][wx] === 1 && ((wx % 2 === 0 && wy % 2 === 1) || (wx % 2 === 1 && wy % 2 === 0))) grid[wy][wx] = 0;
+    }
+    return grid;
+  }
+
+  // Най-отдалечената клетка (по пътя) от дадена.
+  function bfs(grid, sx, sy) {
+    var S = grid.length, dist = {}, q = [[sx, sy]], far = [sx, sy];
+    dist[sx + "," + sy] = 0;
+    while (q.length) {
+      var c = q.shift(), dc = dist[c[0] + "," + c[1]];
+      if (dc > dist[far[0] + "," + far[1]]) far = c;
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+        var x = c[0] + d[0], y = c[1] + d[1];
+        if (x < 0 || y < 0 || x >= S || y >= S || grid[y][x] || dist[x + "," + y] !== undefined) return;
+        dist[x + "," + y] = dc + 1;
+        q.push([x, y]);
+      });
+    }
+    return { far: far, dist: dist };
+  }
+
+  function makeTask(level, keepTheme) {
+    var n = LEVEL_SIZES[level - 1];
+    var grid = generate(n, level >= 3 ? Math.floor(n / 2) : 0);
+    var S = grid.length;
+    // старт в стая на ръба, цел – най-далечната стая от него
+    var edge = [];
+    for (var i = 0; i < n; i++) edge.push([2 * i + 1, 1], [2 * i + 1, S - 2], [1, 2 * i + 1], [S - 2, 2 * i + 1]);
+    var s = edge[rand(edge.length)];
+    var g = bfs(grid, s[0], s[1]).far;
+    var tone = TONES[toneTurn++ % 3];
+    var pool = THEMES.filter(function (t) { return t.tone === tone; });
+    var theme = keepTheme || pool[rand(pool.length)];
+    var deco = {};
+    for (var y = 0; y < S; y++) for (var x = 0; x < S; x++) if (grid[y][x] && rand(5) === 0) deco[x + "," + y] = rand(4);
+    return { n: n, S: S, grid: grid, start: s, goal: g, path: [s], theme: theme, deco: deco, erased: false };
+  }
+
+  /* ---------- Рисуване ---------- */
+
+  function el(name, attrs, text) {
+    var e = document.createElementNS(SVG_NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function setTone(tone) {
+    document.body.classList.remove("theme-neutral", "theme-girl", "theme-boy");
+    document.body.classList.add("theme-" + tone);
+  }
+
+  function renderHeader() {
+    levelBtn.textContent = "Ниво " + state.level + " ▾";
+    if (!themeBtn.firstChild) themeBtn.innerHTML = '<span class="theme-dice">🎲</span>';
+    progressEl.innerHTML = "";
+    for (var i = 0; i < TASKS_PER_LEVEL; i++) {
+      var dot = document.createElement("span");
+      dot.className = "dot";
+      var res = state.results[i];
+      if (res === "first") dot.classList.add("dot-first");
+      else if (res === "later") dot.classList.add("dot-later");
+      else if (i === state.index) dot.classList.add("dot-current");
+      progressEl.appendChild(dot);
+    }
+    scoreEl.textContent = state.stars;
+  }
+
+  var svg, pathLine, pathDots, heroEl;
+
+  function renderMaze() {
+    var t = state.task, th = t.theme, S = t.S;
+    mazeEl.innerHTML = "";
+    mazeEl.className = "maze enter theme-" + th.name;
+    svg = el("svg", { viewBox: "0 0 " + S + " " + S, class: "maze-svg" });
+    svg.appendChild(el("rect", { x: 0, y: 0, width: S, height: S, fill: th.floor }));
+    var walls = el("g", { fill: th.wall });
+    var decoG = el("g", { class: "deco", "font-size": 0.78, "text-anchor": "middle", "dominant-baseline": "central" });
+    for (var y = 0; y < S; y++) for (var x = 0; x < S; x++) {
+      if (!t.grid[y][x]) continue;
+      walls.appendChild(el("rect", { x: x - 0.01, y: y - 0.01, width: 1.02, height: 1.02 }));
+      var d = t.deco[x + "," + y];
+      if (d !== undefined) decoG.appendChild(el("text", { x: x + 0.5, y: y + 0.55 }, th.deco[d]));
+    }
+    svg.appendChild(walls);
+    svg.appendChild(decoG);
+    // целта
+    svg.appendChild(el("circle", { cx: t.goal[0] + 0.5, cy: t.goal[1] + 0.5, r: 0.46, class: "goal-ring" }));
+    svg.appendChild(el("text", { x: t.goal[0] + 0.5, y: t.goal[1] + 0.56, class: "emoji", "font-size": 0.95 }, th.to));
+    // пътят
+    pathLine = el("polyline", { class: "trail", fill: "none", stroke: th.pen, "stroke-width": 0.36, "stroke-linecap": "round", "stroke-linejoin": "round" });
+    pathDots = el("g", { fill: th.pen });
+    svg.appendChild(pathLine);
+    svg.appendChild(pathDots);
+    heroEl = el("text", { class: "emoji hero", "font-size": 1.05 }, th.from);
+    svg.appendChild(heroEl);
+    mazeEl.appendChild(svg);
+    attachPointer();
+    drawPath();
+  }
+
+  function drawPath() {
+    var t = state.task;
+    pathLine.setAttribute("points", t.path.map(function (c) { return (c[0] + 0.5) + "," + (c[1] + 0.5); }).join(" "));
+    pathDots.innerHTML = "";
+    t.path.forEach(function (c, i) {
+      if (i > 0) pathDots.appendChild(el("circle", { cx: c[0] + 0.5, cy: c[1] + 0.5, r: 0.14 }));
+    });
+    var end = t.path[t.path.length - 1];
+    heroEl.setAttribute("x", end[0] + 0.5);
+    heroEl.setAttribute("y", end[1] + 0.56);
+  }
+
+  function renderTools() {
+    toolsEl.innerHTML = "";
+    toolsEl.className = "options tools";
+    [
+      { id: "pen", label: "✏️", title: "Молив" },
+      { id: "eraser", label: '<svg viewBox="0 0 40 40" class="eraser-icon"><g transform="rotate(-35 20 20)"><rect x="6" y="12" width="28" height="16" rx="3" fill="#ff8fb7" stroke="#1b1b1b" stroke-width="2.5"/><rect x="6" y="12" width="10" height="16" rx="3" fill="#7fb8ff" stroke="#1b1b1b" stroke-width="2.5"/></g></svg>', title: "Гума" },
+      { id: "clear", label: "🗑️", title: "Изчисти" }
+    ].forEach(function (b) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option tool" + (b.id === tool ? " selected" : "");
+      btn.innerHTML = b.label;
+      btn.setAttribute("aria-label", b.title);
+      btn.addEventListener("click", function () {
+        if (b.id === "clear") { clearPath(); return; }
+        tool = b.id;
+        renderTools();
+      });
+      toolsEl.appendChild(btn);
+    });
+  }
+
+  /* ---------- Рисуване с пръст ---------- */
+
+  function cellAt(ev) {
+    var r = svg.getBoundingClientRect(), S = state.task.S;
+    var x = Math.floor((ev.clientX - r.left) / r.width * S);
+    var y = Math.floor((ev.clientY - r.top) / r.height * S);
+    if (x < 0 || y < 0 || x >= S || y >= S) return null;
+    return [x, y];
+  }
+
+  function same(a, b) { return a[0] === b[0] && a[1] === b[1]; }
+  function indexInPath(c) {
+    var p = state.task.path;
+    for (var i = 0; i < p.length; i++) if (same(p[i], c)) return i;
+    return -1;
+  }
+  function open(c) { return !state.task.grid[c[1]][c[0]]; }
+
+  // Опит да продължим пътя до клетка c (по права линия през отворени клетки).
+  function extendTo(c) {
+    var t = state.task, p = t.path, last = p[p.length - 1];
+    if (same(last, t.goal)) return;
+    var idx = indexInPath(c);
+    if (idx >= 0) {                       // връщане назад по пътя – изтриване
+      if (idx < p.length - 1) { t.path = p.slice(0, idx + 1); drawPath(); }
+      return;
+    }
+    var dx = Math.sign(c[0] - last[0]), dy = Math.sign(c[1] - last[1]);
+    if (dx && dy) return;                 // по диагонал не се минава
+    var cur = last, added = false;
+    while (!same(cur, c)) {
+      var nxt = [cur[0] + dx, cur[1] + dy];
+      if (!open(nxt) || indexInPath(nxt) >= 0) { if (!open(nxt)) bump(nxt); break; }
+      t.path.push(nxt);
+      cur = nxt;
+      added = true;
+      if (same(nxt, t.goal)) break;
+    }
+    if (added) {
+      drawPath();
+      if (same(t.path[t.path.length - 1], t.goal)) win();
+    }
+  }
+
+  var lastBump = 0;
+  function bump() {
+    var now = Date.now();
+    if (now - lastBump < 500) return;
+    lastBump = now;
+    mazeEl.classList.remove("bump"); void mazeEl.offsetWidth; mazeEl.classList.add("bump");
+  }
+
+  function eraseAt(c) {
+    var idx = indexInPath(c);
+    if (idx > 0) {
+      state.task.path = state.task.path.slice(0, idx);
+      state.task.erased = true;
+      drawPath();
+    }
+  }
+
+  function clearPath() {
+    if (state.locked) return;
+    if (state.task.path.length > 1) state.task.erased = true;
+    state.task.path = [state.task.start];
+    drawPath();
+  }
+
+  var drawing = false;
+  function attachPointer() {
+    svg.addEventListener("pointerdown", function (ev) {
+      if (state.locked) return;
+      var c = cellAt(ev);
+      if (!c) return;
+      drawing = true;
+      svg.setPointerCapture(ev.pointerId);
+      if (tool === "eraser") eraseAt(c);
+      else extendTo(c);
+      ev.preventDefault();
+    });
+    svg.addEventListener("pointermove", function (ev) {
+      if (!drawing || state.locked) return;
+      var c = cellAt(ev);
+      if (!c) return;
+      if (tool === "eraser") eraseAt(c);
+      else extendTo(c);
+    });
+    var stop = function () { drawing = false; };
+    svg.addEventListener("pointerup", stop);
+    svg.addEventListener("pointercancel", stop);
+  }
+
+  /* ---------- Край ---------- */
+
+  function win() {
+    state.locked = true;
+    drawing = false;
+    Sounds.correct();
+    mazeEl.classList.add("won");
+    var first = !state.task.erased;
+    state.results[state.index] = first ? "first" : "later";
+    if (first) { state.stars++; setTimeout(starBurst, STAR_DELAY); }
+    renderHeader();
+    advanceTimer = setTimeout(next, first ? STAR_DELAY + 1500 : 1700);
+  }
+
+  function starBurst() {
+    var box = mazeEl.getBoundingClientRect();
+    var star = document.createElement("div");
+    star.className = "star-burst";
+    star.innerHTML = Content.star();
+    star.style.left = (box.left + box.width / 2) + "px";
+    star.style.top = (box.top + box.height / 2) + "px";
+    document.body.appendChild(star);
+    setTimeout(function () { star.remove(); }, 1200);
+  }
+
+  function renderTask() {
+    setTone(state.task.theme.tone);
+    if (window.Background) Background.set(state.task.theme.bg);
+    renderMaze();
+    renderTools();
+    renderHeader();
+  }
+
+  function next() {
+    state.index++;
+    if (state.index >= TASKS_PER_LEVEL) { finishLevel(); return; }
+    state.task = makeTask(state.level, state.levelTheme);
+    state.locked = false;
+    renderTask();
+  }
+
+  function finishLevel() {
+    renderHeader();
+    var level = state.level, stars = state.stars;
+    progress.best[level] = Math.max(progress.best[level] || 0, stars);
+    progress.level = Math.min(MAX_LEVEL, Math.max(progress.level, level + 1));
+    saveProgress();
+    var last = level === MAX_LEVEL;
+    $("finish-title").textContent = last ? "Супер!" : "Браво!";
+    $("finish-level").textContent = last ? "Мина всички " + MAX_LEVEL + " нива!" : "Ниво " + level + " е минато!";
+    var html = "";
+    for (var i = 0; i < stars; i++) html += Content.star();
+    $("finish-stars").innerHTML = stars > 0 ? html : '<span class="finish-muscle">💪</span>';
+    var nextBtn = $("next-level");
+    nextBtn.hidden = last;
+    nextBtn.textContent = "➡ Ниво " + (level + 1);
+    finishEl.hidden = false;
+    Sounds.finish();
+  }
+
+  function startLevel(level) {
+    clearTimeout(advanceTimer);
+    finishEl.hidden = true;
+    levelsEl.hidden = true;
+    state = { level: level, index: 0, stars: 0, results: [], locked: false, levelTheme: null, task: null };
+    state.task = makeTask(level, null);
+    renderTask();
+  }
+
+  // 🎲 – друга тема (същият лабиринт и път)
+  function reroll() {
+    var cur = state.task.theme;
+    var pool = THEMES.filter(function (t) { return t !== cur; });
+    state.levelTheme = pool[rand(pool.length)];
+    state.task.theme = state.levelTheme;
+    setTone(state.task.theme.tone);
+    if (window.Background) Background.set(state.task.theme.bg);
+    renderMaze();
+    themeBtn.classList.remove("spin");
+    void themeBtn.offsetWidth;
+    themeBtn.classList.add("spin");
+  }
+
+  /* ---------- Нива ---------- */
+
+  function openLevels() {
+    var list = $("levels-list");
+    list.innerHTML = "";
+    list.style.setProperty("--count", MAX_LEVEL);
+    for (var n = 1; n <= MAX_LEVEL; n++) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "level-tile";
+      if (n === state.level) b.classList.add("current");
+      var best = progress.best[n];
+      if (best !== undefined) b.classList.add("done");
+      b.innerHTML = '<span class="level-num">' + n + "</span>" +
+        (best !== undefined ? '<span class="level-best">' + Content.star() + best + "</span>" : "");
+      b.addEventListener("click", startLevel.bind(null, n));
+      list.appendChild(b);
+    }
+    showResetQuestion(false);
+    levelsEl.hidden = false;
+  }
+
+  function showResetQuestion(show) {
+    $("reset").hidden = show;
+    $("reset-question").hidden = !show;
+    $("reset-yes").hidden = !show;
+    $("reset-no").hidden = !show;
+  }
+
+  $("score-star").innerHTML = Content.star();
+  levelBtn.addEventListener("click", openLevels);
+  themeBtn.addEventListener("click", reroll);
+  document.querySelectorAll("[data-close]").forEach(function (btn) {
+    btn.addEventListener("click", function () { $(btn.dataset.close).hidden = true; });
+  });
+  $("reset").addEventListener("click", function () { showResetQuestion(true); });
+  $("reset-no").addEventListener("click", function () { showResetQuestion(false); });
+  $("reset-yes").addEventListener("click", function () {
+    progress = { level: 1, best: {} };
+    saveProgress();
+    startLevel(1);
+  });
+  $("again").addEventListener("click", function () { startLevel(state.level); });
+  $("next-level").addEventListener("click", function () { startLevel(Math.min(MAX_LEVEL, state.level + 1)); });
+  $("finish-levels").addEventListener("click", function () { finishEl.hidden = true; openLevels(); });
+
+  // за автоматичните проверки
+  window.MazeDebug = { task: function () { return state.task; } };
+
+  startLevel(Math.min(MAX_LEVEL, Math.max(1, progress.level)));
+})();

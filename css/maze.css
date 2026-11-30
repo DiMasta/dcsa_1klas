@@ -1,0 +1,51 @@
+/* ---------- Лабиринт ---------- */
+
+/* Лабиринтът е квадратен и по-голям от другите игри – инструментите са по-малки. */
+.card { --g: min(88vw, calc(100vh - 290px), 520px); --g: min(88vw, calc(100dvh - 290px), 520px); }
+
+.maze {
+  grid-area: grid;
+  width: var(--g);
+  height: var(--g);
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+  overflow: hidden;
+  touch-action: none;           /* пръстът рисува, страницата не се плъзга */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.maze.enter { animation: grid-in .35s ease-out; }
+.maze.bump { animation: shake .3s; }
+.maze.won { box-shadow: 0 0 0 6px #3cb54a; }
+.maze-svg { width: 100%; height: 100%; display: block; cursor: crosshair; }
+.maze .emoji, .maze .deco text { text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.maze .deco { opacity: .9; }
+.maze .trail { opacity: .9; filter: drop-shadow(0 0 0.05px #000); }
+.maze .goal-ring { fill: #fff; stroke: #1b1b1b; stroke-width: 0.08; opacity: .85; }
+.maze .hero { pointer-events: none; }
+
+/* Инструменти */
+.options.tools { max-width: none; gap: 14px; }
+.option.tool {
+  width: calc(var(--o) * 0.8);
+  height: calc(var(--o) * 0.8);
+  font-size: calc(var(--o) * 0.42);
+  background: #fff;
+}
+.option.tool.selected { background: var(--bubble); outline: 4px solid #3cb54a; outline-offset: 2px; }
+.eraser-icon { width: 70%; height: 70%; }
+
+/* Широк екран: лабиринтът вляво, инструментите вдясно една под друга */
+@media (min-aspect-ratio: 6/5) {
+  .card { --g: min(calc(100dvh - 130px), 52vw, 620px); --o: calc(min(calc(100dvh - 150px), 46vw, 560px) / 3.2); }
+  .options.tools { flex-direction: column; align-items: center; }
+}
+@media (min-aspect-ratio: 6/5) and (max-height: 560px) {
+  .card { --g: min(calc(100dvh - 74px), 52vw); --o: calc(min(calc(100dvh - 74px), 44vw) / 2.8); }
+  .options.tools { gap: 8px; }
+  .levels-list { grid-template-columns: repeat(var(--count, 6), 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maze.enter, .maze.bump { animation: none; }
+}
