@@ -509,3 +509,7 @@ img.pic { width: 80%; height: 80%; object-fit: contain; display: block; }
   .big-btn { padding: 8px 16px; font-size: 17px; white-space: nowrap; }
 }
 .bg.pics { opacity: 0.5; }
+
+/* Диамантът от лабиринта на екрана „Браво!“ – на свой ред */
+.finish-gem { flex-basis: 100%; display: flex; justify-content: center; margin-top: 4px; }
+.finish-gem .diamond { width: 1.6em; height: 1.6em; animation: breathe 1.4s ease-in-out infinite; }

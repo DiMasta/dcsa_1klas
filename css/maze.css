@@ -1,37 +1,90 @@
-/* ---------- Лабиринт ---------- */
+/* ---------- Лабиринт – награда в края на всяко ниво ---------- */
 
-/* Лабиринтът е квадратен и по-голям от другите игри – инструментите са по-малки. */
-.card { --g: min(80vw, calc(100vh - 380px), 520px); --g: min(80vw, calc(100dvh - 380px), 520px); }
+.maze-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  background: rgba(20, 40, 107, 0.55);
+  animation: fade-in .3s ease-out;
+}
+.maze-overlay.closing { opacity: 0; transition: opacity .3s; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+.maze-card {
+  /* --m: размер на лабиринта; --d: размер на бутон със стрелка */
+  --m: min(86vw, calc(100vh - 330px), 520px);
+  --m: min(86vw, calc(100dvh - 330px), 520px);
+  --d: min(60px, calc((100dvh - var(--m) - 150px) / 3), 18vw);
+  display: grid;
+  grid-template-areas: "title" "maze" "pad";
+  justify-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: #fff;
+  border: 5px solid var(--ink);
+  border-radius: 24px;
+  box-shadow: 8px 10px 0 var(--ink);
+  animation: pop-in .4s cubic-bezier(.2, 1.6, .4, 1);
+}
+
+.maze-title {
+  grid-area: title;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: clamp(16px, 4.4vw, 22px);
+  font-weight: 900;
+  color: var(--navy);
+  text-align: center;
+}
+.title-diamond { width: 1.5em; height: 1.5em; animation: breathe 1.4s ease-in-out infinite; }
 
 .maze {
-  grid-area: grid;
-  width: var(--g);
-  height: var(--g);
+  grid-area: maze;
+  position: relative;
+  width: var(--m);
+  height: var(--m);
   border: 4px solid var(--ink);
   border-radius: 14px;
   overflow: hidden;
-  touch-action: none;           /* пръстът рисува, страницата не се плъзга */
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
-.maze.enter { animation: grid-in .35s ease-out; }
 .maze.won { box-shadow: 0 0 0 6px #3cb54a; }
 .maze-svg { width: 100%; height: 100%; display: block; cursor: crosshair; }
 .maze .emoji, .maze .deco text { text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .maze .deco { opacity: .9; }
-.maze .trail { opacity: .9; filter: drop-shadow(0 0 0.05px #000); }
-.maze .hero { pointer-events: none; }
-
-/* Целта: по-голяма и пулсира */
+.maze .trail { opacity: .9; }
 .maze .goal { transform-box: fill-box; transform-origin: center; animation: goal-pulse 1.2s ease-in-out infinite; }
-.maze .goal text { filter: drop-shadow(0 0 0.06px #fff) drop-shadow(0 0.05px 0.1px rgba(0,0,0,.45)); }
+.maze .goal text { filter: drop-shadow(0 0.05px 0.1px rgba(0,0,0,.45)); }
 @keyframes goal-pulse {
   0%, 100% { transform: scale(1); }
   50%      { transform: scale(1.18); }
 }
 
+/* Диамантът изскача при победа */
+.gem-burst {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 55%;
+  transform: translate(-50%, -50%);
+  animation: gem-burst 1.8s ease-out forwards;
+  pointer-events: none;
+}
+.gem-burst .diamond { width: 100%; height: auto; display: block; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
+@keyframes gem-burst {
+  0%   { transform: translate(-50%, -50%) scale(.1) rotate(-30deg); opacity: 0; }
+  30%  { transform: translate(-50%, -50%) scale(1.05) rotate(8deg); opacity: 1; }
+  45%  { transform: translate(-50%, -50%) scale(.95) rotate(0deg); }
+  80%  { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -60%) scale(.6); opacity: 0; }
+}
+
 /* Потвърждение за започване отначало */
-.maze { position: relative; }
 .confirm {
   position: absolute;
   left: 50%; top: 50%;
@@ -42,41 +95,64 @@
   border: 4px solid var(--ink);
   border-radius: 18px;
   box-shadow: 5px 6px 0 var(--ink);
-  animation: pop-in .3s cubic-bezier(.2, 1.6, .4, 1);
 }
 .confirm p { margin: 0 0 10px; font-size: 20px; font-weight: 900; color: var(--ink); white-space: nowrap; }
 .confirm-btns { display: flex; gap: 12px; justify-content: center; }
 .confirm .big-btn { padding: 8px 20px; font-size: 20px; }
 
 /* Стрелки като „плюс“ */
-.options.dpad {
-  --d: min(calc(var(--o) * 0.62), 64px);
+.dpad {
+  grid-area: pad;
   display: grid;
   grid-template-columns: repeat(3, var(--d));
   grid-template-rows: repeat(3, var(--d));
   gap: 6px;
-  max-width: none;
 }
-.option.pad.held { transform: translate(3px, 4px); box-shadow: 1px 1px 0 var(--ink); background: var(--bubble); }
-.option.pad { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.option.pad { width: var(--d); height: var(--d); font-size: calc(var(--d) * 0.48); border-radius: 14px; background: #fff; }
+.pad {
+  width: var(--d);
+  height: var(--d);
+  padding: 0;
+  font-family: inherit;
+  font-size: calc(var(--d) * 0.48);
+  font-weight: 900;
+  color: var(--navy);
+  background: #fff;
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 4px 5px 0 var(--ink);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pad.held { transform: translate(3px, 4px); box-shadow: 1px 1px 0 var(--ink); background: var(--bubble); }
 .pad-up      { grid-column: 2; grid-row: 1; }
 .pad-left    { grid-column: 1; grid-row: 2; }
-.pad-restart { grid-column: 2; grid-row: 2; background: var(--bubble) !important; font-size: calc(var(--d) * 0.55) !important; }
+.pad-restart { grid-column: 2; grid-row: 2; background: var(--bubble); font-size: calc(var(--d) * 0.55); }
 .pad-right   { grid-column: 3; grid-row: 2; }
 .pad-down    { grid-column: 2; grid-row: 3; }
 
-/* Широк екран: лабиринтът вляво, инструментите вдясно една под друга */
+/* Широк екран: лабиринтът вляво, стрелките вдясно */
 @media (min-aspect-ratio: 6/5) {
-  .card { --g: min(calc(100dvh - 130px), 52vw, 620px); --o: calc(min(calc(100dvh - 150px), 46vw, 560px) / 3.2); }
-  .options.dpad { --d: min(calc(var(--o) * 0.75), 80px); align-self: center; }
+  .maze-card {
+    --m: min(calc(100dvh - 120px), 55vw, 600px);
+    --d: min(72px, calc((100dvh - 140px) / 3.3));
+    grid-template-areas: "maze title" "maze pad";
+    grid-template-rows: auto 1fr;
+    align-items: center;
+    column-gap: 24px;
+  }
+  .maze-title { max-width: calc(var(--d) * 3.6); flex-wrap: wrap; justify-content: center; }
 }
 @media (min-aspect-ratio: 6/5) and (max-height: 560px) {
-  .card { --g: min(calc(100dvh - 74px), 52vw); --o: calc(min(calc(100dvh - 74px), 44vw) / 2.8); }
-  .options.dpad { --d: min(calc((100dvh - 150px) / 3), 64px); gap: 5px; }
-  .levels-list { grid-template-columns: repeat(var(--count, 6), 1fr); }
+  .maze-card { --m: min(calc(100dvh - 52px), 55vw); padding: 10px; border-width: 4px; }
+  .maze-title { font-size: 15px; }
+  .dpad { gap: 4px; }
+  .pad { border-width: 3px; box-shadow: 3px 4px 0 var(--ink); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .maze.enter, .maze .goal { animation: none; }
+  .maze .goal, .title-diamond, .maze-card, .maze-overlay { animation: none; }
 }

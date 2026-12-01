@@ -1,6 +1,9 @@
-/* Кратки звуци, синтезирани в браузъра (без звукови файлове),
-   и бутон 🔊/🔇 за спиране на звука, който се показва на всеки екран.
-   Изборът се пази в браузъра и важи за всички екрани. */
+/* Звуци и фонова музика, синтезирани в браузъра (без звукови файлове).
+   - Кратки звуци: верен/грешен отговор, край на нивото.
+   - Фонова музика: весела мелодия в до мажор (8 такта, повтаря се). Започва при първото
+     докосване (браузърите не пускат звук без него). При минаване към друг екран
+     продължава от същото място в мелодията.
+   - Бутон 🔊/🔇 – само в менюто с игрите; изборът важи за всички екрани. */
 window.Sounds = (function () {
   "use strict";
 
@@ -36,7 +39,135 @@ window.Sounds = (function () {
     osc.stop(t0 + duration + 0.05);
   }
 
-  /* ---------- Бутон за звука ---------- */
+  /* ---------- Фонова музика ---------- */
+
+  var BPM = 112, EIGHTH = 60 / BPM / 2, STEPS = 64;   // 8 такта по 8 осмини
+  // Мелодия (MIDI номера, null = пауза), по 8 осмини в такт
+  var MELODY = [
+    76, 79, 76, 72, 74, 76, 79, null,
+    74, 71, 74, 79, 77, 76, 74, null,
+    72, 76, 81, 79, 76, 72, 74, 76,
+    77, 76, 74, 72, 74, null, 72, null,
+    79, 79, 76, 79, 81, 79, 76, null,
+    74, 74, 71, 74, 79, 77, 74, null,
+    76, 81, 79, 76, 72, 74, 76, 79,
+    77, 81, 79, 77, 76, 74, 72, null
+  ];
+  // Акорди по тактове: C G Am F C G Am F
+  var BASS = [48, 43, 45, 41, 48, 43, 45, 41];
+  var CHORDS = [[60, 64, 67], [59, 62, 67], [57, 60, 64], [57, 60, 65]];
+
+  var music = { on: false, timer: null, master: null, next: 0, step: 0, noise: null };
+  var T0_KEY = "music-t0";
+
+  function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+  function note(freq, t, dur, type, vol, dest) {
+    var a = ctx, o = a.createOscillator(), g = a.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(dest);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+
+  function hat(t, vol) {
+    if (!music.noise) {
+      var len = Math.floor(ctx.sampleRate * 0.05), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      music.noise = buf;
+    }
+    var src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = music.noise;
+    f.type = "highpass";
+    f.frequency.value = 7000;
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+    src.connect(f).connect(g).connect(music.master);
+    src.start(t);
+    src.stop(t + 0.06);
+  }
+
+  function playStep(s, t) {
+    var bar = Math.floor(s / 8), pos = s % 8, dest = music.master;
+    // мелодия – звънче (синус + малко обертон); ако следва пауза, нотата е по-дълга
+    var m = MELODY[s];
+    if (m) {
+      var dur = MELODY[(s + 1) % STEPS] ? EIGHTH * 0.95 : EIGHTH * 1.9;
+      note(hz(m), t, dur, "triangle", 0.09, dest);
+      note(hz(m + 12), t, dur * 0.5, "sine", 0.02, dest);
+    }
+    // бас на 1-ва и 3-та четвъртина
+    if (pos === 0 || pos === 4) note(hz(BASS[bar] + (pos === 4 ? 7 : 0)), t, EIGHTH * 1.8, "sine", 0.11, dest);
+    // акорд на 2-ра и 4-та четвъртина
+    if (pos === 2 || pos === 6) CHORDS[bar % 4].forEach(function (c) { note(hz(c), t, EIGHTH * 1.1, "triangle", 0.025, dest); });
+    // лека чинелка на всяка осмина
+    hat(t, pos % 2 ? 0.012 : 0.02);
+  }
+
+  function schedule() {
+    while (music.next < ctx.currentTime + 0.25) {
+      playStep(music.step, music.next);
+      music.step = (music.step + 1) % STEPS;
+      music.next += EIGHTH;
+    }
+  }
+
+  function startMusic() {
+    if (muted || music.on) return;
+    var a = audio();
+    if (!a) return;
+    music.on = true;
+    if (!music.master) {
+      music.master = a.createGain();
+      music.master.gain.value = 0.55;
+      music.master.connect(a.destination);
+    }
+    music.master.gain.cancelScheduledValues(a.currentTime);
+    music.master.gain.setValueAtTime(0.0001, a.currentTime);
+    music.master.gain.exponentialRampToValueAtTime(0.55, a.currentTime + 0.6);
+    // продължаваме от мястото, до което е стигнала мелодията на предишния екран
+    var t0 = 0;
+    try { t0 = +sessionStorage.getItem(T0_KEY) || 0; } catch (e) { /* няма значение */ }
+    if (!t0) { t0 = Date.now(); try { sessionStorage.setItem(T0_KEY, String(t0)); } catch (e) { /* - */ } }
+    var elapsed = (Date.now() - t0) / 1000, idx = Math.ceil(elapsed / EIGHTH);
+    music.step = idx % STEPS;
+    music.next = a.currentTime + (idx * EIGHTH - elapsed) + 0.05;
+    schedule();
+    music.timer = setInterval(schedule, 100);
+  }
+
+  function stopMusic() {
+    if (!music.on) return;
+    music.on = false;
+    clearInterval(music.timer);
+    if (ctx && music.master) {
+      music.master.gain.cancelScheduledValues(ctx.currentTime);
+      music.master.gain.setValueAtTime(music.master.gain.value, ctx.currentTime);
+      music.master.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.2);
+    }
+  }
+
+  // Музиката тръгва с първото докосване или клавиш на страницата.
+  function firstGesture() {
+    document.removeEventListener("pointerdown", firstGesture, true);
+    document.removeEventListener("keydown", firstGesture, true);
+    startMusic();
+  }
+  document.addEventListener("pointerdown", firstGesture, true);
+  document.addEventListener("keydown", firstGesture, true);
+
+  // Скрита страница – пауза; обратно – продължава.
+  document.addEventListener("visibilitychange", function () {
+    if (!ctx) return;
+    if (document.hidden) ctx.suspend();
+    else if (!muted) ctx.resume();
+  });
+
+  /* ---------- Бутон за звука (само в менюто) ---------- */
 
   var btn = null;
 
@@ -52,29 +183,17 @@ window.Sounds = (function () {
     muted = !muted;
     try { localStorage.setItem(MUTE_KEY, muted ? "1" : "0"); } catch (e) { /* няма значение */ }
     renderButton();
+    if (muted) stopMusic();
+    else startMusic();
   }
 
   function addButton() {
+    if (!document.querySelector(".menu")) return;
     btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "round-btn sound-btn";
-    // Да не стартира играта на началния екран (там докосване навсякъде продължава).
-    ["pointerup", "pointerdown", "click", "keydown"].forEach(function (ev) {
-      btn.addEventListener(ev, function (e) { e.stopPropagation(); });
-    });
+    btn.className = "round-btn sound-btn sound-corner";
     btn.addEventListener("click", toggle);
-    // В игрите е в горната лента до „Начало“; другаде – в горния десен ъгъл.
-    var home = document.querySelector(".topbar .round-btn");
-    if (home) {
-      var group = document.createElement("div");
-      group.className = "topbar-left";
-      home.parentNode.insertBefore(group, home);
-      group.appendChild(home);
-      group.appendChild(btn);
-    } else {
-      btn.classList.add("sound-corner");
-      document.body.appendChild(btn);
-    }
+    document.body.appendChild(btn);
     renderButton();
   }
 
@@ -83,6 +202,7 @@ window.Sounds = (function () {
 
   return {
     isMuted: function () { return muted; },
+    musicOn: function () { return music.on; },
     correct: function () {
       tone(660, 0, 0.18, "triangle");
       tone(880, 0.12, 0.28, "triangle");
