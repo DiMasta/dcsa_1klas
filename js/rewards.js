@@ -39,6 +39,7 @@ window.Rewards = (function () {
     try {
       GAME_KEYS.concat([KEY]).forEach(function (k) { localStorage.removeItem(k); });
     } catch (e) { /* няма значение */ }
+    renderPill();
   }
 
   /* ---------- Иконки ---------- */
@@ -134,22 +135,46 @@ window.Rewards = (function () {
       '<ellipse cx="42" cy="44" rx="6" ry="3.2" fill="#fff" opacity=".75" transform="rotate(-35 42 44)"/></svg>';
   }
 
-  /* ---------- Общото съкровище на екраните с игри (както в менюто) ---------- */
+  /* ---------- Бутонът „Съкровище“ – еднакъв на всеки екран (меню и игри) ----------
+     ⭐ и 💎 от всички игри; диамантите се появяват след първия. Натискане – прозорецът
+     „Съкровище“ с всички диаманти. */
 
-  var pill = null;
+  var pill = null, dlg = null;
   function renderPill() {
     if (!pill) return;
     var d = load();
     pill.innerHTML = '<span class="stat">' + star() + "<b>" + d.stars + "</b></span>" +
       (d.diamonds.length ? '<span class="stat">' + diamond(d.diamonds[d.diamonds.length - 1]) + "<b>" + d.diamonds.length + "</b></span>" : "");
   }
+  function openTreasure() {
+    var d = load();
+    if (!dlg) {
+      dlg = document.createElement("div");
+      dlg.className = "overlay treasure-dialog";
+      dlg.innerHTML = '<div class="overlay-card"><button class="close-btn" type="button" aria-label="Затвори">✕</button>' +
+        '<h2>Съкровище</h2><p class="treasure-sum"></p><div class="treasure-gems"></div></div>';
+      dlg.querySelector(".close-btn").addEventListener("click", function () { dlg.hidden = true; });
+      dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.hidden = true; });
+      document.body.appendChild(dlg);
+    }
+    dlg.querySelector(".treasure-sum").innerHTML = '<span class="ts">' + star() + d.stars + "</span>" +
+      (d.diamonds.length ? '<span class="ts">' + diamond(d.diamonds[d.diamonds.length - 1]) + d.diamonds.length + "</span>" : "");
+    dlg.querySelector(".treasure-gems").innerHTML = d.diamonds.length
+      ? d.diamonds.map(function (c) { return diamond(c); }).join("")
+      : '<p class="finish-text">Мини цяло ниво в някоя игра – там те чака изненада!</p>';
+    dlg.hidden = false;
+  }
   function mountPill() {
-    if (!document.querySelector(".topbar")) return;
-    pill = document.createElement("div");
-    pill.className = "stats game-stats";
+    if (!document.querySelector(".topbar, .menu")) return;
+    pill = document.createElement("button");
+    pill.type = "button";
+    pill.className = "hud-stats";
     pill.setAttribute("aria-label", "Съкровище");
+    pill.addEventListener("click", openTreasure);
     document.body.appendChild(pill);
     renderPill();
+    window.addEventListener("pageshow", renderPill);
+    window.addEventListener("storage", renderPill);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountPill);
   else mountPill();

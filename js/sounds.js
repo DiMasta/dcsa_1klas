@@ -5,7 +5,7 @@
    - Фонова музика: весела мелодия в до мажор (8 такта, повтаря се). Започва при първото
      докосване (браузърите не пускат звук без него). При минаване към друг екран
      продължава от същото място в мелодията.
-   - Бутон 🔊/🔇 – само в менюто с игрите; изборът важи за всички екрани. */
+   - Бутон 🔊/🔇 – горе вдясно на всеки екран; изборът важи за всички екрани. */
 (function () {
   "use strict";
 
@@ -201,7 +201,7 @@
 
   window.Sounds = core;
 
-  /* ---------- Бутон за звука (само в менюто) ---------- */
+  /* ---------- Бутон за звука – горе вдясно на всеки екран ---------- */
 
   var btn = null;
   function renderButton() {
@@ -212,10 +212,12 @@
     btn.classList.toggle("is-muted", m);
   }
   function addButton() {
-    if (!document.querySelector(".menu")) return;
+    if (window.IS_SHELL) return;
     btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "round-btn sound-btn sound-corner";
+    btn.className = "hud-btn hud-sound";
+    // на началния екран докосването навсякъде продължава – бутонът не бива да го пуска
+    ["pointerup", "click"].forEach(function (ev) { btn.addEventListener(ev, function (e) { e.stopPropagation(); }); });
     btn.addEventListener("click", function () { core.toggle(); renderButton(); });
     document.body.appendChild(btn);
     renderButton();

@@ -119,40 +119,4 @@ body.leaving .welcome { transition: opacity .25s, transform .25s; opacity: 0; tr
   .bubble { animation: none; }
 }
 
-/* ---------- Бутон за звука (всички екрани) ---------- */
-.sound-btn { cursor: pointer; padding: 0; font-family: inherit; }
-.sound-btn.is-muted { background: #e8e8e8; }
-.sound-corner {
-  position: fixed;
-  top: 12px;
-  right: 16px;
-  z-index: 3;
-  width: 52px;
-  height: 52px;
-  display: grid;
-  place-items: center;
-  font-size: 26px;
-  background: #fff;
-  border: 4px solid var(--ink);
-  border-radius: 50%;
-  box-shadow: 4px 5px 0 var(--ink);
-}
-.sound-corner.is-muted { background: #e8e8e8; }
-@media (min-aspect-ratio: 6/5) and (max-height: 560px) {
-  .sound-corner { width: 42px; height: 42px; font-size: 20px; border-width: 3px; box-shadow: 3px 4px 0 var(--ink); }
-}
-.topbar-left { display: flex; gap: 10px; flex: none; }
-.topbar-left .round-btn { flex: none; }
-@media (max-width: 400px) {
-  .topbar-left { gap: 6px; }
-  .topbar-left .round-btn { width: 40px; height: 40px; font-size: 19px; border-width: 3px; box-shadow: 3px 4px 0 var(--ink); }
-}
-/* Точките за напредък се свиват, за да има място за двата бутона и звездите */
-.topbar .progress { min-width: 0; flex: 1 1 auto; flex-wrap: nowrap; }
-@media (max-width: 400px) {
-  .topbar { gap: 6px; padding-left: 10px; padding-right: 10px; }
-  .topbar .dot { width: clamp(7px, calc((100vw - 236px) / 10 - 3px), 12px); height: clamp(7px, calc((100vw - 236px) / 10 - 3px), 12px); border-width: 2px; }
-  .topbar .progress { gap: 3px; }
-  .topbar .score { padding: 3px 8px; font-size: 18px; gap: 4px; }
-}
 .ltrs { white-space: nowrap; }
