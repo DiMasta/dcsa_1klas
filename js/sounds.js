@@ -1,11 +1,16 @@
 /* Звуци и фонова музика, синтезирани в браузъра (без звукови файлове).
+   Звукът „живее“ в рамката (index.html), която не се презарежда – екраните се показват
+   вътре в нея и използват нейния звук, затова музиката не спира при смяна на екрана.
    - Кратки звуци: верен/грешен отговор, край на нивото.
    - Фонова музика: весела мелодия в до мажор (8 такта, повтаря се). Започва при първото
      докосване (браузърите не пускат звук без него). При минаване към друг екран
      продължава от същото място в мелодията.
    - Бутон 🔊/🔇 – само в менюто с игрите; изборът важи за всички екрани. */
-window.Sounds = (function () {
+(function () {
   "use strict";
+
+  /* ---------- Звуково ядро (по едно за рамката) ---------- */
+  function createCore() {
 
   var ctx = null;
   var MUTE_KEY = "sound-muted";
@@ -151,15 +156,6 @@ window.Sounds = (function () {
     }
   }
 
-  // Музиката тръгва с първото докосване или клавиш на страницата.
-  function firstGesture() {
-    document.removeEventListener("pointerdown", firstGesture, true);
-    document.removeEventListener("keydown", firstGesture, true);
-    startMusic();
-  }
-  document.addEventListener("pointerdown", firstGesture, true);
-  document.addEventListener("keydown", firstGesture, true);
-
   // Скрита страница – пауза; обратно – продължава.
   document.addEventListener("visibilitychange", function () {
     if (!ctx) return;
@@ -167,40 +163,17 @@ window.Sounds = (function () {
     else if (!muted) ctx.resume();
   });
 
-  /* ---------- Бутон за звука (само в менюто) ---------- */
-
-  var btn = null;
-
-  function renderButton() {
-    if (!btn) return;
-    btn.textContent = muted ? "🔇" : "🔊";
-    btn.setAttribute("aria-label", muted ? "Включи звука" : "Спри звука");
-    btn.setAttribute("aria-pressed", muted ? "true" : "false");
-    btn.classList.toggle("is-muted", muted);
-  }
-
   function toggle() {
     muted = !muted;
     try { localStorage.setItem(MUTE_KEY, muted ? "1" : "0"); } catch (e) { /* няма значение */ }
-    renderButton();
     if (muted) stopMusic();
     else startMusic();
   }
 
-  function addButton() {
-    if (!document.querySelector(".menu")) return;
-    btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "round-btn sound-btn sound-corner";
-    btn.addEventListener("click", toggle);
-    document.body.appendChild(btn);
-    renderButton();
-  }
-
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addButton);
-  else addButton();
-
   return {
+    // при всяко докосване: музиката тръгва (браузърите не пускат звук без докосване)
+    gesture: function () { if (ctx && ctx.state === "suspended" && !document.hidden) ctx.resume(); startMusic(); },
+    toggle: toggle,
     isMuted: function () { return muted; },
     musicOn: function () { return music.on; },
     correct: function () {
@@ -223,4 +196,49 @@ window.Sounds = (function () {
       });
     }
   };
+  }
+
+  /* ---------- Рамка или самостоятелна страница ---------- */
+
+  var core = null, inFrame = false;
+  try {
+    if (window.parent !== window && window.parent.SoundCore) { core = window.parent.SoundCore; inFrame = true; }
+  } catch (e) { /* друг произход – собствен звук */ }
+
+  // Отворен директно екран (не в рамката) – прехвърляме го в рамката, за да върви музиката.
+  // (?solo го оставя самостоятелен – за проверки.)
+  if (!inFrame && !window.IS_SHELL && !/[?&]solo/.test(location.search) && /\.html$/.test(location.pathname)) {
+    location.replace("index.html#" + location.pathname.split("/").pop() + location.search);
+    return;
+  }
+  if (!core) core = window.SoundCore = createCore();
+
+  // Докосване или клавиш в този екран пуска музиката (ако не е спряна).
+  ["pointerdown", "keydown"].forEach(function (ev) {
+    document.addEventListener(ev, function () { core.gesture(); }, true);
+  });
+
+  window.Sounds = core;
+
+  /* ---------- Бутон за звука (само в менюто) ---------- */
+
+  var btn = null;
+  function renderButton() {
+    var m = core.isMuted();
+    btn.textContent = m ? "🔇" : "🔊";
+    btn.setAttribute("aria-label", m ? "Включи звука" : "Спри звука");
+    btn.setAttribute("aria-pressed", m ? "true" : "false");
+    btn.classList.toggle("is-muted", m);
+  }
+  function addButton() {
+    if (!document.querySelector(".menu")) return;
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "round-btn sound-btn sound-corner";
+    btn.addEventListener("click", function () { core.toggle(); renderButton(); });
+    document.body.appendChild(btn);
+    renderButton();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addButton);
+  else addButton();
 })();

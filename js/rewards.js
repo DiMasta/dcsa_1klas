@@ -13,22 +13,27 @@ window.Rewards = (function () {
   var KEY = "rewards-v1";
   var GAME_KEYS = ["sudoku-progress-v1", "pyramid-progress-v1", "figures-progress-v1", "chain-progress-v1",
                    "sequence-progress-v1", "calc-progress-v1", "maze-progress-v1"];
-  var COLORS = ["#e8333a", "#ff9a3c", "#ffd23f", "#3cb54a", "#2ec4b6", "#3a8dff", "#a77bf3", "#ff6fae"];
+  // жълтият е махнат (беше звезда); вече събраните жълти се показват като класически диамант
+  var COLORS = ["#e8333a", "#ff9a3c", "#3cb54a", "#2ec4b6", "#3a8dff", "#a77bf3", "#ff6fae"];
   var SVG_NS = "http://www.w3.org/2000/svg";
 
-  /* ---------- Статистика ---------- */
+  /* ---------- Статистика (обща и по игри) ---------- */
 
   function load() {
     try {
       var d = JSON.parse(localStorage.getItem(KEY));
-      if (d && typeof d.stars === "number") return { stars: d.stars, diamonds: d.diamonds || [] };
+      if (d && typeof d.stars === "number") return { stars: d.stars, diamonds: d.diamonds || [], games: d.games || {} };
     } catch (e) { /* няма достъп */ }
-    return { stars: 0, diamonds: [] };
+    return { stars: 0, diamonds: [], games: {} };
   }
   function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* няма значение */ } }
 
-  function addStars(n) { var d = load(); d.stars += n; save(d); }
-  function addDiamond(c) { var d = load(); d.diamonds.push(c); save(d); }
+  // Играта се познава по името на страницата (sudoku.html → sudoku).
+  function gameId() { return (location.pathname.split("/").pop() || "").replace(/\.html$/, "") || "other"; }
+  function game(d) { var id = gameId(); return (d.games[id] = d.games[id] || { stars: 0, diamonds: [] }); }
+
+  function addStars(n) { var d = load(); d.stars += n; game(d).stars += n; save(d); }
+  function addDiamond(c) { var d = load(); d.diamonds.push(c); game(d).diamonds.push(c); save(d); }
   function totals() { return load(); }
   function resetAll() {
     try {
@@ -58,7 +63,7 @@ window.Rewards = (function () {
     return p;
   }
   var SHAPES = (function () {
-    var heart = [], pear = [], star = [];
+    var heart = [], pear = [];
     for (var i = 0; i < 20; i++) {
       var t = i / 20 * 2 * Math.PI;
       heart.push([50 + 2.75 * 16 * Math.pow(Math.sin(t), 3),
@@ -69,14 +74,9 @@ window.Rewards = (function () {
       var a = -Math.PI / 6 + k * (Math.PI + Math.PI / 3) / 12;
       pear.push([50 + 34 * Math.cos(a), 60 + 34 * Math.sin(a)]);
     }
-    for (var j = 0; j < 10; j++) {
-      var b2 = -Math.PI / 2 + j * Math.PI / 5, r = j % 2 ? 22 : 47;
-      star.push([50 + r * Math.cos(b2), 54 + r * Math.sin(b2)]);
-    }
     return {
       "#e8333a": { pts: heart, c: [50, 50] },
       "#ff9a3c": { pts: [[50, 8], [94, 86], [6, 86]], c: [50, 60] },
-      "#ffd23f": { pts: star, c: [50, 54] },
       "#3cb54a": { pts: [[30, 6], [70, 6], [86, 22], [86, 78], [70, 94], [30, 94], [14, 78], [14, 22]], c: [50, 50] },
       "#2ec4b6": { pts: pear, c: [50, 60] },
       "#a77bf3": { pts: ring(12, 50, 50, 45, Math.PI / 12), c: [50, 50] },

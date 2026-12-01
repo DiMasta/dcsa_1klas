@@ -4,33 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Математика за 1 клас</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026120102">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #dcf5dc; }
+    #app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  </style>
 </head>
-<body class="tap-to-start">
-  <!-- Фон: колони с цифри и знаци, разделени с вълнообразни линии -->
-  <svg id="bg" class="bg" aria-hidden="true"></svg>
-
-  <main class="welcome">
-    <!-- Балонче-звездичка; формата и точките се рисуват от js/main.js -->
-    <svg id="bubble" class="bubble" viewBox="0 0 600 500" role="img"
-         aria-label="Здравейте Аделина и Лъчезар, време е за игра!">
-      <g id="bubble-dots"></g>
-      <path id="bubble-shadow" class="bubble-shadow"></path>
-      <path id="bubble-shape" class="bubble-shape"></path>
-      <g class="bubble-text" transform="rotate(-7 300 250)">
-        <text x="300" y="160" class="line line-1">Здравейте</text>
-        <text x="306" y="228" class="line line-name name-girl">Аделина</text>
-        <text x="312" y="294" class="line line-name"><tspan class="and">и</tspan> <tspan class="name-boy">Лъчезар,</tspan></text>
-        <text x="306" y="350" class="line line-3">време е за игра!</text>
-      </g>
-    </svg>
-  </main>
-
-  <script src="js/background.js?v=2026120102"></script>
-  <script src="js/sounds.js?v=2026120102"></script>
-  <script src="js/main.js?v=2026120102"></script>
+<body>
+  <!-- Рамка: всички екрани се показват вътре и тя не се презарежда,
+       затова музиката свири непрекъснато при смяна на екраните. -->
+  <script>window.IS_SHELL = true;</script>
+  <script src="js/sounds.js?v=2026120103"></script>
+  <iframe id="app" title="Игри" allow="autoplay"></iframe>
+  <script>
+    (function () {
+      var V = "2026120103";
+      var app = document.getElementById("app");
+      // текущият екран се пази в адреса (#menu.html) – при презареждане се връщаме там
+      var want = decodeURIComponent(location.hash.slice(1));
+      app.src = /^[a-z]+\.html(\?v=\d+)?$/.test(want) ? want : "welcome.html?v=" + V;
+      app.addEventListener("load", function () {
+        try {
+          var loc = app.contentWindow.location;
+          var page = loc.pathname.split("/").pop() + loc.search;
+          history.replaceState(null, "", "#" + page);
+          document.title = app.contentDocument.title;
+        } catch (e) { /* няма значение */ }
+      });
+    })();
+  </script>
 </body>
 </html>

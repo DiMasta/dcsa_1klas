@@ -31,8 +31,8 @@
   align-content: center;
   /* 2 на ред; височината трябва да побере 3 реда */
   --gap: clamp(14px, 4vw, 28px);
-  --cw: min(calc((100vw - 32px - var(--gap)) / 2 - 10px), calc((100vh - 160px - 2 * var(--gap)) / 3 / 1.12 - 4px), 230px);
-  --cw: min(calc((100vw - 32px - var(--gap)) / 2 - 10px), calc((100dvh - 160px - 2 * var(--gap)) / 3 / 1.12 - 4px), 230px);
+  --cw: min(calc((100vw - 32px - var(--gap)) / 2 - 10px), calc((100vh - 160px - 2 * var(--gap)) / 3 / 1.36 - 4px), 230px);
+  --cw: min(calc((100vw - 32px - var(--gap)) / 2 - 10px), calc((100dvh - 160px - 2 * var(--gap)) / 3 / 1.36 - 4px), 230px);
   gap: var(--gap);
   padding: 76px 16px 80px;
 }
@@ -79,8 +79,8 @@
 @media (min-aspect-ratio: 6/5) {
   .menu {
     --gap: clamp(10px, 1.6vw, 24px);
-    --cw: min(calc((100vw - 140px - 5 * var(--gap)) / 6), calc((100vh - 130px) / 1.12), 200px);
-    --cw: min(calc((100vw - 140px - 5 * var(--gap)) / 6), calc((100dvh - 130px) / 1.12), 200px);
+    --cw: min(calc((100vw - 140px - 5 * var(--gap)) / 6), calc((100vh - 130px) / 1.36), 200px);
+    --cw: min(calc((100vw - 140px - 5 * var(--gap)) / 6), calc((100dvh - 130px) / 1.36), 200px);
     flex-wrap: nowrap;
     padding: 24px 70px 60px;
   }
@@ -93,7 +93,7 @@
 /* Таблет в изправено положение: 3 на ред */
 @media (max-aspect-ratio: 6/5) and (min-width: 700px) {
   .menu {
-    --cw: min(calc((100vw - 64px - 2 * var(--gap)) / 3 - 10px), calc((100dvh - 110px - 2 * var(--gap)) / 3 / 1.12 - 4px), 230px);
+    --cw: min(calc((100vw - 64px - 2 * var(--gap)) / 3 - 10px), calc((100dvh - 110px - 2 * var(--gap)) / 3 / 1.36 - 4px), 230px);
   }
 }
 
@@ -150,3 +150,28 @@
   .reset-all { width: 42px; height: 42px; font-size: 19px; left: 64px; border-width: 3px; box-shadow: 3px 4px 0 var(--ink); }
   .stats { bottom: 8px; font-size: 18px; padding: 3px 12px; border-width: 3px; box-shadow: 3px 4px 0 var(--ink); }
 }
+
+/* Съкровището на всяка игра – под картата */
+.game-slot { display: flex; flex-direction: column; align-items: center; gap: calc(var(--cw) * 0.06); }
+.game-treasure {
+  height: calc(var(--cw) * 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--cw) * 0.05);
+  padding: 0 calc(var(--cw) * 0.08);
+  font-size: calc(var(--cw) * 0.11);
+  font-weight: 900;
+  color: var(--ink);
+  background: rgba(255, 255, 255, .9);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  white-space: nowrap;
+  max-width: calc(var(--cw) * 1.08);
+  overflow: hidden;
+}
+.game-treasure.empty { visibility: hidden; }
+.gt-stars, .gt-gems { display: inline-flex; align-items: center; gap: 2px; }
+.game-treasure .star-icon, .game-treasure .diamond { width: 1.15em; height: 1.15em; display: block; flex: none; }
+.gt-gems .diamond + .diamond { margin-left: -0.35em; }
+.gt-gems b { margin-left: 2px; font-size: .9em; }

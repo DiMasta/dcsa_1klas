@@ -4,8 +4,39 @@
 
   var $ = function (id) { return document.getElementById(id); };
 
+  // Под всяка карта – съкровището от тази игра: ⭐ брой и събраните диаманти.
+  var strips = [];
+  document.querySelectorAll(".game-card").forEach(function (card) {
+    var id = (card.getAttribute("href") || "").split(".html")[0];
+    var slot = document.createElement("div");
+    slot.className = "game-slot";
+    card.parentNode.insertBefore(slot, card);
+    slot.appendChild(card);
+    var strip = document.createElement("div");
+    strip.className = "game-treasure";
+    slot.appendChild(strip);
+    strips.push({ id: id, el: strip });
+  });
+
+  function renderStrips(t) {
+    var MAX = 3;
+    strips.forEach(function (s) {
+      var g = (t.games || {})[s.id] || { stars: 0, diamonds: [] };
+      var html = "";
+      if (g.stars) html += '<span class="gt-stars">' + Rewards.star() + g.stars + "</span>";
+      if (g.diamonds.length) {
+        var max = g.stars >= 100 ? MAX - 1 : MAX;   // трицифрено число – един диамант по-малко
+        html += '<span class="gt-gems">' + g.diamonds.slice(-max).map(function (c) { return Rewards.diamond(c); }).join("") +
+          (g.diamonds.length > max ? '<b>+' + (g.diamonds.length - max) + "</b>" : "") + "</span>";
+      }
+      s.el.innerHTML = html;
+      s.el.classList.toggle("empty", !html);
+    });
+  }
+
   function render() {
     var t = Rewards.totals();
+    renderStrips(t);
     $("stat-star").innerHTML = Rewards.star();
     $("stat-gem").innerHTML = Rewards.diamond(t.diamonds.length ? t.diamonds[t.diamonds.length - 1] : "#3a8dff");
     $("stat-stars").textContent = t.stars;

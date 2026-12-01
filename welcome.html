@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Математика за 1 клас</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=2026120103">
+</head>
+<body class="tap-to-start">
+  <!-- Фон: колони с цифри и знаци, разделени с вълнообразни линии -->
+  <svg id="bg" class="bg" aria-hidden="true"></svg>
+
+  <main class="welcome">
+    <!-- Балонче-звездичка; формата и точките се рисуват от js/main.js -->
+    <svg id="bubble" class="bubble" viewBox="0 0 600 500" role="img"
+         aria-label="Здравейте Аделина и Лъчезар, време е за игра!">
+      <g id="bubble-dots"></g>
+      <path id="bubble-shadow" class="bubble-shadow"></path>
+      <path id="bubble-shape" class="bubble-shape"></path>
+      <g class="bubble-text" transform="rotate(-7 300 250)">
+        <text x="300" y="160" class="line line-1">Здравейте</text>
+        <text x="306" y="228" class="line line-name name-girl">Аделина</text>
+        <text x="312" y="294" class="line line-name"><tspan class="and">и</tspan> <tspan class="name-boy">Лъчезар,</tspan></text>
+        <text x="306" y="350" class="line line-3">време е за игра!</text>
+      </g>
+    </svg>
+  </main>
+
+  <script src="js/background.js?v=2026120103"></script>
+  <script src="js/sounds.js?v=2026120103"></script>
+  <script src="js/main.js?v=2026120103"></script>
+</body>
+</html>
