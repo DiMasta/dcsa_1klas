@@ -32,8 +32,8 @@ window.Rewards = (function () {
   function gameId() { return (location.pathname.split("/").pop() || "").replace(/\.html$/, "") || "other"; }
   function game(d) { var id = gameId(); return (d.games[id] = d.games[id] || { stars: 0, diamonds: [] }); }
 
-  function addStars(n) { var d = load(); d.stars += n; game(d).stars += n; save(d); }
-  function addDiamond(c) { var d = load(); d.diamonds.push(c); game(d).diamonds.push(c); save(d); }
+  function addStars(n) { var d = load(); d.stars += n; game(d).stars += n; save(d); renderPill(); }
+  function addDiamond(c) { var d = load(); d.diamonds.push(c); game(d).diamonds.push(c); save(d); renderPill(); }
   function totals() { return load(); }
   function resetAll() {
     try {
@@ -133,6 +133,26 @@ window.Rewards = (function () {
       '<polygon points="50.0,8.0 61.2,37.6 92.8,39.1 68.1,58.9 76.5,89.4 50.0,72.0 23.5,89.4 31.9,58.9 7.2,39.1 38.8,37.6" fill="url(#' + id + ')" stroke="#111" stroke-width="5" stroke-linejoin="round"/>' +
       '<ellipse cx="42" cy="44" rx="6" ry="3.2" fill="#fff" opacity=".75" transform="rotate(-35 42 44)"/></svg>';
   }
+
+  /* ---------- Общото съкровище на екраните с игри (както в менюто) ---------- */
+
+  var pill = null;
+  function renderPill() {
+    if (!pill) return;
+    var d = load();
+    pill.innerHTML = '<span class="stat">' + star() + "<b>" + d.stars + "</b></span>" +
+      (d.diamonds.length ? '<span class="stat">' + diamond(d.diamonds[d.diamonds.length - 1]) + "<b>" + d.diamonds.length + "</b></span>" : "");
+  }
+  function mountPill() {
+    if (!document.querySelector(".topbar")) return;
+    pill = document.createElement("div");
+    pill.className = "stats game-stats";
+    pill.setAttribute("aria-label", "Съкровище");
+    document.body.appendChild(pill);
+    renderPill();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountPill);
+  else mountPill();
 
   /* ---------- Лабиринт ---------- */
 

@@ -2,8 +2,8 @@
 
 /* Картинката е 6:5; под нея е въпросът (△ = ?), после отговорите. */
 .card {
-  --g: min(86vw, calc((100vh - 380px) * 1.2), 500px);
-  --g: min(86vw, calc((100dvh - 380px) * 1.2), 500px);
+  --g: min(86vw, calc((100vh - 436px) * 1.2), 500px);
+  --g: min(86vw, calc((100dvh - 436px) * 1.2), 500px);
   grid-template-areas: "level" "div-top" "grid" "question" "div-bottom" "options";
 }
 

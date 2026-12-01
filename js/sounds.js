@@ -62,7 +62,7 @@
   var BASS = [48, 43, 45, 41, 48, 43, 45, 41];
   var CHORDS = [[60, 64, 67], [59, 62, 67], [57, 60, 64], [57, 60, 65]];
 
-  var music = { on: false, timer: null, master: null, next: 0, step: 0, noise: null };
+  var music = { on: false, timer: null, master: null, next: 0, step: 0 };
   var T0_KEY = "music-t0";
 
   function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
@@ -72,28 +72,11 @@
     o.type = type;
     o.frequency.setValueAtTime(freq, t);
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.03);   // меко начало – без „пукане“
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g).connect(dest);
     o.start(t);
     o.stop(t + dur + 0.05);
-  }
-
-  function hat(t, vol) {
-    if (!music.noise) {
-      var len = Math.floor(ctx.sampleRate * 0.05), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
-      for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-      music.noise = buf;
-    }
-    var src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    src.buffer = music.noise;
-    f.type = "highpass";
-    f.frequency.value = 7000;
-    g.gain.setValueAtTime(vol, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
-    src.connect(f).connect(g).connect(music.master);
-    src.start(t);
-    src.stop(t + 0.06);
   }
 
   function playStep(s, t) {
@@ -109,8 +92,6 @@
     if (pos === 0 || pos === 4) note(hz(BASS[bar] + (pos === 4 ? 7 : 0)), t, EIGHTH * 1.8, "sine", 0.11, dest);
     // акорд на 2-ра и 4-та четвъртина
     if (pos === 2 || pos === 6) CHORDS[bar % 4].forEach(function (c) { note(hz(c), t, EIGHTH * 1.1, "triangle", 0.025, dest); });
-    // лека чинелка на всяка осмина
-    hat(t, pos % 2 ? 0.012 : 0.02);
   }
 
   function schedule() {
