@@ -136,3 +136,9 @@
 
 /* Комбинациите и броенето са с 2 реда – тухличките са по-високи, за да са картинките големи */
 .pyr.kind-combo { --ratio: 0.85; }
+
+/* Стълбичка от комбинации: редовете са отместени – резултатът е над двете тухлички под него */
+.pyr.ladder { align-items: flex-start; --ratio: 0.85; --bw: min(calc(var(--g) / 3.2), calc((var(--g) - 3 * var(--gap)) / (var(--lw) + 0.3))); }
+.pyr.ladder .pyr-row {
+  margin-left: calc(var(--off) * (var(--bw) + var(--gap)) + (var(--g) - var(--lw) * (var(--bw) + var(--gap)) + var(--gap)) / 2);
+}

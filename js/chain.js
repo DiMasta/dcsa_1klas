@@ -210,7 +210,61 @@
     scoreEl.textContent = state.stars;
   }
 
+  /* Сравнение: всяка двойка е на свой ред и се чете отляво надясно (A ? B),
+     а следващият ред започва с числото, с което е свършил предишният:
+       8−1 ? 10
+       10  ? 7
+       7   ? 10 …
+     Така посоката на знака е винаги ясна (в змийката се обърква). */
+  function renderCompare() {
+    var task = state.task, n = task.totals.length, L = n - 1;
+    var lineH = Math.min(70, (H - 20) / L), B = Math.min(54, lineH - 12);
+    var top = (H - lineH * (L - 1)) / 2, XL = 85, XS = 150, XR = 215;
+    chainEl.innerHTML = "";
+    chainEl.className = "chain enter compare tone-" + task.theme.tone;
+    function box(i, line, x, y) {
+      var el = document.createElement("div");
+      el.className = "station" + (i === 0 ? " start" : "") + (i === n - 1 ? " end" : "");
+      el.dataset.kind = "total";
+      el.dataset.i = i;
+      el.dataset.line = line;
+      el.style.width = el.style.height = "calc(" + B + " * var(--u))";
+      el.style.left = pct(x - B / 2, W);
+      el.style.top = pct(y - B / 2, H);
+      fillStation(el, task, "total", i);
+      if (i === n - 1 && line !== L) { var b = el.querySelector(".badge"); if (b) b.remove(); }
+      chainEl.appendChild(el);
+    }
+    for (var line = 1; line <= L; line++) {
+      var y = top + (line - 1) * lineH;
+      box(line - 1, line, XL, y);
+      box(line, line, XR, y);
+      var op = document.createElement("div");
+      op.className = "op cmp sign";
+      op.dataset.kind = "op";
+      op.dataset.i = line;
+      op.style.left = pct(XS, W);
+      op.style.top = pct(y, H);
+      fillStation(op, task, "op", line);
+      chainEl.appendChild(op);
+    }
+    var hero = document.createElement("div");
+    hero.className = "hero";
+    hero.textContent = task.theme.from;
+    chainEl.appendChild(hero);
+    // героят стои при реда, който се решава; накрая – при целта
+    task.place = function (k) {
+      var line = Math.min(L, k + 1), atEnd = k >= L;
+      var x = atEnd ? XR : XL, yy = top + (line - 1) * lineH;
+      hero.style.left = pct(x - B / 2 - 2, W);
+      hero.style.top = pct(yy - B / 2 - 2, H);
+    };
+    task.place(heroIndex(task));
+    chainEl.querySelectorAll(".empty").forEach(function (e) { e.addEventListener("click", onEmptyClick); });
+  }
+
   function renderChain() {
+    if (state.task.mode === "compare") { renderCompare(); return; }
     var task = state.task, n = task.totals.length;
     var rows = Math.ceil(n / 3);
     // по-късите верижки са центрирани – височината на мястото не се променя
@@ -449,7 +503,9 @@
       btn.classList.add("wrong");
       Sounds.wrong();
       // подсказка: светват предишната кутийка и стрелката (или двете кутийки при стрелка)
-      var hint = h.kind === "op"
+      var hint = task.mode === "compare"
+        ? Array.prototype.slice.call(chainEl.querySelectorAll('.station[data-line="' + h.i + '"]'))
+        : h.kind === "op"
         ? [elFor({ kind: "total", i: h.i - 1 }), elFor({ kind: "total", i: h.i })]
         : task.links[h.i] === "op"
           ? [elFor({ kind: "total", i: h.i - 1 }), elFor({ kind: "op", i: h.i })]

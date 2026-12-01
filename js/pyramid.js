@@ -207,7 +207,7 @@
 
   function makeTask(level, index, forcedKind) {
     var cfg = LEVELS[level - 1];
-    var kind = forcedKind || kindFor(index);
+    var kind = forcedKind === "ladder" ? "combo" : (forcedKind || kindFor(index));
     var rows = cfg.rows, hidden = cfg.hidden;
     var extra = {};
     var tone = "neutral";
@@ -227,6 +227,8 @@
       rows = 2;
       hidden = 1;
     }
+    // от ниво 2 комбинациите са стълбички от няколко стъпки (цвят+цвят=топка → +дете=футболист → +дете=отбор)
+    if (kind === "combo" && level >= 2) return makeLadder(level, tone);
     if (kind === "combo") extra.combo = makeCombo(COMBO_ORDER[comboTurn++ % COMBO_ORDER.length], tone);
     if (kind === "word") extra.wordMode = level === 1 || rand(3) === 0 ? "syllable" : "word";
 
@@ -248,6 +250,21 @@
       }
     }
     throw new Error("Не успях да направя пирамида");
+  }
+
+  /* Стълбичка: редове от върха надолу; във всеки ред [резултат, ново нещо], най-долу двете начални.
+     Резултатът (ред r, 0) = сбор от двете тухлички под него (ред r+1: 0 и 1). Липсват резултатите. */
+  var ladderTurn = rand(2);
+  function makeLadder(level, tone) {
+    var steps = level >= 4 ? 3 : 2;
+    var useFootball = steps === 3 ? rand(3) > 0 : (ladderTurn++ % 2 === 0);
+    var L = useFootball ? Ladders.football(steps, tone) : Ladders.emoji(steps);
+    var values = L.rows, shown = values.map(function (row) { return row.slice(); });
+    var hide = Math.min(steps, level >= 3 ? steps : 1 + rand(steps));
+    // скриваме резултатите отгоре надолу; на ниво 2 – понякога само горния
+    for (var r = 0; r < hide; r++) shown[r][0] = null;
+    return { kind: "ladder", values: values, shown: shown, active: null, mistakes: 0, ladder: L,
+             theme: null, tone: useFootball ? L.tone : (L.tone || tone), layout: "h" };
   }
 
   /* ---------- Съдържание на тухличка или бутон ---------- */
@@ -288,7 +305,7 @@
       box.style.setProperty("--c", cols);
       box.style.setProperty("--r", Math.ceil(v / cols));
       for (var i = 0; i < v; i++) box.appendChild(pic(task.item));
-    } else if (task.kind === "combo") {
+    } else if (task.kind === "combo" || task.kind === "ladder") {
       box.className = "vals seq seq-h combo";
       box.style.setProperty("--k", 1);
       box.appendChild(pic(v));
@@ -354,7 +371,9 @@
     var left = r < n - 1 ? task.values[r + 1][i] : null;
     var right = r < n - 1 ? task.values[r + 1][i + 1] : null;
 
-    if (task.kind === "combo") {
+    if (task.kind === "ladder") {
+      task.ladder.alt(task.values.length - 1 - r, i).forEach(add);
+    } else if (task.kind === "combo") {
       comboDistractors(task, r, correct).forEach(add);
     } else if (task.kind === "num" || task.kind === "count") {
       shuffle([-1, 1, -2, 2, -3, 3]).forEach(function (d) { add(correct + d); });
@@ -419,9 +438,15 @@
     pyrEl.style.setProperty("--n", rowsCount);
     pyrEl.className = "pyr enter kind-" + task.kind + (task.kind === "seq" ? " layout-" + task.layout : "");
     setTone(task.tone);
+    if (task.kind === "ladder") {
+      // стълбичка: всеки резултат е над двете тухлички, от които е; новото е до него
+      pyrEl.classList.add("ladder");
+      pyrEl.style.setProperty("--lw", task.ladder.steps * 0.5 + 1.5);
+    }
     task.shown.forEach(function (row, r) {
       var rowEl = document.createElement("div");
       rowEl.className = "pyr-row";
+      if (task.kind === "ladder") rowEl.style.setProperty("--off", (rowsCount - 1 - r) === 0 ? 0 : ((rowsCount - 1 - r) * 0.5));
       row.forEach(function (v, i) {
         var b = document.createElement("div");
         b.className = "brick row-" + (rowsCount - 1 - r);
@@ -446,7 +471,8 @@
 
   // Има ли достатъчно известни числа, за да се пресметне тази тухличка?
   function derivable(r, i) {
-    var s = state.task.shown, n = s.length;
+    var s = state.task.shown.map(function (row) { return row.concat([undefined]).map(function (v) { return v === undefined ? null : v; }); });
+    var n = s.length;
     if (r < n - 1 && s[r + 1][i] !== null && s[r + 1][i + 1] !== null) return true;
     if (r > 0 && i > 0 && s[r - 1][i - 1] !== null && s[r][i - 1] !== null) return true;
     if (r > 0 && i < r && s[r - 1][i] !== null && s[r][i + 1] !== null) return true;
@@ -455,7 +481,8 @@
 
   // Тухличките, от които се пресмята дадена (за подсказка при грешка).
   function helpers(r, i) {
-    var s = state.task.shown, n = s.length;
+    var s = state.task.shown.map(function (row) { return row.concat([undefined]).map(function (v) { return v === undefined ? null : v; }); });
+    var n = s.length;
     if (r < n - 1 && s[r + 1][i] !== null && s[r + 1][i + 1] !== null) return [[r + 1, i], [r + 1, i + 1]];
     if (r > 0 && i > 0 && s[r - 1][i - 1] !== null && s[r][i - 1] !== null) return [[r - 1, i - 1], [r, i - 1]];
     if (r > 0 && i < r && s[r - 1][i] !== null && s[r][i + 1] !== null) return [[r - 1, i], [r, i + 1]];
@@ -638,7 +665,7 @@
 
   /* ---------- Зарче: друга тема / друга комбинация ---------- */
 
-  function isPic(kind) { return kind === "combo" || kind === "seq" || kind === "count"; }
+  function isPic(kind) { return kind === "combo" || kind === "ladder" || kind === "seq" || kind === "count"; }
 
   function reroll() {
     var cur = state.levelTheme || state.task.theme;

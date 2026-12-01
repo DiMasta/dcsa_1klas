@@ -371,6 +371,126 @@
     ["☁️", "⚡", "⛈️", "boy"], ["🏠", "🌲", "🏡", "girl"], ["🎂", "🎈", "🥳", "girl"], ["☀️", "☁️", "⛅", "neutral"]
   ];
 
+  /* ---------- Стълбички: комбинации на няколко стъпки (за високите нива на пирамидите) ----------
+     Всяка стъпка: (резултат от предишната) + (нещо ново) = следващ резултат.
+     Футбол: цвят + цвят = топка → топка + дете = футболист → футболист + дете = отбор. */
+
+  var SKIN = ["#f6d3b3", "#e8b98f", "#c68a5a"];
+  var HAIR = ["#3b2a1a", "#8a5a2b", "#e0b24a", "#1b1b1b"];
+  var SHIRT = ["#3a8dff", "#e8333a", "#3cb54a", "#ffd23f", "#a77bf3", "#ff6fae", "#ff9a3c"];
+
+  function ballSvg(cx, cy, r, a, b) {
+    var q = function (x1, y1, x2, y2) {
+      return '<path d="M' + cx + " " + cy + " L" + x1 + " " + y1 + " A" + r + " " + r + " 0 0 1 " + x2 + " " + y2 + ' Z" fill="' + b + '"/>';
+    };
+    return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + a + '"/>' +
+      q(cx, cy - r, cx + r, cy) + q(cx, cy + r, cx - r, cy) +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none"' + S + '/>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.22) + '" fill="#fff"' + S + '/>';
+  }
+
+  // Дете (момче или момиче) в рамка 100×100
+  function kid(o) {
+    var out = "";
+    if (o.girl) {
+      out += '<circle cx="31" cy="26" r="8" fill="' + o.hair + '"' + S + '/><circle cx="69" cy="26" r="8" fill="' + o.hair + '"' + S + '/>';
+    }
+    out += '<rect x="40" y="76" width="8" height="18" rx="3" fill="#2b3a75"' + S + '/>' +
+           '<rect x="52" y="76" width="8" height="18" rx="3" fill="#2b3a75"' + S + '/>' +
+           '<path d="M36 52 L24 70 M64 52 L76 70" stroke="' + o.skin + '" stroke-width="7" stroke-linecap="round"/>' +
+           '<path d="M36 52 L24 70 M64 52 L76 70" stroke="' + INK + '" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".25"/>' +
+           (o.girl
+             ? '<path d="M38 46 L62 46 L70 80 L30 80 Z" fill="' + o.shirt + '"' + S + '/>'
+             : '<rect x="35" y="46" width="30" height="34" rx="7" fill="' + o.shirt + '"' + S + '/>') +
+           '<circle cx="50" cy="30" r="16" fill="' + o.skin + '"' + S + '/>' +
+           (o.girl
+             ? '<path d="M34 28 Q36 12 50 12 Q64 12 66 28 Q58 20 50 20 Q42 20 34 28 Z" fill="' + o.hair + '"' + S + '/>' +
+               '<circle cx="62" cy="15" r="4" fill="#ff6fae"' + S + '/>'
+             : '<path d="M34 27 Q35 12 50 12 Q66 12 66 27 Q60 19 50 21 Q40 19 34 27 Z" fill="' + o.hair + '"' + S + '/>') +
+           '<circle cx="44" cy="31" r="2.2" fill="' + INK + '"/><circle cx="56" cy="31" r="2.2" fill="' + INK + '"/>' +
+           '<path d="M44 37 Q50 42 56 37" fill="none" stroke="' + INK + '" stroke-width="2" stroke-linecap="round"/>';
+    return out;
+  }
+
+  function makeKid(girl, used) {
+    for (var t = 0; t < 30; t++) {
+      var o = { girl: girl, skin: SKIN[Math.floor(Math.random() * SKIN.length)],
+                hair: HAIR[Math.floor(Math.random() * HAIR.length)], shirt: SHIRT[Math.floor(Math.random() * SHIRT.length)] };
+      var id = (girl ? "g" : "b") + [o.skin, o.hair, o.shirt].join("").replace(/#/g, "");
+      if (!used || used.indexOf(id) === -1) { o.id = id; return o; }
+    }
+    return null;
+  }
+
+  function reg(id, body) { Content.registerSvg(id, body); return "svg:" + id; }
+  function kidItem(k) { return reg("kid-" + k.id, kid(k)); }
+  function ballItem(a, b) { return reg("lball-" + a.slice(1) + b.slice(1), ballSvg(50, 50, 40, a, b)); }
+  function playerItem(k, a, b) {
+    return reg("player-" + k.id + a.slice(1) + b.slice(1),
+      '<g transform="translate(-10 -2)">' + kid(k) + "</g>" + ballSvg(76, 80, 15, a, b));
+  }
+  function teamItem(k1, k2, a, b) {
+    return reg("team-" + k1.id + k2.id + a.slice(1) + b.slice(1),
+      '<g transform="translate(-4 14) scale(0.66)">' + kid(k1) + '</g><g transform="translate(38 14) scale(0.66)">' + kid(k2) + "</g>" +
+      ballSvg(50, 84, 12, a, b));
+  }
+
+  // Футболна стълбичка. steps: 2 (до футболист) или 3 (до отбор).
+  // rows: от върха надолу; във всеки ред [резултат, ново нещо]; най-долу [цвят, цвят].
+  function footballLadder(steps, tone) {
+    var cols = COLORS.slice().sort(function () { return Math.random() - .5; });
+    var A = cols[0], B = cols[1];
+    var g1 = tone === "girl" ? true : tone === "boy" ? false : Math.random() < .5;
+    var k1 = makeKid(g1), k2 = makeKid(tone === "neutral" ? !g1 : g1, [k1.id]);
+    var ball = ballItem(A, B), player = playerItem(k1, A, B);
+    var levels = [["color:" + A, "color:" + B], [ball, kidItem(k1)], [player, kidItem(k2)], [teamItem(k1, k2, A, B)]];
+    var rows = levels.slice(0, steps + 1).reverse();
+    rows[0] = [rows[0][0]];
+    if (steps === 2) rows[0] = [player];
+    // грешни отговори за всяка позиция: [ред от долу, индекс]
+    function alt(level, i) {
+      var o = cols.slice(2), out = [];
+      if (level === 0) return o.slice(0, 4).map(function (c) { return "color:" + c; });
+      if (level === 1 && i === 0) return [ballItem(A, o[0]), ballItem(o[1], B), ballItem(o[2], o[3])];
+      if (i === 1) {
+        var other = makeKid(!g1, [k1.id, k2.id]), other2 = makeKid(g1, [k1.id, k2.id]);
+        return [kidItem(other), kidItem(other2), ball];
+      }
+      if (level === 2) {
+        var kx = makeKid(!g1, [k1.id]);
+        return [playerItem(kx, A, B), playerItem(k1, o[0], o[1]), ballItem(A, B)];
+      }
+      var ky = makeKid(!g1, [k1.id, k2.id]);
+      return [teamItem(k1, ky, A, B), teamItem(k1, k2, o[0], o[1]), player];
+    }
+    return { rows: rows, steps: steps, alt: alt, tone: tone };
+  }
+
+  // Стълбички с емоджи: [а, б, резултат1, ново, резултат2 (, ново, резултат3)]
+  var EMOJI_LADDERS = [
+    ["🥚", "🔥", "🍳", "🧑", "🧑‍🍳", "neutral"],
+    ["🪜", "🚚", "🚒", "🧑", "🧑‍🚒", "boy"],
+    ["🌱", "💧", "🌷", "🐝", "🍯", "girl"],
+    ["☀️", "☁️", "⛅", "💧", "🌦️", "☀️", "🌈", "neutral"]
+  ];
+  function emojiLadder(steps) {
+    var pool = EMOJI_LADDERS.filter(function (l) { return (l.length - 2) / 2 >= steps; });
+    var L = pool[Math.floor(Math.random() * pool.length)];
+    var levels = [[L[0], L[1]]];
+    for (var s2 = 1; s2 <= steps; s2++) levels.push(s2 < steps ? [L[2 * s2], L[2 * s2 + 1]] : [L[2 * s2]]);
+    var rows = levels.reverse();
+    var all = [];
+    EMOJI_LADDERS.forEach(function (x) { x.slice(0, -1).forEach(function (e) { if (all.indexOf(e) === -1) all.push(e); }); });
+    function alt(level, i) {
+      var mine = L.slice(0, -1);
+      return all.filter(function (e) { return mine.indexOf(e) === -1; }).sort(function () { return Math.random() - .5; })
+        .slice(0, 2).concat(mine.filter(function (e) { return e !== rows[rows.length - 1 - level][i]; }).slice(0, 2));
+    }
+    return { rows: rows, steps: steps, alt: alt, tone: L[L.length - 1] };
+  }
+
+  window.Ladders = { football: footballLadder, emoji: emojiLadder };
+
   window.Combos = {
     dress: DRESS,
     things: THINGS.map(function (t) { return { a: t[0], b: t[1], top: t[2], tone: t[3] }; }),
