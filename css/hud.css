@@ -109,8 +109,7 @@
 .treasure-sum { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin: 0 0 12px; font-size: 26px; font-weight: 900; }
 .ts { display: inline-flex; align-items: center; gap: 6px; }
 .ts .star-icon, .ts .diamond { width: 1.3em; height: 1.3em; }
-.treasure-gems { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-height: 50vh; overflow-y: auto; }
-.treasure-gems .diamond { width: 44px; height: 44px; }
+.treasure-hint { margin: 0; }
 
 /* Точките за напредък между 🏠 и 🔊 – свиват се на тесен телефон */
 .topbar .progress { min-width: 0; flex: 1 1 auto; flex-wrap: nowrap; justify-content: center; }

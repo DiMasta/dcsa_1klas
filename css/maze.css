@@ -48,7 +48,7 @@
 .maze .deco { opacity: .9; }
 .maze .trail { opacity: .9; }
 .maze .goal { transform-box: fill-box; transform-origin: center; animation: goal-pulse 1.2s ease-in-out infinite; }
-.maze .goal text { filter: drop-shadow(0 0.05px 0.1px rgba(0,0,0,.45)); }
+.maze .goal text { filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
 @keyframes goal-pulse {
   0%, 100% { transform: scale(1); }
   50%      { transform: scale(1.18); }

@@ -165,15 +165,15 @@ window.Rewards = (function () {
       dlg = document.createElement("div");
       dlg.className = "overlay treasure-dialog";
       dlg.innerHTML = '<div class="overlay-card"><button class="close-btn" type="button" aria-label="Затвори">✕</button>' +
-        '<h2>Съкровище</h2><p class="treasure-sum"></p><div class="treasure-gems"></div></div>';
+        '<h2>Съкровище</h2><p class="treasure-sum"></p><p class="finish-text treasure-hint"></p></div>';
       dlg.querySelector(".close-btn").addEventListener("click", function () { dlg.hidden = true; });
       dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.hidden = true; });
       document.body.appendChild(dlg);
     }
     dlg.querySelector(".treasure-sum").innerHTML = summary(d, "ts");
-    dlg.querySelector(".treasure-gems").innerHTML = d.diamonds.length
-      ? d.diamonds.map(function (c) { return diamond(c); }).join("")
-      : '<p class="finish-text">Мини цяло ниво в някоя игра – там те чака изненада!</p>';
+    var hint = dlg.querySelector(".treasure-hint");
+    hint.textContent = "Мини цяло ниво в някоя игра – там те чака изненада!";
+    hint.hidden = d.diamonds.length > 0;
     dlg.hidden = false;
   }
   function mountPill() {
@@ -309,25 +309,32 @@ window.Rewards = (function () {
     var mazeEl = ov.querySelector(".maze"), padEl = ov.querySelector(".dpad");
 
     // Рисуване
-    var svg = el("svg", { viewBox: "0 0 " + S + " " + S, class: "maze-svg" });
-    svg.appendChild(el("rect", { x: 0, y: 0, width: S, height: S, fill: th.floor }));
+    // Една клетка = U единици: емоджитата се рисуват с нормален размер на шрифта
+    // (при шрифт около 1 Chrome на Android понякога ги показва огромни и размазани).
+    var U = 40;
+    var svg = el("svg", { viewBox: "0 0 " + S * U + " " + S * U, class: "maze-svg" });
+    var grid1 = el("g", { transform: "scale(" + U + ")" });
+    grid1.appendChild(el("rect", { x: 0, y: 0, width: S, height: S, fill: th.floor }));
     var walls = el("g", { fill: th.wall });
-    var decoG = el("g", { class: "deco", "font-size": 0.78 });
+    var decoG = el("g", { class: "deco", "font-size": 0.78 * U });
     for (var y = 0; y < S; y++) for (var x = 0; x < S; x++) {
       if (!grid[y][x]) continue;
       walls.appendChild(el("rect", { x: x - 0.01, y: y - 0.01, width: 1.02, height: 1.02 }));
-      if (rand(5) === 0) decoG.appendChild(el("text", { x: x + 0.5, y: y + 0.55 }, th.deco[rand(4)]));
+      if (rand(5) === 0) decoG.appendChild(el("text", { x: (x + 0.5) * U, y: (y + 0.55) * U }, th.deco[rand(4)]));
     }
-    svg.appendChild(walls);
+    grid1.appendChild(walls);
+    svg.appendChild(grid1);
     svg.appendChild(decoG);
     var goalG = el("g", { class: "goal" });
-    goalG.appendChild(el("text", { x: goal[0] + 0.5, y: goal[1] + 0.58, class: "emoji", "font-size": 1.7 }, th.to));
+    goalG.appendChild(el("text", { x: (goal[0] + 0.5) * U, y: (goal[1] + 0.58) * U, class: "emoji", "font-size": 1.7 * U }, th.to));
     svg.appendChild(goalG);
     var pathLine = el("polyline", { class: "trail", fill: "none", stroke: th.pen, "stroke-width": 0.36, "stroke-linecap": "round", "stroke-linejoin": "round" });
     var pathDots = el("g", { fill: th.pen });
-    svg.appendChild(pathLine);
-    svg.appendChild(pathDots);
-    var hero = el("text", { class: "emoji hero", "font-size": 1.2 }, th.from);
+    var trailG = el("g", { transform: "scale(" + U + ")" });
+    trailG.appendChild(pathLine);
+    trailG.appendChild(pathDots);
+    svg.appendChild(trailG);
+    var hero = el("text", { class: "emoji hero", "font-size": 1.2 * U }, th.from);
     svg.appendChild(hero);
     mazeEl.appendChild(svg);
 
@@ -336,8 +343,8 @@ window.Rewards = (function () {
       pathDots.innerHTML = "";
       t.path.forEach(function (c, k) { if (k > 0) pathDots.appendChild(el("circle", { cx: c[0] + 0.5, cy: c[1] + 0.5, r: 0.14 })); });
       var end = t.path[t.path.length - 1];
-      hero.setAttribute("x", end[0] + 0.5);
-      hero.setAttribute("y", end[1] + 0.56);
+      hero.setAttribute("x", (end[0] + 0.5) * U);
+      hero.setAttribute("y", (end[1] + 0.56) * U);
     }
     function isOpen(c) { return c[0] >= 0 && c[1] >= 0 && c[0] < S && c[1] < S && !grid[c[1]][c[0]]; }
     function inPath(c) { for (var k = 0; k < t.path.length; k++) if (same(t.path[k], c)) return k; return -1; }
