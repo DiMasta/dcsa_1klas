@@ -340,7 +340,7 @@
     var first = state.task.mistakes === 0;
     state.results[state.index] = first ? "first" : "later";
     if (first) {
-      state.stars++;
+      state.stars++; Rewards.addStars(1);
       setTimeout(starBurst, 100);
     }
     renderHeader();

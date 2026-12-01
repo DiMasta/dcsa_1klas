@@ -31,10 +31,10 @@
   align-content: center;
   /* 2 на ред; височината трябва да побере 3 реда */
   --gap: clamp(14px, 4vw, 28px);
-  --cw: min(calc((100vw - 32px - var(--gap)) / 2 - 10px), calc((100vh - 100px - 2 * var(--gap)) / 3 / 1.12 - 4px), 230px);
-  --cw: min(calc((100vw - 32px - var(--gap)) / 2 - 10px), calc((100dvh - 100px - 2 * var(--gap)) / 3 / 1.12 - 4px), 230px);
+  --cw: min(calc((100vw - 32px - var(--gap)) / 2 - 10px), calc((100vh - 160px - 2 * var(--gap)) / 3 / 1.12 - 4px), 230px);
+  --cw: min(calc((100vw - 32px - var(--gap)) / 2 - 10px), calc((100dvh - 160px - 2 * var(--gap)) / 3 / 1.12 - 4px), 230px);
   gap: var(--gap);
-  padding: 76px 16px 20px;
+  padding: 76px 16px 80px;
 }
 
 .game-card {
@@ -79,10 +79,10 @@
 @media (min-aspect-ratio: 6/5) {
   .menu {
     --gap: clamp(10px, 1.6vw, 24px);
-    --cw: min(calc((100vw - 140px - 5 * var(--gap)) / 6), calc((100vh - 60px) / 1.12), 200px);
-    --cw: min(calc((100vw - 140px - 5 * var(--gap)) / 6), calc((100dvh - 60px) / 1.12), 200px);
+    --cw: min(calc((100vw - 140px - 5 * var(--gap)) / 6), calc((100vh - 130px) / 1.12), 200px);
+    --cw: min(calc((100vw - 140px - 5 * var(--gap)) / 6), calc((100dvh - 130px) / 1.12), 200px);
     flex-wrap: nowrap;
-    padding: 24px 70px;
+    padding: 24px 70px 60px;
   }
 }
 
@@ -100,18 +100,18 @@
 /* По-блед фон, за да изпъкват картите */
 .bg { opacity: 0.4; }
 
-/* Статистика горе в средата */
+/* Статистика – долу в средата */
 .stats {
   position: fixed;
-  top: 14px;
+  bottom: 14px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 2;
   display: flex;
-  gap: 14px;
-  padding: 6px 16px;
+  gap: 16px;
+  padding: 6px 18px;
   font-family: inherit;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 900;
   color: var(--ink);
   background: #fff;
@@ -121,7 +121,8 @@
   cursor: pointer;
 }
 .stats:active { transform: translate(calc(-50% + 3px), 4px); box-shadow: 1px 1px 0 var(--ink); }
-.stat { display: inline-flex; align-items: center; gap: 5px; }
+.stat { display: inline-flex; align-items: center; gap: 6px; }
+.stat[hidden] { display: none; }
 .stat .star-icon, .stat .diamond { width: 1.3em; height: 1.3em; display: block; }
 
 /* Нулиране на всичко – до „Начало“ */
@@ -145,15 +146,7 @@
 .treasure-gems { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-height: 50vh; overflow-y: auto; }
 .treasure-gems .diamond { width: 44px; height: 44px; }
 
-/* Тесен телефон: статистиката е под бутоните, картите са малко по-малки */
-@media (max-width: 420px) and (max-aspect-ratio: 6/5) {
-  .stats { top: 74px; font-size: 18px; padding: 4px 12px; }
-  .menu {
-    padding-top: 124px;
-    --cw: min(calc((100vw - 32px - var(--gap)) / 2 - 10px), calc((100dvh - 146px - 2 * var(--gap)) / 3 / 1.12 - 4px), 230px);
-  }
-}
 @media (min-aspect-ratio: 6/5) and (max-height: 560px) {
   .reset-all { width: 42px; height: 42px; font-size: 19px; left: 64px; border-width: 3px; box-shadow: 3px 4px 0 var(--ink); }
-  .stats { top: 10px; font-size: 18px; padding: 3px 12px; border-width: 3px; box-shadow: 3px 4px 0 var(--ink); }
+  .stats { bottom: 8px; font-size: 18px; padding: 3px 12px; border-width: 3px; box-shadow: 3px 4px 0 var(--ink); }
 }

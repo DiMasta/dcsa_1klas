@@ -431,7 +431,7 @@
     calcEl.querySelectorAll(".calc-line").forEach(function (l) { l.classList.add("glow"); });
     var first = task.mistakes === 0;
     state.results[state.index] = first ? "first" : "later";
-    if (first) { state.stars++; setTimeout(starBurst, STAR_DELAY); }
+    if (first) { state.stars++; Rewards.addStars(1); setTimeout(starBurst, STAR_DELAY); }
     renderHeader();
     advanceTimer = setTimeout(next, first ? STAR_DELAY + 1300 : 1500);
   }

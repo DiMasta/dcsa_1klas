@@ -211,6 +211,12 @@ window.Sounds = (function () {
       tone(240, 0, 0.22, "square", 0.06);
       tone(200, 0.12, 0.25, "square", 0.06);
     },
+    // стъпка в лабиринта: closeness 0 (далеч) … 1 (при целта) – тонът се качва с близостта
+    step: function (closeness, back) {
+      var f = back ? 330 : 440 * Math.pow(2, closeness * 1.6);
+      tone(f, 0, 0.07, "square", back ? 0.025 : 0.04);
+      tone(f * 2, 0, 0.04, "sine", 0.02);
+    },
     finish: function () {
       [523, 659, 784, 1047].forEach(function (f, i) {
         tone(f, i * 0.13, 0.35, "triangle");

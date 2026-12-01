@@ -46,11 +46,68 @@ window.Rewards = (function () {
     return "rgb(" + r + "," + g + "," + b + ")";
   }
 
-  // Диамант с фасети в даден цвят.
-  function diamond(color, cls) {
+  /* Диаманти: всеки цвят има своя форма (сърце, триъгълник, звезда, изумруд, капка,
+     класически диамант, кръгъл брилянт, шестоъгълник). Фасетите се получават от
+     външния контур и по-малко негово копие в средата. */
+  function ring(n, cx, cy, r, rot, ry) {
+    var p = [];
+    for (var i = 0; i < n; i++) {
+      var a = (rot || 0) + i * 2 * Math.PI / n;
+      p.push([cx + r * Math.cos(a), cy + (ry || r) * Math.sin(a)]);
+    }
+    return p;
+  }
+  var SHAPES = (function () {
+    var heart = [], pear = [], star = [];
+    for (var i = 0; i < 20; i++) {
+      var t = i / 20 * 2 * Math.PI;
+      heart.push([50 + 2.75 * 16 * Math.pow(Math.sin(t), 3),
+                  46 - 2.75 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]);
+    }
+    pear.push([50, 5]);
+    for (var k = 0; k <= 12; k++) {
+      var a = -Math.PI / 6 + k * (Math.PI + Math.PI / 3) / 12;
+      pear.push([50 + 34 * Math.cos(a), 60 + 34 * Math.sin(a)]);
+    }
+    for (var j = 0; j < 10; j++) {
+      var b2 = -Math.PI / 2 + j * Math.PI / 5, r = j % 2 ? 22 : 47;
+      star.push([50 + r * Math.cos(b2), 54 + r * Math.sin(b2)]);
+    }
+    return {
+      "#e8333a": { pts: heart, c: [50, 50] },
+      "#ff9a3c": { pts: [[50, 8], [94, 86], [6, 86]], c: [50, 60] },
+      "#ffd23f": { pts: star, c: [50, 54] },
+      "#3cb54a": { pts: [[30, 6], [70, 6], [86, 22], [86, 78], [70, 94], [30, 94], [14, 78], [14, 22]], c: [50, 50] },
+      "#2ec4b6": { pts: pear, c: [50, 60] },
+      "#a77bf3": { pts: ring(12, 50, 50, 45, Math.PI / 12), c: [50, 50] },
+      "#ff6fae": { pts: ring(6, 50, 50, 46, 0), c: [50, 50] }
+    };
+  })();
+
+  function gemSvg(color, sh) {
+    var light = shade(color, 75), dark = shade(color, -50);
+    var outer = sh.pts, c = sh.c, k = 0.5;
+    var inner = outer.map(function (p) { return [c[0] + (p[0] - c[0]) * k, c[1] + (p[1] - c[1]) * k]; });
+    var P = function (arr) { return arr.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" "); };
+    var out = '<polygon points="' + P(outer) + '" fill="' + color + '"/>';
+    for (var i = 0; i < outer.length; i++) {
+      var j = (i + 1) % outer.length;
+      // горната лява половина по-светла, долната дясна – по-тъмна
+      var my = (outer[i][1] + outer[j][1]) / 2, mx = (outer[i][0] + outer[j][0]) / 2;
+      var lit = (mx - c[0]) + (my - c[1]) < 0;
+      out += '<polygon points="' + P([outer[i], outer[j], inner[j], inner[i]]) + '" fill="' + (lit ? light : dark) +
+        '" opacity="' + (i % 2 ? 0.55 : 0.8) + '" stroke="#1b1b1b" stroke-width="1.6" stroke-linejoin="round"/>';
+    }
+    out += '<polygon points="' + P(inner) + '" fill="' + light + '" opacity=".9" stroke="#1b1b1b" stroke-width="2" stroke-linejoin="round"/>';
+    out += '<polygon points="' + P(outer) + '" fill="none" stroke="#1b1b1b" stroke-width="5" stroke-linejoin="round"/>';
+    out += '<ellipse cx="' + (c[0] - 10) + '" cy="' + (c[1] - 10) + '" rx="5" ry="3" fill="#fff" opacity=".85" transform="rotate(-30 ' + (c[0] - 10) + " " + (c[1] - 10) + ')"/>';
+    return out;
+  }
+
+  // Класическият диамант (синият)
+  function classicSvg(color) {
     var light = shade(color, 70), dark = shade(color, -45);
-    return '<svg class="diamond' + (cls ? " " + cls : "") + '" viewBox="0 0 100 100" aria-hidden="true">' +
-      '<polygon points="22,18 78,18 96,40 50,94 4,40" fill="' + color + '" stroke="#1b1b1b" stroke-width="5" stroke-linejoin="round"/>' +
+    return '<polygon points="22,18 78,18 96,40 50,94 4,40" fill="' + color + '" stroke="#1b1b1b" stroke-width="5" stroke-linejoin="round"/>' +
       '<polygon points="22,18 36,40 4,40" fill="' + light + '"/>' +
       '<polygon points="36,40 64,40 50,18" fill="' + light + '" opacity=".8"/>' +
       '<polygon points="64,40 96,40 78,18" fill="' + dark + '" opacity=".6"/>' +
@@ -58,7 +115,13 @@ window.Rewards = (function () {
       '<polygon points="64,40 96,40 50,94" fill="' + dark + '" opacity=".55"/>' +
       '<path d="M22 18 L36 40 L50 18 L64 40 L78 18 M4 40 L96 40 M36 40 L50 94 L64 40" fill="none" stroke="#1b1b1b" stroke-width="2.5" stroke-linejoin="round"/>' +
       '<polygon points="96,40 50,94 4,40 22,18 78,18" fill="none" stroke="#1b1b1b" stroke-width="5" stroke-linejoin="round"/>' +
-      '<ellipse cx="30" cy="28" rx="5" ry="3" fill="#fff" opacity=".8" transform="rotate(-30 30 28)"/></svg>';
+      '<ellipse cx="30" cy="28" rx="5" ry="3" fill="#fff" opacity=".8" transform="rotate(-30 30 28)"/>';
+  }
+
+  function diamond(color, cls) {
+    var sh = SHAPES[color];
+    return '<svg class="diamond' + (cls ? " " + cls : "") + '" viewBox="0 0 100 100" aria-hidden="true">' +
+      (sh ? gemSvg(color, sh) : classicSvg(color)) + "</svg>";
   }
 
   var starN = 0;
@@ -127,6 +190,22 @@ window.Rewards = (function () {
     return grid;
   }
 
+  // Разстояния (по пътечките) от дадена клетка до всички останали.
+  function distances(grid, sx, sy) {
+    var S = grid.length, dist = {}, q = [[sx, sy]];
+    dist[sx + "," + sy] = 0;
+    while (q.length) {
+      var c = q.shift();
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+        var x = c[0] + d[0], y = c[1] + d[1];
+        if (x < 0 || y < 0 || x >= S || y >= S || grid[y][x] || dist[x + "," + y] !== undefined) return;
+        dist[x + "," + y] = dist[c[0] + "," + c[1]] + 1;
+        q.push([x, y]);
+      });
+    }
+    return dist;
+  }
+
   function farthest(grid, sx, sy) {
     var S = grid.length, dist = {}, q = [[sx, sy]], far = [sx, sy];
     dist[sx + "," + sy] = 0;
@@ -155,13 +234,20 @@ window.Rewards = (function () {
     var th = THEMES[rand(THEMES.length)];
     var color = COLORS[rand(COLORS.length)];
     var t = { S: S, grid: grid, start: start, goal: goal, path: [start], locked: false };
+    var toGoal = distances(grid, goal[0], goal[1]), far = toGoal[start[0] + "," + start[1]] || 1;
+    // „клик“ при всяка стъпка – колкото по-близо до целта, толкова по-висок тон
+    function stepSound(back) {
+      if (!window.Sounds || !Sounds.step) return;
+      var end = t.path[t.path.length - 1];
+      var d = toGoal[end[0] + "," + end[1]];
+      Sounds.step(1 - Math.min(1, d / far), back);
+    }
     maze = t;
 
     // Прозорецът
     var ov = document.createElement("div");
     ov.className = "maze-overlay";
-    ov.innerHTML = '<div class="maze-card"><div class="maze-title">Награда: стигни до ' + th.to +
-      ' и вземи ' + diamond(color, "title-diamond") + '</div><div class="maze"></div><div class="dpad"></div></div>';
+    ov.innerHTML = '<div class="maze-card"><div class="maze"></div><div class="dpad"></div></div>';
     document.body.appendChild(ov);
     var mazeEl = ov.querySelector(".maze"), padEl = ov.querySelector(".dpad");
 
@@ -202,10 +288,11 @@ window.Rewards = (function () {
     function step(d) {
       if (t.locked) return;
       var p = t.path, last = p[p.length - 1], nxt = [last[0] + d[0], last[1] + d[1]];
-      if (p.length > 1 && same(p[p.length - 2], nxt)) { p.pop(); draw(); return; }
+      if (p.length > 1 && same(p[p.length - 2], nxt)) { p.pop(); draw(); stepSound(true); return; }
       if (!isOpen(nxt) || inPath(nxt) >= 0) return;
       p.push(nxt);
       draw();
+      stepSound(false);
       if (same(nxt, goal)) win();
     }
 
@@ -213,7 +300,7 @@ window.Rewards = (function () {
     function follow(c) {
       if (t.locked) return;
       var idx = inPath(c);
-      if (idx >= 0) { if (idx < t.path.length - 1) { t.path = t.path.slice(0, idx + 1); draw(); } return; }
+      if (idx >= 0) { if (idx < t.path.length - 1) { t.path = t.path.slice(0, idx + 1); draw(); stepSound(true); } return; }
       var moved = false;
       for (var guard = 0; guard < S * S; guard++) {
         var last = t.path[t.path.length - 1];
@@ -229,7 +316,7 @@ window.Rewards = (function () {
         }
         if (!took) break;
       }
-      if (moved) { draw(); if (same(t.path[t.path.length - 1], goal)) win(); }
+      if (moved) { draw(); stepSound(false); if (same(t.path[t.path.length - 1], goal)) win(); }
     }
 
     function cellAt(ev) {
@@ -315,13 +402,14 @@ window.Rewards = (function () {
 
   /* Край на ниво в игра: звезди → лабиринт → диамант → „Браво!“ */
   function levelDone(level, maxLevel, stars, show) {
-    addStars(stars);
+    // звездите вече са записани една по една при решаването на задачите
     var mazeLevel = maxLevel <= LEVEL_SIZES.length ? level : Math.max(1, Math.round(level * LEVEL_SIZES.length / maxLevel));
     playMaze(mazeLevel, show);
   }
 
   return {
     levelDone: levelDone,
+    addStars: addStars,
     playMaze: playMaze,
     totals: totals,
     resetAll: resetAll,

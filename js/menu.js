@@ -10,15 +10,17 @@
     $("stat-gem").innerHTML = Rewards.diamond(t.diamonds.length ? t.diamonds[t.diamonds.length - 1] : "#3a8dff");
     $("stat-stars").textContent = t.stars;
     $("stat-gems").textContent = t.diamonds.length;
+    // първият диамант е изненада – броячът се появява чак след него
+    $("stat-gem-wrap").hidden = t.diamonds.length === 0;
   }
 
   function openTreasure() {
     var t = Rewards.totals();
-    $("treasure-sum").innerHTML = '<span class="ts">' + Rewards.star() + t.stars + '</span><span class="ts">' +
-      Rewards.diamond("#3a8dff") + t.diamonds.length + "</span>";
+    $("treasure-sum").innerHTML = '<span class="ts">' + Rewards.star() + t.stars + "</span>" +
+      (t.diamonds.length ? '<span class="ts">' + Rewards.diamond(t.diamonds[t.diamonds.length - 1]) + t.diamonds.length + "</span>" : "");
     $("treasure-gems").innerHTML = t.diamonds.length
       ? t.diamonds.map(function (c) { return Rewards.diamond(c); }).join("")
-      : '<p class="finish-text">Мини ниво в някоя игра и вземи първия си диамант от лабиринта!</p>';
+      : '<p class="finish-text">Мини цяло ниво в някоя игра – там те чака изненада!</p>';
     $("treasure").hidden = false;
   }
 
@@ -35,5 +37,7 @@
   });
   // При връщане назад към менюто – свежи числа
   window.addEventListener("pageshow", render);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) render(); });
+  window.addEventListener("storage", render);
   render();
 })();

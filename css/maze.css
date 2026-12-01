@@ -15,11 +15,11 @@
 
 .maze-card {
   /* --m: размер на лабиринта; --d: размер на бутон със стрелка */
-  --m: min(86vw, calc(100vh - 330px), 520px);
-  --m: min(86vw, calc(100dvh - 330px), 520px);
-  --d: min(60px, calc((100dvh - var(--m) - 150px) / 3), 18vw);
+  --m: min(86vw, calc(100vh - 290px), 520px);
+  --m: min(86vw, calc(100dvh - 290px), 520px);
+  --d: min(64px, calc((100dvh - var(--m) - 110px) / 3), 18vw);
   display: grid;
-  grid-template-areas: "title" "maze" "pad";
+  grid-template-areas: "maze" "pad";
   justify-items: center;
   gap: 12px;
   padding: 14px;
@@ -29,18 +29,6 @@
   box-shadow: 8px 10px 0 var(--ink);
   animation: pop-in .4s cubic-bezier(.2, 1.6, .4, 1);
 }
-
-.maze-title {
-  grid-area: title;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: clamp(16px, 4.4vw, 22px);
-  font-weight: 900;
-  color: var(--navy);
-  text-align: center;
-}
-.title-diamond { width: 1.5em; height: 1.5em; animation: breathe 1.4s ease-in-out infinite; }
 
 .maze {
   grid-area: maze;
@@ -139,20 +127,17 @@
   .maze-card {
     --m: min(calc(100dvh - 120px), 55vw, 600px);
     --d: min(72px, calc((100dvh - 140px) / 3.3));
-    grid-template-areas: "maze title" "maze pad";
-    grid-template-rows: auto 1fr;
+    grid-template-areas: "maze pad";
     align-items: center;
     column-gap: 24px;
   }
-  .maze-title { max-width: calc(var(--d) * 3.6); flex-wrap: wrap; justify-content: center; }
 }
 @media (min-aspect-ratio: 6/5) and (max-height: 560px) {
   .maze-card { --m: min(calc(100dvh - 52px), 55vw); padding: 10px; border-width: 4px; }
-  .maze-title { font-size: 15px; }
   .dpad { gap: 4px; }
   .pad { border-width: 3px; box-shadow: 3px 4px 0 var(--ink); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .maze .goal, .title-diamond, .maze-card, .maze-overlay { animation: none; }
+  .maze .goal, .maze-card, .maze-overlay { animation: none; }
 }
