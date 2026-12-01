@@ -515,5 +515,5 @@ img.pic { width: 80%; height: 80%; object-fit: contain; display: block; }
 .finish-gem .diamond { width: 1.6em; height: 1.6em; animation: breathe 1.4s ease-in-out infinite; }
 
 /* Място долу за бутона „Съкровище“ (hud.css) */
-@media (min-aspect-ratio: 6/5) { .game { padding-bottom: 16px; } }
+@media (min-aspect-ratio: 6/5) { .game { padding-bottom: calc(var(--hud, 52px) + 22px); } }
 @media (min-aspect-ratio: 6/5) and (max-height: 560px) { .game { padding-bottom: 8px; } }

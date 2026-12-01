@@ -99,3 +99,7 @@
 @media (prefers-reduced-motion: reduce) {
   .fig.enter { animation: none; }
 }
+
+@media (max-aspect-ratio: 6/5) {
+  .hud-two-rows .card { --g: min(86vw, calc((100dvh - 436px - var(--hud)) * 1.2), 500px); }
+}

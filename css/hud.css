@@ -63,33 +63,50 @@
   -webkit-tap-highlight-color: transparent;
 }
 .hud-stats:active { transform: translate(calc(-50% + 2px), 3px); }
-.hud-stats .stat { display: inline-flex; align-items: center; gap: calc(var(--hud) * 0.1); }
+.hud-stats { max-width: calc(100vw - 20px); gap: calc(var(--hud) * 0.22); white-space: nowrap; }
+/* Много видове диаманти: два реда (само изправено), всичко се чете */
+@media (max-aspect-ratio: 6/5) {
+  .hud-stats.two-rows {
+    height: auto;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), auto);
+    gap: calc(var(--hud) * 0.08) calc(var(--hud) * 0.18);
+    padding: calc(var(--hud) * 0.12) calc(var(--hud) * 0.26);
+    border-radius: calc(var(--hud) * 0.45);
+    font-size: min(calc(var(--hud) * 0.4), calc((100vw - 70px) / (var(--cols) * 2.95)));
+  }
+}
+.hud-stats .stat { display: inline-flex; align-items: center; gap: calc(var(--hud) * 0.06); }
+.hud-stats .st-star { margin-right: calc(var(--hud) * 0.1); }
 .hud-stats .star-icon, .hud-stats .diamond { width: 1.3em; height: 1.3em; display: block; }
 
-/* Широк екран: в един ред до 🔊 */
-@media (min-aspect-ratio: 6/5) {
-  .hud-stats { bottom: auto; top: var(--hud-top); left: auto; right: calc(var(--hud-side) + var(--hud) + 10px); transform: none; }
-  .hud-stats:active { transform: translate(2px, 3px); }
-}
 /* Нисък хоризонтален телефон: под 🔊, вертикално (звездите над диамантите) – там е свободно */
 @media (min-aspect-ratio: 6/5) and (max-height: 560px) {
-  .hud-stats {
-    top: calc(var(--hud-top) + var(--hud) + 12px);
+  .hud-stats, .hud-stats.two-rows {
+    display: flex;
+    bottom: auto; left: auto; transform: none;
+    top: calc(var(--hud-top) + var(--hud) + 10px);
     right: var(--hud-side);
     height: auto;
-    width: calc(var(--hud) * 1.25);
+    width: auto;
+    min-width: calc(var(--hud) * 1.25);
+    padding-left: calc(var(--hud) * 0.16); padding-right: calc(var(--hud) * 0.2);
     flex-direction: column;
     gap: calc(var(--hud) * 0.12);
-    padding: calc(var(--hud) * 0.16) 0;
+    padding-top: calc(var(--hud) * 0.16); padding-bottom: calc(var(--hud) * 0.16);
     border-radius: calc(var(--hud) * 0.4);
-    font-size: calc(var(--hud) * 0.38);
+    font-size: calc(var(--hud) * 0.36);
+    max-width: none;
+    align-items: flex-start;
   }
-  .hud-stats .stat { flex-direction: column; gap: 2px; }
+  .hud-stats:active { transform: translate(2px, 3px); }
+  .hud-stats .stat { gap: 3px; }
+  .hud-stats .st-star { margin-right: 0; }
 }
 
 /* Прозорецът „Съкровище“ */
 .treasure-dialog { z-index: 30; }
-.treasure-sum { display: flex; justify-content: center; gap: 24px; margin: 0 0 12px; font-size: 28px; font-weight: 900; }
+.treasure-sum { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin: 0 0 12px; font-size: 26px; font-weight: 900; }
 .ts { display: inline-flex; align-items: center; gap: 6px; }
 .ts .star-icon, .ts .diamond { width: 1.3em; height: 1.3em; }
 .treasure-gems { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-height: 50vh; overflow-y: auto; }
@@ -104,5 +121,28 @@
     width: clamp(7px, calc((100vw - 2 * var(--hud) - 70px) / 10 - 3px), 12px);
     height: clamp(7px, calc((100vw - 2 * var(--hud) - 70px) / 10 - 3px), 12px);
     border-width: 2px;
+  }
+}
+
+/* Без маркиране на текст в играта – иначе Chrome отваря „Докосни за търсене“ (Google лента долу) */
+html, body, button, a, .card, .menu, .overlay {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Място за два реда съкровище в игрите и менюто (изправено) */
+@media (max-aspect-ratio: 6/5) {
+  .hud-two-rows .game { padding-bottom: calc(var(--hud) * 2 + 24px); }
+  .hud-two-rows .card { --g: min(84vw, calc((100dvh - 376px - var(--hud)) / 1.25), 480px); }
+  .hud-two-rows .menu { padding-bottom: calc(var(--hud) * 2 + 30px); --cw: min(calc((100vw - 32px - var(--gap)) / 2 - 10px), calc((100dvh - 160px - var(--hud) - 2 * var(--gap)) / 3 / 1.12 - 4px), 230px); }
+}
+
+/* Нисък хоризонтален екран: вдясно е колоната със съкровището – менюто се отмества */
+@media (min-aspect-ratio: 6/5) and (max-height: 560px) {
+  .menu {
+    padding: 24px calc(var(--hud) * 1.25 + 34px) 24px 70px;
+    --cw: min(calc((100vw - 104px - var(--hud) * 1.25 - 5 * var(--gap)) / 6), calc((100dvh - 60px) / 1.12), 200px);
   }
 }

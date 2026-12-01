@@ -140,11 +140,24 @@ window.Rewards = (function () {
      „Съкровище“ с всички диаманти. */
 
   var pill = null, dlg = null;
+  // ⭐ брой, после всеки вид диамант със своята бройка (в реда на COLORS; старите жълти – накрая)
+  function summary(d, cls) {
+    var counts = {}, order = COLORS.concat(["#ffd23f"]);
+    d.diamonds.forEach(function (c) { counts[c] = (counts[c] || 0) + 1; });
+    var html = '<span class="' + cls + ' st-star">' + star() + "<b>" + d.stars + "</b></span>";
+    order.forEach(function (c) {
+      if (counts[c]) html += '<span class="' + cls + '">' + diamond(c) + "<b>" + counts[c] + "</b></span>";
+    });
+    return html;
+  }
   function renderPill() {
     if (!pill) return;
-    var d = load();
-    pill.innerHTML = '<span class="stat">' + star() + "<b>" + d.stars + "</b></span>" +
-      (d.diamonds.length ? '<span class="stat">' + diamond(d.diamonds[d.diamonds.length - 1]) + "<b>" + d.diamonds.length + "</b></span>" : "");
+    pill.innerHTML = summary(load(), "stat");
+    // при много видове – на два реда (изправено); игрите оставят място отдолу
+    var n = pill.children.length, two = n > 5;
+    pill.classList.toggle("two-rows", two);
+    pill.style.setProperty("--cols", two ? Math.ceil(n / 2) : n);
+    document.documentElement.classList.toggle("hud-two-rows", two);
   }
   function openTreasure() {
     var d = load();
@@ -157,8 +170,7 @@ window.Rewards = (function () {
       dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.hidden = true; });
       document.body.appendChild(dlg);
     }
-    dlg.querySelector(".treasure-sum").innerHTML = '<span class="ts">' + star() + d.stars + "</span>" +
-      (d.diamonds.length ? '<span class="ts">' + diamond(d.diamonds[d.diamonds.length - 1]) + d.diamonds.length + "</span>" : "");
+    dlg.querySelector(".treasure-sum").innerHTML = summary(d, "ts");
     dlg.querySelector(".treasure-gems").innerHTML = d.diamonds.length
       ? d.diamonds.map(function (c) { return diamond(c); }).join("")
       : '<p class="finish-text">Мини цяло ниво в някоя игра – там те чака изненада!</p>';

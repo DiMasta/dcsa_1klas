@@ -113,7 +113,7 @@
 /* Широк екран: верижката вляво */
 @media (min-aspect-ratio: 6/5) {
   .card {
-    --g: min(calc((100dvh - 150px) * 300 / 340), 50vw, 560px);
+    --g: min(calc((100dvh - 225px) * 300 / 340), 50vw, 560px);
     --o: calc(min(calc(100dvh - 150px), 46vw, 560px) / 3.2);
   }
 }

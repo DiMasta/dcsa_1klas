@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Математика за 1 клас</title>
   <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #dcf5dc; }
+    html, body { -webkit-user-select: none; user-select: none; margin: 0; height: 100%; overflow: hidden; background: #dcf5dc; }
     #app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
   </style>
 </head>
@@ -13,11 +13,11 @@
   <!-- Рамка: всички екрани се показват вътре и тя не се презарежда,
        затова музиката свири непрекъснато при смяна на екраните. -->
   <script>window.IS_SHELL = true;</script>
-  <script src="js/sounds.js?v=2026120105"></script>
+  <script src="js/sounds.js?v=2026120106"></script>
   <iframe id="app" title="Игри" allow="autoplay"></iframe>
   <script>
     (function () {
-      var V = "2026120105";
+      var V = "2026120106";
       var app = document.getElementById("app");
       // текущият екран се пази в адреса (#menu.html) – при презареждане се връщаме там
       var want = decodeURIComponent(location.hash.slice(1));
