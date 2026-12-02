@@ -2,8 +2,8 @@
 
 /* Картинката е 6:5; под нея е въпросът (△ = ?), после отговорите. */
 .card {
-  --g: min(86vw, calc((100vh - 436px - var(--top-extra, 0px)) * 1.2), 500px);
-  --g: min(86vw, calc((100dvh - 436px - var(--top-extra, 0px)) * 1.2), 500px);
+  --g: min(86vw, calc((100vh - var(--chrome, 376px) - 84px) * 1.2), 500px);
+  --g: min(86vw, calc((100dvh - var(--chrome, 376px) - 84px) * 1.2), 500px);
   grid-template-areas: "level" "div-top" "grid" "question" "div-bottom" "options";
 }
 
@@ -98,8 +98,4 @@
 
 @media (prefers-reduced-motion: reduce) {
   .fig.enter { animation: none; }
-}
-
-@media (max-aspect-ratio: 6/5) {
-  .hud-two-rows .card { --g: min(86vw, calc((100dvh - 436px - var(--hud) - var(--top-extra, 0px)) * 1.2), 500px); }
 }

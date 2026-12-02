@@ -154,8 +154,9 @@ window.Rewards = (function () {
     if (!pill) return;
     pill.innerHTML = summary(load(), "stat");
     // при много видове – на два реда (изправено); игрите оставят място отдолу
-    var n = pill.children.length, two = n > 4;
+    var n = pill.children.length, two = n > (document.querySelector(".topbar") ? 6 : 4);
     pill.classList.toggle("two-rows", two);
+    pill.style.setProperty("--n", n);
     pill.style.setProperty("--cols", two ? Math.ceil(n / 2) : n);
     document.documentElement.classList.toggle("hud-two-rows", two);
   }
@@ -342,7 +343,7 @@ window.Rewards = (function () {
     trailG.appendChild(pathLine);
     trailG.appendChild(pathDots);
     svg.appendChild(trailG);
-    var hero = el("text", { class: "emoji hero", "font-size": 1.2 * U }, th.from);
+    var hero = el("text", { class: "emoji mz-hero", "font-size": 1.2 * U }, th.from);
     svg.appendChild(hero);
     mazeEl.appendChild(svg);
 

@@ -85,8 +85,8 @@
   border-radius: 18px;
   box-shadow: 5px 6px 0 var(--ink);
 }
-.confirm { padding-top: 22px; }
-.confirm .close-btn { top: -14px; right: -14px; width: 36px; height: 36px; font-size: 17px; }
+.confirm { padding-top: 34px; }
+.confirm .close-btn { top: 5px; right: 5px; width: 30px; height: 30px; font-size: 15px; border-width: 2px; }
 .confirm p { margin: 0 0 10px; font-size: 20px; font-weight: 900; color: var(--ink); white-space: nowrap; }
 .confirm-btns { display: flex; gap: 12px; justify-content: center; }
 .confirm .big-btn { padding: 8px 20px; font-size: 20px; }
@@ -145,4 +145,4 @@
   .maze .goal, .maze-card, .maze-overlay { animation: none; }
 }
 
-.maze-card > .close-btn { top: -14px; right: -14px; z-index: 2; box-shadow: 3px 4px 0 var(--ink); }
+.maze-card > .close-btn { top: 4px; right: 4px; width: 38px; height: 38px; font-size: 18px; z-index: 3; box-shadow: 2px 3px 0 var(--ink); }

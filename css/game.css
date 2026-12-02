@@ -105,7 +105,7 @@ img.pic { width: 80%; height: 80%; object-fit: contain; display: block; }
 
 .card {
   /* --g е размерът на квадрата, --o на бутоните с отговорите */
-  --g: min(84vw, calc((100vh - 376px - var(--top-extra, 0px)) / 1.25), 480px);
+  --g: min(88vw, calc((100vh - var(--chrome, 376px)) / 1.25), 480px);
   --o: calc((var(--g) - 36px) / 4);
   display: grid;
   grid-template-areas: "level" "div-top" "grid" "div-bottom" "options";
@@ -120,7 +120,7 @@ img.pic { width: 80%; height: 80%; object-fit: contain; display: block; }
 }
 
 @supports (height: 100dvh) {
-  .card { --g: min(84vw, calc((100dvh - 376px - var(--top-extra, 0px)) / 1.25), 480px); }
+  .card { --g: min(88vw, calc((100dvh - var(--chrome, 376px)) / 1.25), 480px); }
 }
 
 .level-btn {
@@ -332,6 +332,7 @@ img.pic { width: 80%; height: 80%; object-fit: contain; display: block; }
 }
 
 .overlay-card h2 {
+  padding: 0 40px;   /* място за ✕ */
   margin: 0 0 8px;
   font-size: clamp(32px, 7vw, 48px);
   font-weight: 900;
@@ -495,7 +496,8 @@ img.pic { width: 80%; height: 80%; object-fit: contain; display: block; }
 @media (min-aspect-ratio: 6/5) and (max-height: 560px) {
   .overlay { padding: 8px; }
   .overlay-card { padding: 12px 18px; max-width: 760px; border-width: 4px; }
-  .overlay-card h2 { font-size: 28px; margin-bottom: 6px; }
+  .overlay-card h2 {
+  padding: 0 40px;   /* място за ✕ */ font-size: 28px; margin-bottom: 6px; }
   .close-btn { top: 6px; right: 6px; width: 38px; height: 38px; font-size: 18px; }
   .levels-list { grid-template-columns: repeat(9, 1fr); gap: 8px; }
   .level-tile { min-height: 64px; padding: 4px 2px; border-width: 3px; border-radius: 14px; box-shadow: 3px 4px 0 var(--ink); }

@@ -76,7 +76,7 @@
 .op.sign  { min-width: calc(30 * var(--u)); font-size: calc(22 * var(--u)); }
 
 /* Героят пристъпва от кутийка на кутийка */
-.hero {
+.chain .hero {
   position: absolute;
   z-index: 2;
   width: calc(28 * var(--u));
@@ -127,4 +127,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .chain.enter, .station.active, .op.active, .station.solved { animation: none; }
+}
+
+/* Изправено: верижката е по-висока, отколкото е широка (300 × 340) */
+@media (max-aspect-ratio: 6/5) {
+  .card { --g: min(88vw, calc((100dvh - var(--chrome, 376px)) / 1.4), 480px); }
 }
