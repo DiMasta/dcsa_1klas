@@ -140,14 +140,14 @@ html, body, button, a, .card, .menu, .overlay {
 
 /* Място за два реда съкровище в менюто (изправено) */
 @media (max-aspect-ratio: 6/5) {
-  .hud-two-rows .menu { padding-bottom: calc(var(--hud) * 2 + 30px); --cw: min(calc((100vw - 32px - var(--gap)) / 2 - 10px), calc((100dvh - 160px - var(--hud) - 2 * var(--gap)) / 3 / 1.12 - 4px), 230px); }
+  .hud-two-rows .menu { padding-bottom: calc(var(--hud) * 2 + 30px); --cw: min(calc((100vw - 32px - var(--gap)) / 2 - 10px), calc((100dvh - 160px - var(--hud) - 3 * var(--gap)) / 4 / 1.12 - 4px), 230px); }
 }
 
 /* Нисък хоризонтален екран: вдясно е колоната със съкровището – менюто се отмества */
 @media (min-aspect-ratio: 6/5) and (max-height: 560px) {
   .menu {
     padding: 24px calc(var(--hud) * 1.25 + 34px) 24px 70px;
-    --cw: min(calc((100vw - 104px - var(--hud) * 1.25 - 5 * var(--gap)) / 6), calc((100dvh - 60px) / 1.12), 200px);
+    --cw: min(calc((100vw - 104px - var(--hud) * 1.25 - 6 * var(--gap)) / 7), calc((100dvh - 60px) / 1.12), 200px);
   }
 }
 

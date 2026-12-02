@@ -12,7 +12,7 @@ window.Rewards = (function () {
 
   var KEY = "rewards-v1";
   var GAME_KEYS = ["sudoku-progress-v1", "pyramid-progress-v1", "figures-progress-v1", "chain-progress-v1",
-                   "sequence-progress-v1", "calc-progress-v1", "maze-progress-v1"];
+                   "sequence-progress-v1", "calc-progress-v1", "logic-progress-v1", "maze-progress-v1"];
   // жълтият е махнат (беше звезда); вече събраните жълти се показват като класически диамант
   var COLORS = ["#e8333a", "#ff9a3c", "#3cb54a", "#2ec4b6", "#3a8dff", "#a77bf3", "#ff6fae"];
   var SVG_NS = "http://www.w3.org/2000/svg";

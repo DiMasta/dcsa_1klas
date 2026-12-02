@@ -31,8 +31,8 @@
   align-content: center;
   /* 2 на ред; височината трябва да побере 3 реда */
   --gap: clamp(14px, 4vw, 28px);
-  --cw: min(calc((100vw - 32px - var(--gap)) / 2 - 10px), calc((100vh - 160px - 2 * var(--gap)) / 3 / 1.12 - 4px), 230px);
-  --cw: min(calc((100vw - 32px - var(--gap)) / 2 - 10px), calc((100dvh - 160px - 2 * var(--gap)) / 3 / 1.12 - 4px), 230px);
+  --cw: min(calc((100vw - 32px - var(--gap)) / 2 - 10px), calc((100vh - 160px - 3 * var(--gap)) / 4 / 1.12 - 4px), 230px);
+  --cw: min(calc((100vw - 32px - var(--gap)) / 2 - 10px), calc((100dvh - 160px - 3 * var(--gap)) / 4 / 1.12 - 4px), 230px);
   gap: var(--gap);
   padding: 76px 16px 80px;
 }
@@ -79,8 +79,8 @@
 @media (min-aspect-ratio: 6/5) {
   .menu {
     --gap: clamp(10px, 1.6vw, 24px);
-    --cw: min(calc((100vw - 140px - 5 * var(--gap)) / 6), calc((100vh - 130px) / 1.12), 200px);
-    --cw: min(calc((100vw - 140px - 5 * var(--gap)) / 6), calc((100dvh - 130px) / 1.12), 200px);
+    --cw: min(calc((100vw - 140px - 6 * var(--gap)) / 7), calc((100vh - 130px) / 1.12), 200px);
+    --cw: min(calc((100vw - 140px - 6 * var(--gap)) / 7), calc((100dvh - 130px) / 1.12), 200px);
     flex-wrap: nowrap;
     padding: 24px 70px 60px;
   }

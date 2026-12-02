@@ -1,0 +1,106 @@
+/* ---------- Логика ---------- */
+
+/* Мястото е с постоянна височина: горе въпросът, отдолу редицата. */
+.logic {
+  grid-area: grid;
+  width: var(--g);
+  height: calc(var(--g) * 0.95);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 8px;
+}
+.logic.enter { animation: grid-in .35s ease-out; }
+
+.question-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 6px 14px;
+  background: #fff3a3;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 4px 0 var(--ink);
+}
+.q-text { font-size: clamp(16px, calc(var(--g) * 0.058), 26px); font-weight: 900; color: var(--ink); line-height: 1.15; text-align: center; }
+.q-hint { display: inline-flex; align-items: flex-end; gap: 3px; font-size: calc(var(--g) * 0.07); line-height: 1; --t: calc(var(--g) * 0.085); }
+
+/* Редицата: на ред най-много --n неща; малките стоят на линията с големите */
+.rows {
+  --t: min(calc(var(--g) / (var(--n) * 1.12)), calc(var(--g) * 0.3));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--t) * 0.25);
+}
+.row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: calc(var(--t) * 0.1);
+  padding: 4px 6px 8px;
+  border-bottom: 4px solid #c9d3e6;
+}
+
+.tok {
+  --s: var(--t);
+  width: var(--s);
+  height: var(--s);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  line-height: 1;
+  user-select: none;
+}
+.tok.small { --s: calc(var(--t) * 0.55); }
+.tok.emoji { font-size: calc(var(--s) * 0.86); }
+.tok.txt { font-size: calc(var(--s) * 0.92); font-weight: 900; color: var(--navy); }
+.tok.shp svg { width: 90%; height: 90%; display: block; }
+.tok.blank {
+  font-size: calc(var(--s) * 0.6); font-weight: 900; color: var(--bad-ink);
+  background: #fff; border: 3px dashed var(--ink); border-radius: 12px;
+  animation: breathe 1.4s ease-in-out infinite;
+}
+.tok.solved { animation: pop-in .4s cubic-bezier(.2, 1.6, .4, 1); }
+.tok.counted { background: #b9f2be; border-radius: 12px; box-shadow: 0 0 0 3px #3cb54a; }
+
+/* Докосване на различното в редицата */
+.tok.tap { cursor: pointer; border-radius: 14px; background: #fff; box-shadow: 0 0 0 3px #c9d3e6; }
+.tok.tap.small { box-shadow: 0 0 0 2px #c9d3e6; }
+.tok.tap:active { transform: scale(.92); }
+.tok.tap.wrong { opacity: .35; animation: shake .45s; }
+.tok.tap.right { background: #b9f2be; box-shadow: 0 0 0 4px #3cb54a; animation: pop-in .4s cubic-bezier(.2, 1.6, .4, 1); }
+
+/* Подсказката до въпроса */
+.q-hint .tok { --t: calc(var(--g) * 0.085); }
+.q-hint .hl { filter: drop-shadow(0 0 3px #3cb54a); }
+.q-hint .dim { opacity: .35; }
+
+/* Отговорите: предмети/групи */
+.logic-options .option .tok { --t: calc(var(--o) * 0.7); }
+.logic-options .option .tok.small { --s: calc(var(--o) * 0.38); }
+.logic-options .group-opt { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0; padding: 4px; }
+.logic-options .group-opt .tok { --t: calc(var(--o) * 0.38); --s: calc(var(--o) * 0.38); }
+.tap-note { margin: 0; font-size: clamp(16px, 4.5vw, 22px); font-weight: 900; color: var(--navy); align-self: center; }
+
+/* Широк екран: задачата вляво */
+@media (min-aspect-ratio: 6/5) {
+  .card {
+    --g: min(calc((100dvh - 150px) / 0.95), 50vw, 600px);
+    --o: calc(min(calc(100dvh - 150px), 46vw, 560px) / 3.2);
+  }
+}
+@media (min-aspect-ratio: 6/5) and (max-height: 560px) {
+  .card {
+    --g: min(calc((100dvh - 80px) / 0.95), 52vw);
+    --o: calc(min(calc(100dvh - 74px), 44vw) / 2.8);
+  }
+  .levels-list { grid-template-columns: repeat(var(--count, 6), 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logic.enter, .tok.blank, .tok.solved, .tok.tap.wrong, .tok.tap.right { animation: none; }
+}
