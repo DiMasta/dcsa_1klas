@@ -171,6 +171,11 @@
       tone(f, 0, 0.07, "square", back ? 0.025 : 0.04);
       tone(f * 2, 0, 0.04, "sine", 0.02);
     },
+    // заря: нисък „бум“ и звънки искри
+    boom: function () {
+      tone(90 + Math.random() * 40, 0, 0.35, "sine", 0.2);
+      for (var i = 0; i < 4; i++) tone(1200 + Math.random() * 1400, 0.05 + i * 0.05, 0.12, "triangle", 0.03);
+    },
     finish: function () {
       [523, 659, 784, 1047].forEach(function (f, i) {
         tone(f, i * 0.13, 0.35, "triangle");

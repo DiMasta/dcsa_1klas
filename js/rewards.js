@@ -304,9 +304,17 @@ window.Rewards = (function () {
     // Прозорецът
     var ov = document.createElement("div");
     ov.className = "maze-overlay";
-    ov.innerHTML = '<div class="maze-card"><div class="maze"></div><div class="dpad"></div></div>';
+    ov.innerHTML = '<div class="maze-card"><button class="close-btn" type="button" aria-label="Затвори">✕</button>' +
+      '<div class="maze"></div><div class="dpad"></div></div>';
     document.body.appendChild(ov);
     var mazeEl = ov.querySelector(".maze"), padEl = ov.querySelector(".dpad");
+    // ✕ – лабиринтът се затваря без диамант и излиза „Браво!“
+    ov.querySelector(".close-btn").addEventListener("click", function () {
+      if (t.locked) return;
+      t.locked = true;
+      document.removeEventListener("keydown", onKey);
+      ov.remove(); maze = null; done(null);
+    });
 
     // Рисуване
     // Една клетка = U единици: емоджитата се рисуват с нормален размер на шрифта
@@ -429,11 +437,12 @@ window.Rewards = (function () {
       if (t.locked || t.path.length <= 1) return;
       var box = document.createElement("div");
       box.className = "confirm";
-      box.innerHTML = '<p>Започваме отначало?</p><div class="confirm-btns">' +
+      box.innerHTML = '<button class="close-btn" type="button" aria-label="Затвори">✕</button><p>Започваме отначало?</p><div class="confirm-btns">' +
         '<button type="button" class="big-btn big-btn-danger">Да</button><button type="button" class="big-btn">Не</button></div>';
       var btns = box.querySelectorAll("button");
-      btns[0].addEventListener("click", function () { box.remove(); t.path = [start]; draw(); });
-      btns[1].addEventListener("click", function () { box.remove(); });
+      btns[0].addEventListener("click", function () { box.remove(); });
+      btns[1].addEventListener("click", function () { box.remove(); t.path = [start]; draw(); });
+      btns[2].addEventListener("click", function () { box.remove(); });
       box.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
       mazeEl.appendChild(box);
     }

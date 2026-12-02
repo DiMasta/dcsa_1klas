@@ -30,13 +30,15 @@
 }
 
 /* 🏠 (и 🔄 в менюто) */
-.menu-home { position: fixed; top: var(--hud-top); left: var(--hud-side); z-index: 4; }
+.menu-home { position: fixed; top: var(--hud-top); left: var(--hud-side); z-index: 50; }
 .reset-all { position: fixed; top: var(--hud-top); left: calc(var(--hud-side) + var(--hud) + 10px); z-index: 4; }
-.topbar { padding: var(--hud-top) var(--hud-side); align-items: center; }
+/* 🏠 и 🔊 работят винаги – над всички прозорци (те са с z-index 10–30) */
+.topbar { padding: var(--hud-top) var(--hud-side); align-items: center; z-index: 50; pointer-events: none; }
+.topbar .round-btn { pointer-events: auto; }
 .topbar .score { visibility: hidden; width: var(--hud); padding: 0; }
 
 /* 🔊 */
-.hud-sound { position: fixed; top: var(--hud-top); right: var(--hud-side); z-index: 4; }
+.hud-sound { position: fixed; top: var(--hud-top); right: var(--hud-side); z-index: 50; }
 .hud-sound.is-muted { background: #e8e8e8; }
 
 /* Съкровище */
@@ -145,3 +147,42 @@ html, body, button, a, .card, .menu, .overlay {
     --cw: min(calc((100vw - 104px - var(--hud) * 1.25 - 5 * var(--gap)) / 6), calc((100dvh - 60px) / 1.12), 200px);
   }
 }
+
+/* ---------- Емблема „Ади и Лъчи“ – долу вляво ---------- */
+:root { --emb: 74px; }
+@media (max-width: 400px) { :root { --emb: 62px; } }
+@media (min-aspect-ratio: 6/5) and (max-height: 560px) { :root { --emb: 58px; } }
+.emblem {
+  position: fixed;
+  left: 6px;
+  bottom: 6px;
+  z-index: 5;
+  width: var(--emb);
+  height: calc(var(--emb) * 0.84);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: rotate(-4deg);
+  transition: transform .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.emblem svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.emblem:active { transform: rotate(-4deg) scale(.9); }
+@media (hover: hover) { .emblem:hover { transform: rotate(3deg) scale(1.08); } }
+
+/* съкровището не застъпва емблемата */
+.hud-stats { max-width: calc(100vw - 2 * var(--emb) - 20px); }
+@media (max-aspect-ratio: 6/5) {
+  .hud-stats.two-rows { font-size: min(calc(var(--hud) * 0.4), calc((100vw - 2 * var(--emb) - 70px) / (var(--cols) * 2.95))); }
+}
+
+/* заря – над всичко, не пречи на натискането */
+.fireworks {
+  position: fixed; inset: 0; width: 100%; height: 100%; z-index: 60; pointer-events: none;
+  background: rgba(10, 16, 50, 0.6);      /* нощно небе, докато трае зарята */
+  animation: fw-in .4s ease-out;
+  transition: opacity .5s;
+}
+.fireworks.done { opacity: 0; }
+@keyframes fw-in { from { opacity: 0; } to { opacity: 1; } }

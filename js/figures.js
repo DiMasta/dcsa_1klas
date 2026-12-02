@@ -383,7 +383,7 @@
     nextBtn.textContent = "➡ Ниво " + (level + 1);
     // звездите се записват, после идва лабиринтът-награда и диамантът
     Rewards.levelDone(level, MAX_LEVEL, stars, function (color) {
-      $("finish-stars").insertAdjacentHTML("beforeend", '<span class="finish-gem">' + Rewards.diamond(color) + "</span>");
+      if (color) $("finish-stars").insertAdjacentHTML("beforeend", '<span class="finish-gem">' + Rewards.diamond(color) + "</span>");
       finishEl.hidden = false;
       Sounds.finish();
     });

@@ -14,6 +14,7 @@
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
 .maze-card {
+  position: relative;
   /* --m: размер на лабиринта; --d: размер на бутон със стрелка */
   --m: min(86vw, calc(100vh - 290px), 520px);
   --m: min(86vw, calc(100dvh - 290px), 520px);
@@ -84,6 +85,8 @@
   border-radius: 18px;
   box-shadow: 5px 6px 0 var(--ink);
 }
+.confirm { padding-top: 22px; }
+.confirm .close-btn { top: -14px; right: -14px; width: 36px; height: 36px; font-size: 17px; }
 .confirm p { margin: 0 0 10px; font-size: 20px; font-weight: 900; color: var(--ink); white-space: nowrap; }
 .confirm-btns { display: flex; gap: 12px; justify-content: center; }
 .confirm .big-btn { padding: 8px 20px; font-size: 20px; }
@@ -141,3 +144,5 @@
 @media (prefers-reduced-motion: reduce) {
   .maze .goal, .maze-card, .maze-overlay { animation: none; }
 }
+
+.maze-card > .close-btn { top: -14px; right: -14px; z-index: 2; box-shadow: 3px 4px 0 var(--ink); }
