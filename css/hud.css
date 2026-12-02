@@ -68,11 +68,15 @@
 .hud-stats { max-width: calc(100vw - 20px); gap: calc(var(--hud) * 0.22); white-space: nowrap; }
 /* Много видове диаманти: два реда (само изправено), всичко се чете */
 @media (max-aspect-ratio: 6/5) {
+  /* редовете са центрирани: всяко нещо е с еднаква ширина, вторият ред е в средата */
   .hud-stats.two-rows {
     height: auto;
-    display: grid;
-    grid-template-columns: repeat(var(--cols), auto);
-    gap: calc(var(--hud) * 0.08) calc(var(--hud) * 0.18);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: calc(var(--cols) * 3.6em + (var(--cols) - 1) * var(--hud) * 0.12);
+    box-sizing: content-box;
+    gap: calc(var(--hud) * 0.08) calc(var(--hud) * 0.12);
     padding: calc(var(--hud) * 0.12) calc(var(--hud) * 0.26);
     border-radius: calc(var(--hud) * 0.45);
     font-size: min(calc(var(--hud) * 0.4), calc((100vw - 70px) / (var(--cols) * 2.95)));
@@ -222,4 +226,9 @@ html, body, button, a, .card, .menu, .overlay {
 @media (max-aspect-ratio: 6/5) {
   .game-page .hud-stats { max-width: calc(100vw - 20px); font-size: min(calc(var(--hud) * 0.44), calc((100vw - 64px) / (var(--n, 2) * 2.7))); }
   .game-page .hud-stats.two-rows { font-size: min(calc(var(--hud) * 0.4), calc((100vw - 70px) / (var(--cols) * 2.95))); }
+}
+
+@media (max-aspect-ratio: 6/5) {
+  .hud-stats.two-rows .stat { flex: 0 0 3.6em; justify-content: center; }
+  .hud-stats.two-rows .st-star { margin-right: 0; }
 }

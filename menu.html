@@ -7,20 +7,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026120205">
-  <link rel="stylesheet" href="css/game.css?v=2026120205">
-  <link rel="stylesheet" href="css/menu.css?v=2026120205">
-  <link rel="stylesheet" href="css/hud.css?v=2026120205">
+  <link rel="stylesheet" href="css/style.css?v=2026120206">
+  <link rel="stylesheet" href="css/game.css?v=2026120206">
+  <link rel="stylesheet" href="css/menu.css?v=2026120206">
+  <link rel="stylesheet" href="css/hud.css?v=2026120206">
 </head>
 <body class="theme-neutral">
   <svg id="bg" class="bg" aria-hidden="true"></svg>
 
-  <a class="menu-home" href="welcome.html?v=2026120205" aria-label="Към началото">🏠</a>
+  <a class="menu-home" href="welcome.html?v=2026120206" aria-label="Към началото">🏠</a>
 
   <button id="reset-all" class="round-btn reset-all" type="button" aria-label="Започни всичко отначало">🔄</button>
 
   <main class="menu">
-    <a class="game-card" href="sudoku.html?v=2026120205">
+    <a class="game-card" href="sudoku.html?v=2026120206">
       <!-- Малко судоку 3×3 -->
       <svg class="game-icon" viewBox="0 0 120 120" aria-hidden="true">
         <rect x="6" y="6" width="108" height="108" rx="14" fill="#14286b"/>
@@ -39,7 +39,7 @@
       <span class="game-name">Судоку</span>
     </a>
 
-    <a class="game-card" href="pyramid.html?v=2026120205">
+    <a class="game-card" href="pyramid.html?v=2026120206">
       <!-- Малка пирамида 4 / 2 2 / 1 1 1 -->
       <svg class="game-icon" viewBox="0 0 120 120" aria-hidden="true">
         <g stroke="#1b1b1b" stroke-width="3" font-family="Nunito, Arial, sans-serif" font-weight="900" font-size="22" text-anchor="middle" dominant-baseline="central">
@@ -58,37 +58,64 @@
       </svg>
       <span class="game-name">Пирамиди</span>
     </a>
-    <a class="game-card" href="figures.html?v=2026120205">
-      <!-- Фигури: триъгълник, квадрат и кръг -->
+    <a class="game-card" href="figures.html?v=2026120206">
+      <!-- Фигури: картинка от фигури (къщичка, слънце, елхичка) и въпрос „△ = ?“ -->
       <svg class="game-icon" viewBox="0 0 120 120" aria-hidden="true">
-        <g stroke="#1b1b1b" stroke-width="3.5" stroke-linejoin="round">
-          <rect x="10" y="10" width="100" height="100" rx="12" fill="#fff"/>
-          <polygon points="34,22 56,62 12,62" fill="#ff6fae"/>
-          <rect x="64" y="22" width="40" height="40" fill="#3a8dff"/>
-          <circle cx="60" cy="86" r="18" fill="#ffd23f"/>
-          <line x1="34" y1="22" x2="34" y2="62"/>
+        <defs><clipPath id="fig-board"><rect x="6" y="6" width="108" height="108" rx="14"/></clipPath></defs>
+        <g clip-path="url(#fig-board)">
+          <rect x="6" y="6" width="108" height="108" fill="#dff1ff"/>
+          <rect x="6" y="90" width="108" height="24" fill="#a6dd8a"/>
         </g>
+        <g stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round">
+          <circle cx="94" cy="26" r="11" fill="#ffd23f"/>
+          <rect x="22" y="56" width="38" height="38" fill="#ffb84d"/>
+          <polygon points="17,57 65,57 41,32" fill="#e8333a"/>
+          <rect x="33" y="67" width="16" height="16" fill="#9fd8ff"/>
+          <rect x="88" y="84" width="6" height="10" fill="#8a5a2b"/>
+          <polygon points="76,86 106,86 91,54" fill="#3cb54a"/>
+        </g>
+        <!-- брояч на триъгълници -->
+        <g>
+          <rect x="10" y="10" width="44" height="22" rx="11" fill="#fff" stroke="#1b1b1b" stroke-width="2.5"/>
+          <polygon points="21,15 28,27 14,27" fill="none" stroke="#8a3fd1" stroke-width="2.5" stroke-linejoin="round"/>
+          <text x="42" y="22" font-family="Nunito, Arial, sans-serif" font-weight="900" font-size="14" text-anchor="middle" dominant-baseline="central" fill="#c0262d">=?</text>
+        </g>
+        <rect x="6" y="6" width="108" height="108" rx="14" fill="none" stroke="#1b1b1b" stroke-width="3.5"/>
       </svg>
       <span class="game-name">Фигури</span>
     </a>
-    <a class="game-card" href="chain.html?v=2026120205">
-      <!-- Верижка: 2 → +3 → 5 -->
+    <a class="game-card" href="chain.html?v=2026120206">
+      <!-- Верижка: зайчето скача по камъчета със сметки до морковчето -->
       <svg class="game-icon" viewBox="0 0 120 120" aria-hidden="true">
-        <g font-family="Nunito, Arial, sans-serif" font-weight="900" text-anchor="middle" dominant-baseline="central">
-          <path d="M34 34 L80 34 M90 48 L90 70 M80 86 L42 86" stroke="#1b1b1b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-          <path d="M76 28 L86 34 L76 40 Z M84 66 L90 76 L96 66 Z M46 80 L36 86 L46 92 Z" fill="#1b1b1b"/>
-          <rect x="6" y="18" width="30" height="30" rx="7" fill="#fff3a3" stroke="#1b1b1b" stroke-width="3"/><text x="21" y="34" font-size="20" fill="#1b1b1b">2</text>
-          <rect x="54" y="20" width="26" height="15" rx="7" fill="#2f9e3f" stroke="#1b1b1b" stroke-width="2"/><text x="67" y="28" font-size="12" fill="#fff">+3</text>
-          <rect x="84" y="18" width="30" height="30" rx="7" fill="#fff" stroke="#1b1b1b" stroke-width="3"/><text x="99" y="34" font-size="20" fill="#1b1b1b">5</text>
-          <rect x="98" y="52" width="22" height="15" rx="7" fill="#c0262d" stroke="#1b1b1b" stroke-width="2"/><text x="109" y="60" font-size="12" fill="#fff">−1</text>
-          <rect x="84" y="72" width="30" height="30" rx="7" fill="#fff" stroke="#1b1b1b" stroke-width="3"/><text x="99" y="88" font-size="20" fill="#1b1b1b">4</text>
-          <rect x="6" y="72" width="30" height="30" rx="7" fill="#fff" stroke="#1b1b1b" stroke-width="3" stroke-dasharray="5 3"/><text x="21" y="88" font-size="20" fill="#c0262d">?</text>
-          <rect x="48" y="96" width="26" height="15" rx="7" fill="#2f9e3f" stroke="#1b1b1b" stroke-width="2"/><text x="61" y="104" font-size="12" fill="#fff">+2</text>
+        <defs><clipPath id="ch-board"><rect x="6" y="6" width="108" height="108" rx="14"/></clipPath></defs>
+        <g clip-path="url(#ch-board)">
+          <rect x="6" y="6" width="108" height="108" fill="#dcf5dc"/>
+          <path d="M6 100 Q40 92 60 100 T114 98 L114 114 L6 114 Z" fill="#a6dd8a"/>
         </g>
+        <g font-family="Nunito, Arial, sans-serif" font-weight="900" text-anchor="middle" dominant-baseline="central">
+          <rect x="12" y="74" width="30" height="27" rx="8" fill="#fff3a3" stroke="#1b1b1b" stroke-width="3"/>
+          <text x="27" y="88" font-size="19" fill="#1b1b1b">2</text>
+          <rect x="45" y="64" width="30" height="27" rx="8" fill="#fff" stroke="#1b1b1b" stroke-width="3"/>
+          <text x="60" y="78" font-size="19" fill="#1b1b1b">5</text>
+          <rect x="78" y="74" width="30" height="27" rx="8" fill="#fff" stroke="#1b1b1b" stroke-width="3"/>
+          <text x="93" y="88" font-size="19" fill="#c0262d">?</text>
+          <g fill="none" stroke="#1b1b1b" stroke-width="3" stroke-linecap="round">
+            <path d="M27 72 Q38 40 54 58"/>
+            <path d="M66 58 Q82 40 93 68"/>
+          </g>
+          <path d="M49 57 L57 62 L57 52 Z M88 66 L94 73 L97 63 Z" fill="#1b1b1b"/>
+          <rect x="24" y="30" width="30" height="18" rx="9" fill="#2f9e3f" stroke="#1b1b1b" stroke-width="2"/>
+          <text x="39" y="39.5" font-size="13" fill="#fff">+3</text>
+          <rect x="66" y="30" width="30" height="18" rx="9" fill="#c0262d" stroke="#1b1b1b" stroke-width="2"/>
+          <text x="81" y="39.5" font-size="13" fill="#fff">−1</text>
+          <text x="15" y="62" font-size="16">🐰</text>
+          <text x="106" y="62" font-size="16">🥕</text>
+        </g>
+        <rect x="6" y="6" width="108" height="108" rx="14" fill="none" stroke="#1b1b1b" stroke-width="3.5"/>
       </svg>
       <span class="game-name">Верижка</span>
     </a>
-    <a class="game-card" href="sequence.html?v=2026120205">
+    <a class="game-card" href="sequence.html?v=2026120206">
       <!-- Поредица: балончета с числа -->
       <svg class="game-icon" viewBox="0 0 120 120" aria-hidden="true">
         <g font-family="Nunito, Arial, sans-serif" font-weight="900" font-size="20" text-anchor="middle" dominant-baseline="central" stroke-linejoin="round">
@@ -102,7 +129,7 @@
       </svg>
       <span class="game-name">Поредица</span>
     </a>
-    <a class="game-card" href="calc.html?v=2026120205">
+    <a class="game-card" href="calc.html?v=2026120206">
       <!-- Смятане: 4 + ? = 7 -->
       <svg class="game-icon" viewBox="0 0 120 120" aria-hidden="true">
         <g font-family="Nunito, Arial, sans-serif" font-weight="900" text-anchor="middle" dominant-baseline="central">
@@ -130,10 +157,10 @@
     </div>
   </div>
 
-  <script src="js/background.js?v=2026120205"></script>
-  <script src="js/sounds.js?v=2026120205"></script>
-  <script src="js/rewards.js?v=2026120205"></script>
-  <script src="js/menu.js?v=2026120205"></script>
-  <script src="js/fx.js?v=2026120205"></script>
+  <script src="js/background.js?v=2026120206"></script>
+  <script src="js/sounds.js?v=2026120206"></script>
+  <script src="js/rewards.js?v=2026120206"></script>
+  <script src="js/menu.js?v=2026120206"></script>
+  <script src="js/fx.js?v=2026120206"></script>
 </body>
 </html>

@@ -121,6 +121,24 @@
     if (document.querySelector(".topbar")) document.documentElement.classList.add("game-page");
     addEmblem();
     addCloseButtons();
+    placeEmblem();
+    window.addEventListener("resize", placeEmblem);
+    if (window.ResizeObserver) {
+      var card = document.querySelector(".card");
+      if (card) new ResizeObserver(placeEmblem).observe(card);
+    }
+    setTimeout(placeEmblem, 400);
+  }
+
+  // В игрите (изправено) емблемата е точно по средата между точките за напредък и картата.
+  function placeEmblem() {
+    var e = document.querySelector(".emblem"), dots = document.querySelector(".topbar .progress"), card = document.querySelector(".card");
+    if (!e || !dots || !card) return;
+    if (innerWidth / innerHeight >= 1.2) { e.style.top = ""; e.style.left = ""; return; }
+    var a = dots.getBoundingClientRect().bottom, b = card.getBoundingClientRect().top, h = e.offsetHeight;
+    var c = card.getBoundingClientRect();
+    e.style.top = Math.round((a + b) / 2 - h / 2) + "px";
+    e.style.left = Math.round(c.left + c.width / 2) + "px";
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
