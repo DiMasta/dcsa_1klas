@@ -86,9 +86,10 @@
 @media (min-aspect-ratio: 6/5) and (max-height: 560px) {
   .hud-stats, .hud-stats.two-rows {
     display: flex;
-    bottom: auto; left: auto; transform: none;
+    bottom: auto; left: auto;
     top: calc(var(--hud-top) + var(--hud) + 10px);
-    right: var(--hud-side);
+    right: calc(var(--hud-side) + var(--hud) / 2);
+    transform: translateX(50%);
     height: auto;
     width: auto;
     min-width: calc(var(--hud) * 1.25);
@@ -99,9 +100,9 @@
     border-radius: calc(var(--hud) * 0.4);
     font-size: calc(var(--hud) * 0.36);
     max-width: none;
-    align-items: flex-start;
+    align-items: center;
   }
-  .hud-stats:active { transform: translate(2px, 3px); }
+  .hud-stats:active { transform: translate(calc(50% + 2px), 3px); }
   .hud-stats .stat { gap: 3px; }
   .hud-stats .st-star { margin-right: 0; }
 }
@@ -136,7 +137,7 @@ html, body, button, a, .card, .menu, .overlay {
 /* Място за два реда съкровище в игрите и менюто (изправено) */
 @media (max-aspect-ratio: 6/5) {
   .hud-two-rows .game { padding-bottom: calc(var(--hud) * 2 + 24px); }
-  .hud-two-rows .card { --g: min(84vw, calc((100dvh - 376px - var(--hud)) / 1.25), 480px); }
+  .hud-two-rows .card { --g: min(84vw, calc((100dvh - 376px - var(--hud) - var(--top-extra, 0px)) / 1.25), 480px); }
   .hud-two-rows .menu { padding-bottom: calc(var(--hud) * 2 + 30px); --cw: min(calc((100vw - 32px - var(--gap)) / 2 - 10px), calc((100dvh - 160px - var(--hud) - 2 * var(--gap)) / 3 / 1.12 - 4px), 230px); }
 }
 
@@ -186,3 +187,32 @@ html, body, button, a, .card, .menu, .overlay {
 }
 .fireworks.done { opacity: 0; }
 @keyframes fw-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Игри, изправено: емблемата е горе в средата – между точките за напредък и картата */
+@media (max-aspect-ratio: 6/5) {
+  .game-page { --top-extra: calc(var(--emb) * 0.78); }
+  .game-page .game { padding-top: calc(var(--hud-top) + var(--hud) + var(--top-extra) + 6px); }
+  .game-page .emblem {
+    left: 50%;
+    bottom: auto;
+    top: calc(var(--hud-top) + var(--hud) - 2px);
+    width: calc(var(--emb) * 0.95);
+    height: calc(var(--emb) * 0.8);
+    transform: translateX(-50%) rotate(-4deg);
+  }
+  .game-page .emblem:active { transform: translateX(-50%) rotate(-4deg) scale(.9); }
+}
+@media (max-aspect-ratio: 6/5) and (hover: hover) {
+  .game-page .emblem:hover { transform: translateX(-50%) rotate(3deg) scale(1.08); }
+}
+/* Нисък хоризонтален телефон: точките за напредък са по-горе, не опират в картата */
+@media (min-aspect-ratio: 6/5) and (max-height: 560px) {
+  .topbar { align-items: flex-start; }
+  .topbar .progress { margin-top: 2px; }
+  :root { --emb: 64px; }
+}
+/* В игрите (изправено) емблемата е горе – съкровището може да е по-широко */
+@media (max-aspect-ratio: 6/5) {
+  .game-page .hud-stats { max-width: calc(100vw - 20px); }
+  .game-page .hud-stats.two-rows { font-size: min(calc(var(--hud) * 0.4), calc((100vw - 70px) / (var(--cols) * 2.95))); }
+}

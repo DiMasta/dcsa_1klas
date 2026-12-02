@@ -154,7 +154,7 @@ window.Rewards = (function () {
     if (!pill) return;
     pill.innerHTML = summary(load(), "stat");
     // при много видове – на два реда (изправено); игрите оставят място отдолу
-    var n = pill.children.length, two = n > 5;
+    var n = pill.children.length, two = n > 4;
     pill.classList.toggle("two-rows", two);
     pill.style.setProperty("--cols", two ? Math.ceil(n / 2) : n);
     document.documentElement.classList.toggle("hud-two-rows", two);

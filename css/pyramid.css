@@ -125,8 +125,8 @@
 @media (min-aspect-ratio: 6/5) and (max-height: 560px) {
   .pyr { --ph: min(calc(var(--g) * 0.7), calc(100dvh - 84px)); }
   .card {
-    --g: min(calc((100dvh - 74px) * 1.5), 50vw);
-    --o: calc(min(calc(100dvh - 74px), 44vw) / 2.8);
+    --g: min(calc((100dvh - 74px) * 1.5), 46vw);
+    --o: calc(min(calc(100dvh - 74px), 40vw) / 3.1);
   }
 }
 

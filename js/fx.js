@@ -20,13 +20,13 @@
     b.type = "button";
     b.className = "emblem";
     b.setAttribute("aria-label", "Ади и Лъчи – заря!");
-    var p = starburst(60, 50, 56, 46, 14);
+    var p = starburst(60, 50, 57, 47, 14);
     b.innerHTML = '<svg viewBox="0 0 120 100" aria-hidden="true">' +
       '<path d="' + p + '" fill="#111" transform="translate(4 5)"/>' +
       '<path d="' + p + '" fill="#fff3a3" stroke="#111" stroke-width="5" stroke-linejoin="miter"/>' +
       '<g transform="rotate(-7 60 50)" font-family="Nunito, Arial, sans-serif" font-weight="900" text-anchor="middle">' +
-      '<text x="60" y="47" font-size="24"><tspan fill="#d6246e">Ади</tspan> <tspan fill="#111" font-size="19">и</tspan></text>' +
-      '<text x="60" y="72" font-size="24" fill="#1f5fc0">Лъчи</text></g></svg>';
+      '<text x="60" y="48" font-size="19"><tspan fill="#d6246e">Ади</tspan> <tspan fill="#111" font-size="15">и</tspan></text>' +
+      '<text x="60" y="68" font-size="19" fill="#1f5fc0">Лъчи</text></g></svg>';
     b.addEventListener("click", fireworks);
     document.body.appendChild(b);
   }
@@ -116,7 +116,12 @@
     });
   }
 
-  function init() { addEmblem(); addCloseButtons(); }
+  function init() {
+    // в игрите (изправено) емблемата е горе в средата – вж. hud.css
+    if (document.querySelector(".topbar")) document.documentElement.classList.add("game-page");
+    addEmblem();
+    addCloseButtons();
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 
