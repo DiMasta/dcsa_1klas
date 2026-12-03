@@ -584,10 +584,39 @@ window.Rewards = (function () {
   }
 
   /* Край на ниво в игра: звезди → лабиринт → диамант → „Браво!“ */
+  var TASKS_PER_LEVEL = 10;
   function levelDone(level, maxLevel, stars, show) {
     // звездите вече са записани една по една при решаването на задачите
     var mazeLevel = maxLevel <= LEVEL_SIZES.length ? level : Math.max(1, Math.round(level * LEVEL_SIZES.length / maxLevel));
-    playMaze(mazeLevel, show);
+    var perfect = stars >= TASKS_PER_LEVEL;   // всяка задача – от първия път, без грешка
+    playMaze(mazeLevel, function (color) {
+      show(color);
+      if (perfect) bonus();
+    });
+  }
+
+  /* Бонус диамант за ниво без нито една грешка – появява се на „Браво!“ след малко. */
+  function bonus() {
+    var color = COLORS[rand(COLORS.length)];
+    addDiamond(color);
+    var host = document.getElementById("finish-stars");
+    if (!host) return;
+    var row = host.querySelector(".finish-gem");
+    if (!row) { row = document.createElement("span"); row.className = "finish-gem"; host.appendChild(row); }
+    var b = document.createElement("span");
+    b.className = "gem-bonus";
+    b.innerHTML = diamond(color) + "<em>Бонус!</em>";
+    setTimeout(function () {
+      row.appendChild(b);
+      if (window.Sounds) (Sounds.coins || Sounds.correct)();
+    }, 700);
+  }
+
+  // Колко струва цялото съкровище (в звезди): звездите + цената на всеки диамант
+  function wealth() {
+    var d = load(), w = d.stars;
+    d.diamonds.forEach(function (c) { w += PRICES[c] || 12; });
+    return w;
   }
 
   return {
@@ -596,6 +625,7 @@ window.Rewards = (function () {
     playMaze: playMaze,
     totals: totals,
     buy: buy,
+    wealth: wealth,
     PRICES: PRICES,
     openTreasure: function () { openTreasure(); },
     resetAll: resetAll,

@@ -36,38 +36,108 @@
   var COLORS = ["#ff4f6d", "#ffd23f", "#3a8dff", "#3cb54a", "#ff9a3c", "#a77bf3", "#ff6fae", "#2ec4b6", "#ffffff"];
   var running = false;
 
+  /* Силата на зарята идва от съкровището: звездите + цената на диамантите.
+     0 → малка заря с 3 ракети; около 400 и повече → огромна заря с финал. */
+  function power() {
+    var w = 0;
+    try { if (window.Rewards && Rewards.wealth) w = Rewards.wealth(); } catch (e) { /* няма значение */ }
+    return { w: w, p: Math.min(1, Math.sqrt(w / 400)) };
+  }
+  // цветовете на ракетите – от диамантите в съкровището (иначе – всички)
+  function gemColors() {
+    try {
+      var d = Rewards.totals().diamonds;
+      if (d.length) return d.filter(function (c, i) { return d.indexOf(c) === i; }).concat(["#ffd23f", "#ffffff"]);
+    } catch (e) { /* няма значение */ }
+    return COLORS;
+  }
+  var TITLES = ["Заря", "Голяма заря!", "Мега заря!", "Супер мега заря!!!"];
+
   function fireworks() {
     if (running) return;
     running = true;
+    var pw = power(), p = pw.p, pal = gemColors();
     var c = document.createElement("canvas");
     c.className = "fireworks";
     document.body.appendChild(c);
+    var title = document.createElement("div");
+    title.className = "fw-title";
+    title.textContent = TITLES[Math.min(3, Math.floor(p * 4))];
+    title.style.fontSize = "min(" + Math.round(24 + p * 22) + "px, " + (6 + p * 2.5).toFixed(1) + "vw)";
+    document.body.appendChild(title);
     var dpr = Math.min(2, window.devicePixelRatio || 1);
-    var W = innerWidth, H = innerHeight;
+    var W = innerWidth, H = innerHeight, M = Math.min(W, H);
     c.width = W * dpr; c.height = H * dpr;
     var ctx = c.getContext("2d");
     ctx.scale(dpr, dpr);
 
-    var rockets = [], sparks = [], t0 = performance.now(), launched = 0, TOTAL = 9;
-    function launch() {
-      var x = W * (0.15 + Math.random() * 0.7);
+    var TOTAL = Math.round(3 + 33 * p);                 // ракети
+    var GAP = 330 - 190 * p;                            // ms между тях
+    var FINALE = p > 0.6 ? Math.round(6 + 14 * (p - 0.6) / 0.4) : 0;   // накрая – всички наведнъж
+    var rockets = [], sparks = [], t0 = performance.now(), launched = 0, finaleDone = !FINALE, lastBoom = 0;
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function launch(xf) {
+      var x = W * (xf !== undefined ? xf : 0.12 + Math.random() * 0.76);
       rockets.push({ x: x, y: H, vx: (Math.random() - 0.5) * 1.5, vy: -(H * 0.016 + Math.random() * H * 0.006),
-                     top: H * (0.15 + Math.random() * 0.35), color: COLORS[Math.floor(Math.random() * (COLORS.length - 1))] });
-      launched++;
+                     top: H * (0.12 + Math.random() * 0.38), color: pick(pal) });
     }
-    function explode(r) {
-      var n = 80, big = Math.min(W, H) * (0.009 + Math.random() * 0.004);
-      var c2 = COLORS[Math.floor(Math.random() * COLORS.length)];
-      for (var i = 0; i < n; i++) {
-        var a = i / n * Math.PI * 2, sp = big * (0.6 + Math.random() * 0.6);
-        sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color: i % 3 ? r.color : c2 });
-      }
+    function boom() {
+      var now = performance.now();
+      if (now - lastBoom < 70) return;
+      lastBoom = now;
       if (window.Sounds && Sounds.boom) Sounds.boom();
+    }
+    function spark(x, y, vx, vy, color, o) {
+      if (sparks.length > 2600) return;
+      sparks.push({ x: x, y: y, vx: vx, vy: vy, life: 1, color: color, fade: (o && o.fade) || 0.012,
+                    r: (o && o.r) || 4.2, crackle: o && o.crackle, glitter: o && o.glitter });
+    }
+    // формата на избухването – колкото по-голямо съкровище, толкова повече видове
+    function explode(r) {
+      var sp = M * (0.006 + 0.009 * p + Math.random() * 0.004);
+      var n = Math.round(50 + 90 * p), c2 = pick(pal), roll = Math.random();
+      var kind = "ball";
+      if (p > 0.25 && roll < 0.25) kind = "ring";
+      else if (p > 0.4 && roll < 0.42) kind = "heart";
+      else if (p > 0.5 && roll < 0.56) kind = "star";
+      else if (p > 0.7 && roll < 0.7) kind = "willow";
+      var i, a, k;
+      for (i = 0; i < n; i++) {
+        a = i / n * Math.PI * 2;
+        var vx, vy, o = {};
+        if (kind === "ring") { k = sp * 1.1; vx = Math.cos(a) * k; vy = Math.sin(a) * k; }
+        else if (kind === "heart") {
+          k = sp * 0.075;
+          vx = 16 * Math.pow(Math.sin(a), 3) * k;
+          vy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * k;
+        } else if (kind === "star") {
+          var t = (a * 5 / (2 * Math.PI)) % 1, rr = 0.55 + 0.45 * Math.abs(1 - 2 * t);
+          vx = Math.cos(a - Math.PI / 2) * sp * rr * 1.2; vy = Math.sin(a - Math.PI / 2) * sp * rr * 1.2;
+        } else if (kind === "willow") {
+          k = sp * (0.5 + Math.random() * 0.6); vx = Math.cos(a) * k; vy = Math.sin(a) * k;
+          o = { fade: 0.006, r: 3, glitter: true };
+        } else { k = sp * (0.6 + Math.random() * 0.6); vx = Math.cos(a) * k; vy = Math.sin(a) * k; }
+        // голямо съкровище – някои искри пукат още веднъж
+        if (p > 0.45 && kind === "ball" && Math.random() < 0.12 * p) o.crackle = true;
+        spark(r.x, r.y, vx, vy, kind === "willow" ? "#ffd23f" : (i % 3 ? r.color : c2), o);
+      }
+      // втори пръстен вътре при голямо съкровище
+      if (p > 0.55 && kind !== "willow") {
+        var m = Math.round(24 + 30 * p);
+        for (i = 0; i < m; i++) { a = i / m * Math.PI * 2; spark(r.x, r.y, Math.cos(a) * sp * 0.45, Math.sin(a) * sp * 0.45, "#ffffff", { r: 3 }); }
+      }
+      boom();
     }
 
     function frame(now) {
       var el = now - t0;
-      if (launched < TOTAL && el > launched * 280) launch();
+      if (launched < TOTAL && el > launched * GAP) { launch(); launched++; }
+      // финал: много ракети наведнъж, равномерно по ширината
+      if (!finaleDone && launched >= TOTAL && el > TOTAL * GAP + 700) {
+        for (var f = 0; f < FINALE; f++) launch(0.06 + 0.88 * (f + Math.random() * 0.5) / FINALE);
+        finaleDone = true;
+      }
+      if (el > 1600) title.classList.add("out");
       // следи: старото избледнява постепенно
       ctx.globalCompositeOperation = "destination-out";
       ctx.fillStyle = "rgba(0,0,0,0.22)";
@@ -76,22 +146,29 @@
       rockets = rockets.filter(function (r) {
         r.x += r.vx; r.y += r.vy; r.vy *= 0.985;
         ctx.fillStyle = "#fff3a3";
-        ctx.beginPath(); ctx.arc(r.x, r.y, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(r.x, r.y, 3.5 + p * 2.5, 0, Math.PI * 2); ctx.fill();
         if (r.y <= r.top || r.vy > -1) { explode(r); return false; }
         return true;
       });
+      var born = [];
       sparks = sparks.filter(function (s) {
-        s.x += s.vx; s.y += s.vy; s.vy += 0.06; s.vx *= 0.98; s.vy *= 0.98; s.life -= 0.012;
+        s.x += s.vx; s.y += s.vy; s.vy += 0.06; s.vx *= 0.98; s.vy *= 0.98; s.life -= s.fade;
+        if (s.crackle && s.life < 0.45) {
+          s.crackle = false;
+          for (var q = 0; q < 6; q++) { var a = Math.random() * Math.PI * 2; born.push([s.x, s.y, Math.cos(a) * 2.2, Math.sin(a) * 2.2]); }
+          return false;
+        }
         if (s.life <= 0) return false;
-        ctx.globalAlpha = Math.max(0, s.life);
+        ctx.globalAlpha = Math.max(0, s.life) * (s.glitter && Math.random() < 0.3 ? 0.3 : 1);
         ctx.fillStyle = s.color;
-        ctx.beginPath(); ctx.arc(s.x, s.y, 4.2 * Math.max(0.5, s.life), 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r * Math.max(0.5, s.life), 0, Math.PI * 2); ctx.fill();
         return true;
       });
+      born.forEach(function (b) { spark(b[0], b[1], b[2], b[3], "#fff3a3", { r: 2.6, fade: 0.03 }); });
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
-      if (launched < TOTAL || rockets.length || sparks.length) requestAnimationFrame(frame);
-      else { c.classList.add("done"); setTimeout(function () { c.remove(); running = false; }, 500); }
+      if (launched < TOTAL || !finaleDone || rockets.length || sparks.length) requestAnimationFrame(frame);
+      else { c.classList.add("done"); title.remove(); setTimeout(function () { c.remove(); running = false; }, 500); }
     }
     requestAnimationFrame(frame);
   }
@@ -143,5 +220,5 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 
-  window.Fx = { fireworks: fireworks };
+  window.Fx = { fireworks: fireworks, power: power };
 })();

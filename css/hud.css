@@ -282,6 +282,24 @@ html, body, button, a, .card, .menu, .overlay {
   transition: opacity .5s;
 }
 .fireworks.done { opacity: 0; }
+/* надписът на зарята – колкото по-голямо съкровище, толкова по-голям */
+.fw-title {
+  position: fixed;
+  z-index: 61;
+  left: 50%;
+  top: 22%;
+  transform: translate(-50%, -50%);
+  padding: 4px 18px;
+  font-weight: 900;
+  white-space: nowrap;
+  color: #fff3a3;
+  text-shadow: 0 3px 0 #1b1b1b, 0 0 18px rgba(255, 210, 63, .8);
+  pointer-events: none;
+  animation: fw-title-in .6s cubic-bezier(.2, 1.6, .4, 1);
+  transition: opacity .6s;
+}
+.fw-title.out { opacity: 0; }
+@keyframes fw-title-in { from { transform: translate(-50%, -50%) scale(.2); } to { transform: translate(-50%, -50%) scale(1); } }
 @keyframes fw-in { from { opacity: 0; } to { opacity: 1; } }
 
 /* Игри, изправено: емблемата е горе в средата – между точките за напредък и картата.
