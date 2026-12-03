@@ -116,7 +116,101 @@
 .treasure-sum { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin: 0 0 12px; font-size: 26px; font-weight: 900; }
 .ts { display: inline-flex; align-items: center; gap: 6px; }
 .ts .star-icon, .ts .diamond { width: 1.3em; height: 1.3em; }
-.treasure-hint { margin: 0; }
+.treasure-hint { margin: 0 0 12px; }
+
+/* Бутонът „Купи“ с торбата парички */
+.shop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 8px 22px 8px 12px;
+  font: inherit;
+  font-size: clamp(26px, 6vw, 34px);
+  font-weight: 900;
+  color: var(--ink);
+  background: linear-gradient(#fff6c2, #ffd75e);
+  border: 4px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 4px 5px 0 var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.shop-btn:active { transform: translate(3px, 4px); box-shadow: 1px 1px 0 var(--ink); }
+.shop-btn .money-pic { width: clamp(96px, 26vw, 130px); height: auto; display: block; animation: money-bob 2.4s ease-in-out infinite; }
+@keyframes money-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-2deg); } }
+
+/* Магазинът */
+.eq-n { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.eq-n .star-icon { width: 1.15em; height: 1.15em; }
+.shop-have { margin: 0 0 10px; font-size: 24px; font-weight: 900; }
+.shop-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  max-width: 420px;
+  margin: 0 auto;
+}
+.shop-item {
+  width: calc((100% - 30px) / 4);
+  max-width: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px 6px;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 3px 4px 0 var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.shop-item:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.shop-item .diamond { width: 70%; height: auto; aspect-ratio: 1; display: block; }
+.shop-item .price { display: inline-flex; align-items: center; gap: 2px; font-size: 20px; font-weight: 900; }
+.shop-item .price .star-icon { width: 1em; height: 1em; }
+.shop-item.poor { background: #eee; border-color: #888; box-shadow: 3px 4px 0 #888; }
+.shop-item.poor .diamond { opacity: .45; filter: grayscale(.6); }
+.shop-item.poor .price { color: #777; }
+.shop-item.shake { animation: shop-shake .4s; }
+@keyframes shop-shake { 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+.shop-msg { min-height: 1.3em; margin: 10px 0; font-size: 20px; font-weight: 900; color: var(--bad-ink); }
+.shop-msg:empty { margin: 6px 0; }
+
+/* Покупка: диамантът и сметката */
+.buy-gem { position: relative; width: 110px; height: 110px; margin: 4px auto 6px; }
+.buy-gem > .diamond { width: 100%; height: 100%; display: block; animation: breathe 1.4s ease-in-out infinite; }
+.buy-gem.bought > .diamond { animation: gem-got .7s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes gem-got { 0% { transform: scale(.6) rotate(-20deg); } 60% { transform: scale(1.35) rotate(8deg); } 100% { transform: scale(1) rotate(0); } }
+.coin-fly { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; pointer-events: none; animation: coin-fly .9s ease-out forwards; }
+.coin-fly .star-icon { width: 100%; height: 100%; display: block; }
+@keyframes coin-fly {
+  0%   { transform: translate(0, 0) scale(.4); opacity: 1; }
+  80%  { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1) rotate(200deg); opacity: 0; }
+}
+.buy-eq { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 0 0 16px; font-size: clamp(26px, 7vw, 36px); font-weight: 900; }
+.buy-eq i { font-style: normal; color: #8a3fd1; }
+
+/* Нисък хоризонтален екран: всички диаманти на един ред, по-малко отстояния */
+@media (min-aspect-ratio: 6/5) and (max-height: 560px) {
+  .shop-list { max-width: none; flex-wrap: nowrap; gap: 8px; }
+  .shop-item { width: 84px; padding: 5px 3px 4px; }
+  .shop-item .price { font-size: 17px; }
+  .shop-have { font-size: 20px; margin-bottom: 6px; }
+  .shop-msg { font-size: 17px; margin: 6px 0; }
+  .shop-btn { font-size: 24px; padding: 4px 16px 4px 8px; }
+  .shop-btn .money-pic { width: 90px; }
+  .buy-gem { width: 80px; height: 80px; }
+  .buy-eq { font-size: 26px; margin-bottom: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-btn .money-pic, .buy-gem > .diamond { animation: none; }
+}
 
 /* Точките за напредък между 🏠 и 🔊 – свиват се на тесен телефон */
 .topbar .progress { min-width: 0; flex: 1 1 auto; flex-wrap: nowrap; justify-content: center; }

@@ -176,6 +176,15 @@
       tone(90 + Math.random() * 40, 0, 0.35, "sine", 0.2);
       for (var i = 0; i < 4; i++) tone(1200 + Math.random() * 1400, 0.05 + i * 0.05, 0.12, "triangle", 0.03);
     },
+    // покупка: звън на монетки
+    coins: function () {
+      [1320, 1760, 1480, 1980, 2350].forEach(function (f, i) {
+        tone(f, i * 0.07, 0.22, "triangle", 0.09);
+        tone(f * 1.5, i * 0.07 + 0.01, 0.12, "sine", 0.03);
+      });
+      tone(523, 0.42, 0.3, "triangle", 0.12);
+      tone(784, 0.5, 0.4, "triangle", 0.12);
+    },
     finish: function () {
       [523, 659, 784, 1047].forEach(function (f, i) {
         tone(f, i * 0.13, 0.35, "triangle");

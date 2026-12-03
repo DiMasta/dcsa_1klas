@@ -22,9 +22,9 @@ window.Rewards = (function () {
   function load() {
     try {
       var d = JSON.parse(localStorage.getItem(KEY));
-      if (d && typeof d.stars === "number") return { stars: d.stars, diamonds: d.diamonds || [], games: d.games || {} };
+      if (d && typeof d.stars === "number") return { stars: d.stars, diamonds: d.diamonds || [], games: d.games || {}, log: d.log || [] };
     } catch (e) { /* няма достъп */ }
-    return { stars: 0, diamonds: [], games: {} };
+    return { stars: 0, diamonds: [], games: {}, log: [] };
   }
   function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* няма значение */ } }
 
@@ -35,6 +35,23 @@ window.Rewards = (function () {
   function addStars(n) { var d = load(); d.stars += n; game(d).stars += n; save(d); renderPill(); }
   function addDiamond(c) { var d = load(); d.diamonds.push(c); game(d).diamonds.push(c); save(d); renderPill(); }
   function totals() { return load(); }
+
+  /* ---------- Магазин: диаманти срещу звезди ---------- */
+  // всеки вид диамант има своя цена (в звезди)
+  var PRICES = { "#e8333a": 5, "#ff9a3c": 7, "#3cb54a": 9, "#2ec4b6": 10, "#3a8dff": 12, "#a77bf3": 15, "#ff6fae": 20 };
+  function shopColors() { return COLORS.slice().sort(function (a, b) { return PRICES[a] - PRICES[b]; }); }
+  // покупка: звездите намаляват, диамантът отива в съкровището; false – ако не стигат
+  function buy(color) {
+    var d = load(), price = PRICES[color];
+    if (!price || d.stars < price) return false;
+    d.log.push({ c: color, p: price, before: d.stars, t: Date.now() });
+    if (d.log.length > 30) d.log = d.log.slice(-30);
+    d.stars -= price;
+    d.diamonds.push(color);
+    save(d);
+    renderPill();
+    return true;
+  }
   function resetAll() {
     try {
       GAME_KEYS.concat([KEY]).forEach(function (k) { localStorage.removeItem(k); });
@@ -160,21 +177,113 @@ window.Rewards = (function () {
     pill.style.setProperty("--cols", two ? Math.ceil(n / 2) : n);
     document.documentElement.classList.toggle("hud-two-rows", two);
   }
+  // Картинка за бутона „Купи“: торба с парички и летящи монети със звездичка
+  var MONEY_SVG = '<svg class="money-pic" viewBox="0 0 150 100" aria-hidden="true">' +
+    '<g stroke="#1b1b1b" stroke-width="3.5" stroke-linejoin="round">' +
+    // торбата
+    '<path d="M34 42 Q12 58 16 78 Q20 96 52 96 Q84 96 88 78 Q92 58 70 42 Z" fill="#d9a441"/>' +
+    '<path d="M38 43 L66 43 L76 22 Q64 30 58 19 Q52 30 46 19 Q40 30 28 22 Z" fill="#e9bd62"/>' +
+    '<rect x="34" y="38" width="36" height="8" rx="4" fill="#c0262d"/>' +
+    '<polygon points="52,56 56.5,65 66,66 59,72.5 61,82 52,77 43,82 45,72.5 38,66 47.5,65" fill="#fff176"/>' +
+    // купчинка монети
+    '<g fill="#ffcd1f"><ellipse cx="118" cy="90" rx="22" ry="7"/><rect x="96" y="80" width="44" height="10" fill="#f0a800" stroke="none"/>' +
+    '<ellipse cx="118" cy="80" rx="22" ry="7"/><rect x="96" y="70" width="44" height="10" fill="#f0a800" stroke="none"/>' +
+    '<ellipse cx="118" cy="70" rx="22" ry="7"/></g>' +
+    '<path d="M96 70 V90 M140 70 V90" fill="none"/>' +
+    '<path d="M96 90 Q118 104 140 90" fill="none"/>' +
+    // летящи монети
+    '<g fill="#ffcd1f"><circle cx="104" cy="30" r="13"/><circle cx="134" cy="44" r="10"/><circle cx="88" cy="12" r="8"/></g>' +
+    '</g>' +
+    '<g fill="#ff9f00"><polygon points="104,22 106.4,27 112,27.5 107.8,31 109,36.5 104,33.6 99,36.5 100.2,31 96,27.5 101.6,27"/>' +
+    '<polygon points="134,38 135.8,41.8 140,42.2 136.8,44.8 137.7,49 134,46.8 130.3,49 131.2,44.8 128,42.2 132.2,41.8"/></g>' +
+    '<g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M117 12 L121 6 M124 20 L131 18 M78 26 L72 24"/></g>' +
+    '</svg>';
+
+  function starNum(n) { return '<span class="eq-n">' + star() + "<b>" + n + "</b></span>"; }
+  function sfx(kind) {
+    if (!window.Sounds) return;
+    if (kind === "coins") (Sounds.coins || Sounds.correct)();
+    else if (Sounds[kind]) Sounds[kind]();
+  }
+
+  function treasureView() {
+    var d = load(), v = dlg.querySelector(".tr-view");
+    v.className = "tr-view";
+    v.innerHTML = '<h2>Съкровище</h2><p class="treasure-sum">' + summary(d, "ts") + "</p>" +
+      (d.diamonds.length ? "" : '<p class="finish-text treasure-hint">Мини цяло ниво в някоя игра – там те чака изненада!</p>') +
+      '<button type="button" class="shop-btn">' + MONEY_SVG + "<span>Купи</span></button>";
+    v.querySelector(".shop-btn").addEventListener("click", shopView);
+  }
+
+  function shopView() {
+    var d = load(), v = dlg.querySelector(".tr-view");
+    v.className = "tr-view shop";
+    v.innerHTML = '<h2>Магазин</h2><p class="shop-have">Имаш ' + starNum(d.stars) + "</p>" +
+      '<div class="shop-list"></div><p class="shop-msg" aria-live="polite"></p>' +
+      '<button type="button" class="big-btn big-btn-small shop-back">← Съкровище</button>';
+    var list = v.querySelector(".shop-list"), msg = v.querySelector(".shop-msg");
+    shopColors().forEach(function (c) {
+      var price = PRICES[c], poor = d.stars < price;
+      var it = document.createElement("button");
+      it.type = "button";
+      it.className = "shop-item" + (poor ? " poor" : "");
+      it.setAttribute("aria-label", "Диамант за " + price + " звезди");
+      it.innerHTML = diamond(c) + '<span class="price">' + star() + "<b>" + price + "</b></span>";
+      it.addEventListener("click", function () {
+        if (!poor) { buyView(c); return; }
+        // не стигат – показваме колко още трябват (сметката)
+        sfx("wrong");
+        it.classList.remove("shake"); void it.offsetWidth; it.classList.add("shake");
+        msg.innerHTML = "Трябват още: " + price + " − " + d.stars + " = " + starNum(price - d.stars);
+      });
+      list.appendChild(it);
+    });
+    v.querySelector(".shop-back").addEventListener("click", treasureView);
+  }
+
+  function buyView(color) {
+    var d = load(), price = PRICES[color], v = dlg.querySelector(".tr-view"), busy = false;
+    v.className = "tr-view buy";
+    v.innerHTML = '<h2>Купуваш ли?</h2><div class="buy-gem">' + diamond(color) + "</div>" +
+      '<p class="buy-eq">' + starNum(d.stars) + '<i>−</i>' + starNum(price) + '<i>=</i>' + starNum(d.stars - price) + "</p>" +
+      '<div class="finish-buttons"><button type="button" class="big-btn big-btn-main">Купи!</button>' +
+      '<button type="button" class="big-btn">Не</button></div>';
+    var btns = v.querySelectorAll(".finish-buttons .big-btn");
+    btns[1].addEventListener("click", shopView);
+    btns[0].addEventListener("click", function () {
+      if (busy || !buy(color)) return;
+      busy = true;
+      sfx("coins");
+      v.querySelector("h2").textContent = "Твой е!";
+      v.querySelector(".finish-buttons").style.visibility = "hidden";
+      var gem = v.querySelector(".buy-gem");
+      gem.classList.add("bought");
+      // монетки излитат от диаманта
+      for (var i = 0; i < 10; i++) {
+        var a = i / 10 * 2 * Math.PI + Math.random() * 0.4, r = 70 + Math.random() * 50;
+        var c = document.createElement("span");
+        c.className = "coin-fly";
+        c.innerHTML = star();
+        c.style.setProperty("--dx", Math.round(Math.cos(a) * r) + "px");
+        c.style.setProperty("--dy", Math.round(Math.sin(a) * r) + "px");
+        c.style.animationDelay = (i * 0.03) + "s";
+        gem.appendChild(c);
+      }
+      setTimeout(function () { if (!dlg.hidden && v.classList.contains("buy")) shopView(); }, 1700);
+    });
+  }
+
   function openTreasure() {
-    var d = load();
     if (!dlg) {
       dlg = document.createElement("div");
       dlg.className = "overlay treasure-dialog";
       dlg.innerHTML = '<div class="overlay-card"><button class="close-btn" type="button" aria-label="Затвори">✕</button>' +
-        '<h2>Съкровище</h2><p class="treasure-sum"></p><p class="finish-text treasure-hint"></p></div>';
+        '<div class="tr-view"></div></div>';
       dlg.querySelector(".close-btn").addEventListener("click", function () { dlg.hidden = true; });
       dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.hidden = true; });
       document.body.appendChild(dlg);
     }
-    dlg.querySelector(".treasure-sum").innerHTML = summary(d, "ts");
-    var hint = dlg.querySelector(".treasure-hint");
-    hint.textContent = "Мини цяло ниво в някоя игра – там те чака изненада!";
-    hint.hidden = d.diamonds.length > 0;
+    treasureView();
     dlg.hidden = false;
   }
   function mountPill() {
@@ -486,6 +595,9 @@ window.Rewards = (function () {
     addStars: addStars,
     playMaze: playMaze,
     totals: totals,
+    buy: buy,
+    PRICES: PRICES,
+    openTreasure: function () { openTreasure(); },
     resetAll: resetAll,
     diamond: diamond,
     star: star,
