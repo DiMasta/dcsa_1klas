@@ -181,10 +181,64 @@
 .shop-msg { min-height: 1.3em; margin: 10px 0; font-size: 20px; font-weight: 900; color: var(--bad-ink); }
 .shop-msg:empty { margin: 6px 0; }
 
+/* Раздели „Купи“ / „Продай“ */
+.shop-tabs { display: flex; justify-content: center; gap: 0; margin: 0 auto 12px; width: max-content; border: 3px solid var(--ink); border-radius: 999px; overflow: hidden; box-shadow: 3px 4px 0 var(--ink); }
+.shop-tab { padding: 6px 22px; font: inherit; font-size: 20px; font-weight: 900; color: var(--ink); background: #fff; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.shop-tab + .shop-tab { border-left: 3px solid var(--ink); }
+.shop-tab.on { color: #fff; background: #3cb54a; }
+.selling .shop-tab.on { background: #e0571b; }
+.shop-msg.info { color: var(--ink); font-size: 16px; font-weight: 800; }
+.shop-item { position: relative; }
+.have-n {
+  position: absolute; top: -9px; right: -9px; z-index: 1;
+  min-width: 24px; height: 24px; padding: 0 4px; box-sizing: border-box;
+  display: grid; place-items: center;
+  font-size: 15px; font-weight: 900; color: #fff;
+  background: #3a8dff; border: 2px solid var(--ink); border-radius: 999px;
+}
+.selling .shop-item .price { color: #2f9e3f; }
+
+/* Вълшебният диамант – светещ, с лъчи, проблясък и брокат */
+.diamond.magic { overflow: visible; }
+.mg-rays { transform-origin: 50px 50px; animation: mg-spin 9s linear infinite; }
+.mg-glow { transform-origin: 50px 52px; animation: mg-pulse 1.8s ease-in-out infinite; }
+.mg-shine { animation: mg-shine 2.8s ease-in-out infinite; }
+.mg-gl, .mg-tw { transform-box: fill-box; transform-origin: center; animation: mg-twinkle 1.5s ease-in-out infinite; }
+@keyframes mg-spin { to { transform: rotate(360deg); } }
+@keyframes mg-pulse { 0%, 100% { transform: scale(.85); opacity: .75; } 50% { transform: scale(1.08); opacity: 1; } }
+@keyframes mg-shine { 0%, 35% { transform: translateX(0); } 75%, 100% { transform: translateX(125px); } }
+@keyframes mg-twinkle { 0%, 100% { transform: scale(.3); opacity: .2; } 50% { transform: scale(1.25); opacity: 1; } }
+
+/* Плочката на вълшебния диамант – на цял ред, златна и блестяща */
+.shop-item.legend {
+  flex-basis: 100%;
+  width: auto;
+  max-width: none;
+  flex-direction: row;
+  justify-content: center;
+  gap: 12px;
+  padding: 6px 14px;
+  background: linear-gradient(110deg, #fff6c2 0%, #ffd8ef 30%, #d9fbff 55%, #ece0ff 80%, #fff6c2 100%);
+  background-size: 250% 100%;
+  animation: legend-bg 4s linear infinite;
+  border-color: #b8860b;
+  box-shadow: 3px 4px 0 var(--ink), 0 0 16px rgba(255, 210, 63, .9);
+}
+.shop-item.legend .diamond { width: 64px; height: 64px; }
+.legend-name { font-size: 17px; font-weight: 900; line-height: 1.1; color: #8a3fd1; text-align: left; }
+.shop-item.legend .price { font-size: 22px; }
+.shop-item.legend.poor { filter: none; border-color: #b8860b; box-shadow: 3px 4px 0 var(--ink), 0 0 10px rgba(255, 210, 63, .6); }
+.shop-item.legend.poor .diamond { opacity: .85; filter: none; }
+.shop-item.legend.poor .price { color: #8a6d00; }
+@keyframes legend-bg { to { background-position: -250% 0; } }
+
 /* Покупка: диамантът и сметката */
 .buy-gem { position: relative; width: 110px; height: 110px; margin: 4px auto 6px; }
 .buy-gem > .diamond { width: 100%; height: 100%; display: block; animation: breathe 1.4s ease-in-out infinite; }
 .buy-gem.bought > .diamond { animation: gem-got .7s cubic-bezier(.2, 1.6, .4, 1); }
+.buy-gem.big { width: 150px; height: 150px; }
+.buy-gem.sold > .diamond { animation: gem-sold .9s ease-in forwards; }
+@keyframes gem-sold { 0% { transform: scale(1); } 30% { transform: scale(1.2) rotate(-10deg); } 100% { transform: scale(0) rotate(180deg); opacity: 0; } }
 @keyframes gem-got { 0% { transform: scale(.6) rotate(-20deg); } 60% { transform: scale(1.35) rotate(8deg); } 100% { transform: scale(1) rotate(0); } }
 .coin-fly { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; pointer-events: none; animation: coin-fly .9s ease-out forwards; }
 .coin-fly .star-icon { width: 100%; height: 100%; display: block; }
@@ -193,7 +247,8 @@
   80%  { opacity: 1; }
   100% { transform: translate(var(--dx), var(--dy)) scale(1) rotate(200deg); opacity: 0; }
 }
-.buy-eq { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 0 0 16px; font-size: clamp(26px, 7vw, 36px); font-weight: 900; }
+.buy-eq { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 0 0 16px; font-size: clamp(21px, 6vw, 36px); font-weight: 900; }
+.treasure-dialog h2 { font-size: clamp(28px, 7.4vw, 44px); white-space: nowrap; }
 .buy-eq i { font-style: normal; color: #8a3fd1; }
 
 /* Нисък хоризонтален екран: всички диаманти на един ред, по-малко отстояния */
@@ -206,10 +261,17 @@
   .shop-btn { font-size: 24px; padding: 4px 16px 4px 8px; }
   .shop-btn .money-pic { width: 90px; }
   .buy-gem { width: 80px; height: 80px; }
+  .buy-gem.big { width: 100px; height: 100px; }
+  .treasure-dialog h2 { font-size: 28px; }
+  .shop-list { flex-wrap: wrap; }
+  .shop-tabs { margin-bottom: 8px; }
+  .shop-tab { padding: 3px 18px; font-size: 17px; }
+  .shop-item.legend { padding: 3px 12px; }
+  .shop-item.legend .diamond { width: 46px; height: 46px; }
   .buy-eq { font-size: 26px; margin-bottom: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .shop-btn .money-pic, .buy-gem > .diamond { animation: none; }
+  .shop-btn .money-pic, .buy-gem > .diamond, .mg-rays, .mg-glow, .mg-shine, .mg-gl, .mg-tw, .shop-item.legend { animation: none; }
 }
 
 /* Точките за напредък между 🏠 и 🔊 – свиват се на тесен телефон */
