@@ -379,12 +379,13 @@ window.Rewards = (function () {
   }
 
   // Магазин: два раздела – „Купи“ и „Продай“
+  // Магазинът е „витрина“: диамантите стоят на рафтове, под всеки – етикет с цената.
   function shopHead(d, tab) {
-    return '<h2>Магазин</h2><div class="shop-top"><p class="shop-have">Имаш ' + starNum(d.stars) + "</p>" +
+    return '<button type="button" class="shop-back" aria-label="Към съкровището">←</button>' +
+      '<h2>Магазин</h2><div class="shop-top"><p class="shop-have">Имаш ' + starNum(d.stars) + "</p>" +
       '<div class="shop-tabs"><button type="button" class="shop-tab' + (tab === "buy" ? " on" : "") + '" data-tab="buy">Купи</button>' +
       '<button type="button" class="shop-tab' + (tab === "sell" ? " on" : "") + '" data-tab="sell">Продай</button></div></div>' +
-      '<div class="shop-list"></div><p class="shop-msg" aria-live="polite"></p>' +
-      '<button type="button" class="big-btn big-btn-small shop-back">← Съкровище</button>';
+      '<div class="shop-list"></div><p class="shop-msg" aria-live="polite"></p>';
   }
   function wireHead(v) {
     v.querySelectorAll(".shop-tab").forEach(function (t) {
@@ -394,77 +395,71 @@ window.Rewards = (function () {
     });
     v.querySelector(".shop-back").addEventListener("click", treasureView);
   }
+  // рафт със заглавие; връща реда, в който се слагат диамантите
+  function shelf(list, title, cls) {
+    var sh = document.createElement("div");
+    sh.className = "shelf" + (cls ? " " + cls : "");
+    sh.innerHTML = '<div class="shelf-title">' + title + '</div><div class="shelf-row"></div>';
+    list.appendChild(sh);
+    return sh.querySelector(".shelf-row");
+  }
+  // един диамант на рафта: картинката и етикет отдолу
+  function gemItem(row, c, tag, poor, extra) {
+    var it = document.createElement("button");
+    it.type = "button";
+    it.className = "gem-item" + (poor ? " poor" : "") + (extra ? " " + extra : "");
+    it.innerHTML = '<span class="gem-pic">' + diamond(c) + "</span>" + tag;
+    row.appendChild(it);
+    return it;
+  }
+  function priceTag(n, plus) { return '<span class="tag">' + (plus ? "+" : "") + star() + "<b>" + n + "</b></span>"; }
+  // докато е отворен магазинът: кратко съобщение отдолу, което изчезва само
+  var msgTimer = null;
+  function toast(v, html) {
+    var m = v.querySelector(".shop-msg");
+    m.innerHTML = html;
+    m.classList.add("show");
+    clearTimeout(msgTimer);
+    msgTimer = setTimeout(function () { m.classList.remove("show"); }, 2600);
+  }
+  function shakeIt(it) { it.classList.remove("shake"); void it.offsetWidth; it.classList.add("shake"); }
 
   function shopView() {
     var d = load(), v = dlg.querySelector(".tr-view");
     v.className = "tr-view shop";
     v.innerHTML = shopHead(d, "buy");
     wireHead(v);
-    var list = v.querySelector(".shop-list"), msg = v.querySelector(".shop-msg");
-    function sec(text) {
-      var h = document.createElement("div");
-      h.className = "shop-sec";
-      h.innerHTML = text;
-      list.appendChild(h);
-    }
-    function shake(it, html) {
-      sfx("wrong");
-      it.classList.remove("shake"); void it.offsetWidth; it.classList.add("shake");
-      msg.innerHTML = html;
-    }
-    // 1) за звезди
-    sec("За звезди " + star());
-    shopColors().forEach(function (c) {
+    var list = v.querySelector(".shop-list");
+    // 1) за звезди: 7-те диаманта на игрите и вълшебният
+    var row = shelf(list, "За звезди " + star());
+    shopColors().concat([MAGIC]).forEach(function (c) {
       var price = PRICES[c], poor = d.stars < price;
-      var it = document.createElement("button");
-      it.type = "button";
-      it.className = "shop-item" + (poor ? " poor" : "");
+      var it = gemItem(row, c, priceTag(price), poor, c === MAGIC ? "legend" : "");
       it.setAttribute("aria-label", "Диамант за " + price + " звезди");
-      it.innerHTML = diamond(c) + '<span class="price">' + star() + "<b>" + price + "</b></span>";
       it.addEventListener("click", function () {
         if (!poor) { buyView(c); return; }
-        // не стигат – показваме колко още трябват (сметката)
-        shake(it, "Трябват още: " + price + " − " + d.stars + " = " + starNum(price - d.stars));
+        sfx("wrong"); shakeIt(it);
+        toast(v, "Трябват още: " + price + " − " + d.stars + " = " + starNum(price - d.stars));
       });
-      list.appendChild(it);
     });
-    // вълшебният – почти недостижим, последен сред тези за звезди
-    (function () {
-      var price = PRICES[MAGIC], poor = d.stars < price;
-      var it = document.createElement("button");
-      it.type = "button";
-      it.className = "shop-item legend" + (poor ? " poor" : "");
-      it.setAttribute("aria-label", "Вълшебен диамант за " + price + " звезди");
-      it.innerHTML = diamond(MAGIC) + '<span class="price">' + star() + "<b>" + price + "</b></span>";
-      it.addEventListener("click", function () {
-        if (!poor) { buyView(MAGIC); return; }
-        shake(it, "Трябват още: " + price + " − " + d.stars + " = " + starNum(price - d.stars));
-      });
-      list.appendChild(it);
-    })();
-    // 2) специалните – за диаманти от различните игри
-    sec("За диаманти от игрите " + diamond("#3a8dff") + diamond("#e8333a") + diamond("#3cb54a"));
+    // 2) специалните – за диаманти от игрите; лентата показва колко е събрано
+    row = shelf(list, "За диаманти от игрите " + diamond("#3a8dff") + diamond("#e8333a") + diamond("#3cb54a"), "special");
+    var have = countAll(d);
     SPECIALS.forEach(function (sp) {
-      var poor = Object.keys(missing(sp.id, d)).length > 0;
-      var it = document.createElement("button");
-      it.type = "button";
-      it.className = "shop-item sp-item" + (poor ? " poor" : "");
-      it.setAttribute("aria-label", sp.name);
-      it.innerHTML = diamond(sp.id) + costHtml(sp.id, d);
-      it.addEventListener("click", function () {
-        if (!poor) { specialBuyView(sp.id); return; }
-        var miss = missing(sp.id, d), html = "Трябват още: ";
-        for (var c in miss) html += '<span class="eq-n">' + diamond(c) + "<b>" + miss[c] + "</b></span> ";
-        shake(it, html);
-      });
-      list.appendChild(it);
+      var need = 0, got = 0;
+      for (var c in sp.cost) { need += sp.cost[c]; got += Math.min(have[c] || 0, sp.cost[c]); }
+      var poor = got < need;
+      var bar = '<span class="prog"><span class="prog-bar"><i style="width:' + Math.round(got / need * 100) + '%"></i></span><b>' + got + "/" + need + "</b></span>";
+      var it = gemItem(row, sp.id, bar, poor);
+      it.setAttribute("aria-label", sp.name + ": " + got + " от " + need);
+      it.addEventListener("click", function () { specialBuyView(sp.id); });
     });
     fitList(list);
   }
 
   // Плочките са в em: намаляваме шрифта на списъка, докато всичко се събере без превъртане.
   function fitList(list) {
-    var fs = 18;
+    var fs = 17;
     list.style.fontSize = fs + "px";
     while (fs > 8 && (list.scrollHeight > list.clientHeight + 1 || list.scrollWidth > list.clientWidth + 1)) {
       fs -= 0.5;
@@ -477,26 +472,22 @@ window.Rewards = (function () {
   });
 
   function sellListView() {
-    var d = load(), v = dlg.querySelector(".tr-view"), counts = {};
+    var d = load(), v = dlg.querySelector(".tr-view"), counts = countAll(d), n = 0;
     v.className = "tr-view shop selling";
     v.innerHTML = shopHead(d, "sell");
     wireHead(v);
-    var list = v.querySelector(".shop-list"), msg = v.querySelector(".shop-msg");
-    d.diamonds.forEach(function (c) { counts[c] = (counts[c] || 0) + 1; });
+    var list = v.querySelector(".shop-list");
+    var row = shelf(list, "Продаваш за половин цена");
     ORDER.forEach(function (c) {
       if (!counts[c] || !sellable(c)) return;
-      var it = document.createElement("button");
-      it.type = "button";
-      it.className = "shop-item" + (c === MAGIC ? " legend" : "");
+      n++;
+      var it = gemItem(row, c, priceTag(sellPrice(c), true), false, c === MAGIC ? "legend" : "");
+      it.querySelector(".gem-pic").insertAdjacentHTML("beforeend", '<span class="have-n">' + counts[c] + "</span>");
       it.setAttribute("aria-label", "Продай за " + sellPrice(c) + " звезди");
-      it.innerHTML = '<span class="have-n">' + counts[c] + "</span>" + diamond(c) +
-        '<span class="price">+' + star() + "<b>" + sellPrice(c) + "</b></span>";
       it.addEventListener("click", function () { sellView(c); });
-      list.appendChild(it);
     });
-    if (!list.children.length) msg.textContent = "Още нямаш диаманти за продаване.";
-    else msg.textContent = "За половин цена. Белите и специалните не се продават.";
-    msg.classList.add("info");
+    if (!n) row.innerHTML = '<p class="shelf-empty">Още нямаш диаманти за продаване.</p>';
+    list.insertAdjacentHTML("beforeend", '<p class="shelf-note">Белите и специалните диаманти не се продават.</p>');
     fitList(list);
   }
 
@@ -505,21 +496,23 @@ window.Rewards = (function () {
     var have = countAll(d), need = SPECIAL[id].cost, html = "";
     for (var c in need) {
       var ok = (have[c] || 0) >= need[c];
-      html += '<span class="cost-it' + (ok ? " ok" : " no") + '" title="' + (have[c] || 0) + "/" + need[c] + '">' + diamond(c) + (need[c] > 1 ? "<b>" + need[c] + "</b>" : "") + "</span>";
+      html += '<span class="cost-it' + (ok ? " ok" : " no") + '">' + diamond(c) + "<b>" + Math.min(have[c] || 0, need[c]) + "/" + need[c] + "</b></span>";
     }
     return '<span class="cost">' + html + "</span>";
   }
 
   function specialBuyView(id) {
-    var d = load(), sp = SPECIAL[id], v = dlg.querySelector(".tr-view"), busy = false, give = "";
-    for (var c in sp.cost) give += '<span class="eq-n">' + diamond(c) + "<b>" + sp.cost[c] + "</b></span>";
+    var d = load(), sp = SPECIAL[id], v = dlg.querySelector(".tr-view"), busy = false;
+    var can = !Object.keys(missing(id, d)).length;
     v.className = "tr-view buy";
-    v.innerHTML = '<h2>Купуваш ли?</h2><div class="buy-gem">' + diamond(id) + '</div><p class="sp-name">' + sp.name + "</p>" +
-      '<p class="buy-eq give"><span class="give-lbl">Даваш:</span>' + give + "</p>" +
-      '<div class="finish-buttons"><button type="button" class="big-btn big-btn-main">Купи!</button>' +
-      '<button type="button" class="big-btn">Не</button></div>';
+    v.innerHTML = '<h2>' + (can ? "Купуваш ли?" : sp.name) + '</h2><div class="buy-gem">' + diamond(id) + "</div>" +
+      (can ? '<p class="sp-name">' + sp.name + "</p>" : "") +
+      '<p class="sp-need">' + (can ? "Даваш:" : "Трябват ти:") + "</p>" + costHtml(id, d) +
+      '<div class="finish-buttons">' + (can ? '<button type="button" class="big-btn big-btn-main">Купи!</button>' : "") +
+      '<button type="button" class="big-btn">' + (can ? "Не" : "← Назад") + "</button></div>";
     var btns = v.querySelectorAll(".finish-buttons .big-btn");
-    btns[1].addEventListener("click", shopView);
+    btns[btns.length - 1].addEventListener("click", shopView);
+    if (!can) return;
     btns[0].addEventListener("click", function () {
       if (busy || !buySpecial(id)) return;
       busy = true;
