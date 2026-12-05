@@ -47,7 +47,8 @@
   function gemColors() {
     try {
       var d = Rewards.totals().diamonds;
-      if (d.length) return d.filter(function (c, i) { return d.indexOf(c) === i; }).concat(["#ffd23f", "#ffffff"]);
+      d = d.filter(function (c, i) { return /^#/.test(c) && d.indexOf(c) === i; });
+      if (d.length) return d.concat(["#ffd23f", "#ffffff"]);
     } catch (e) { /* няма значение */ }
     return COLORS;
   }

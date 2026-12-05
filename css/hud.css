@@ -420,3 +420,44 @@ html, body, button, a, .card, .menu, .overlay {
     transform: translate(var(--fx, 0px), var(--fy, 0px)) scale(var(--fit, 1));
   }
 }
+
+/* Менюто: диамантът, който се печели в играта – в горния ляв ъгъл на картата */
+.game-card { position: relative; }
+.card-gem {
+  position: absolute;
+  top: calc(var(--cw) * -0.11);
+  left: calc(var(--cw) * -0.11);
+  width: calc(var(--cw) * 0.3);
+  height: calc(var(--cw) * 0.3);
+  filter: drop-shadow(2px 3px 0 rgba(27, 27, 27, .35));
+  pointer-events: none;
+  animation: card-gem-bob 2.6s ease-in-out infinite;
+}
+.card-gem .diamond { width: 100%; height: 100%; display: block; }
+@keyframes card-gem-bob { 0%, 100% { transform: rotate(-8deg) scale(1); } 50% { transform: rotate(6deg) scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .card-gem { animation: none; } }
+
+/* Специалните диаманти в магазина: на цял ред – диамант, име и цена в диаманти */
+.shop-item.sp-item { flex-basis: 100%; width: auto; max-width: none; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 6px 10px; }
+.shop-item.sp-item > .diamond { width: 54px; height: 54px; flex: none; }
+.sp-info { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.sp-item .legend-name { font-size: 16px; }
+.cost { display: flex; flex-wrap: wrap; gap: 2px 8px; }
+.cost-it { display: inline-flex; align-items: center; gap: 1px; font-size: 14px; font-weight: 900; }
+.cost-it .diamond { width: 18px; height: 18px; }
+.cost-it.ok b { color: #2f9e3f; }
+.cost-it.no b { color: var(--bad-ink); }
+.shop-item.sp-item.poor { background: #f4f4f4; }
+.shop-item.sp-item.poor > .diamond { opacity: .55; filter: grayscale(.5); }
+.shop-msg .eq-n .diamond { width: 1.1em; height: 1.1em; }
+.shop-tabs .shop-tab { padding: 6px 11px; font-size: 17px; }
+.specials .shop-tab.on { background: #8a3fd1; }
+.sp-name { margin: 0 0 6px; font-size: 20px; font-weight: 900; color: #8a3fd1; }
+.buy-eq.give { font-size: clamp(20px, 5.6vw, 28px); }
+.buy-eq .give-lbl { font-size: .7em; }
+.buy-eq.give .eq-n .diamond { width: 1.1em; height: 1.1em; }
+.ts .diamond.special, .stat .diamond.special { overflow: visible; }
+@media (min-aspect-ratio: 6/5) and (max-height: 560px) {
+  .shop-item.sp-item { flex-basis: calc(50% - 4px); }
+  .shop-item.sp-item > .diamond { width: 42px; height: 42px; }
+}

@@ -39,6 +39,27 @@ window.Rewards = (function () {
   /* ---------- Магазин: диаманти срещу звезди ---------- */
   // всеки вид диамант има своя цена (в звезди); вълшебният е почти недостижим
   var MAGIC = "magic";
+  // всяка игра дава свой диамант след лабиринта
+  var GAME_GEM = { sudoku: "#3a8dff", pyramid: "#ff9a3c", figures: "#3cb54a", chain: "#2ec4b6",
+                   sequence: "#a77bf3", calc: "#e8333a", logic: "#ff6fae" };
+  // белият – само за ниво без нито една грешка; не се купува и не се продава
+  var WHITE = "white";
+  // специалните се купуват с диаманти (не със звезди) и не се продават
+  var SPECIALS = [
+    { id: "sp-rainbow", name: "Дъгов диамант", cost: { "#3a8dff": 1, "#ff9a3c": 1, "#3cb54a": 1, "#2ec4b6": 1, "#a77bf3": 1, "#e8333a": 1, "#ff6fae": 1 } },
+    { id: "sp-sun",     name: "Слънчев диамант", cost: { "#e8333a": 2, "#ff9a3c": 2, "#ff6fae": 2 } },
+    { id: "sp-ocean",   name: "Морски диамант", cost: { "#3a8dff": 2, "#2ec4b6": 2, "#3cb54a": 2 } },
+    { id: "sp-crown",   name: "Кристална корона", cost: { "white": 3, "sp-rainbow": 1 } }
+  ];
+  var SPECIAL = {};
+  SPECIALS.forEach(function (x) { SPECIAL[x.id] = x; });
+  var NAMES = { white: "Бял диамант", magic: "Вълшебен диамант" };
+  SPECIALS.forEach(function (x) { NAMES[x.id] = x.name; });
+  // за силата на зарята: колко „струва“ всеки диамант
+  var VALUE = { white: 150, "sp-rainbow": 500, "sp-sun": 400, "sp-ocean": 400, "sp-crown": 1500 };
+  // редът, в който се показват в съкровището
+  var ORDER = ["#3a8dff", "#ff9a3c", "#3cb54a", "#2ec4b6", "#a77bf3", "#e8333a", "#ff6fae", "#ffd23f", WHITE,
+               "sp-rainbow", "sp-sun", "sp-ocean", "sp-crown", MAGIC];
   var PRICES = { "#e8333a": 20, "#ff9a3c": 30, "#3cb54a": 40, "#2ec4b6": 50, "#3a8dff": 60, "#a77bf3": 80, "#ff6fae": 100, "magic": 3000 };
   // продава се за половината от цената (старите жълти – за 15)
   function sellPrice(c) { return Math.floor((PRICES[c] || 30) / 2); }
@@ -55,10 +76,29 @@ window.Rewards = (function () {
     renderPill();
     return true;
   }
+  function sellable(c) { return c !== WHITE && !SPECIAL[c]; }
+  function countAll(d) { var n = {}; d.diamonds.forEach(function (c) { n[c] = (n[c] || 0) + 1; }); return n; }
+  // какво още липсва за специален диамант: { цвят: брой }
+  function missing(id, d) {
+    var have = countAll(d || load()), need = SPECIAL[id].cost, out = {};
+    for (var c in need) if ((have[c] || 0) < need[c]) out[c] = need[c] - (have[c] || 0);
+    return out;
+  }
+  // специален: дават се диамантите от цената, получава се специалният
+  function buySpecial(id) {
+    var sp = SPECIAL[id], d = load();
+    if (!sp || Object.keys(missing(id, d)).length) return false;
+    for (var c in sp.cost) for (var k = 0; k < sp.cost[c]; k++) d.diamonds.splice(d.diamonds.lastIndexOf(c), 1);
+    d.diamonds.push(id);
+    logTx(d, { c: id, p: 0, cost: sp.cost, before: d.stars, t: Date.now() });
+    save(d);
+    renderPill();
+    return true;
+  }
   // продажба: един диамант от този вид излиза, звездите се увеличават
   function sell(color) {
     var d = load(), i = d.diamonds.lastIndexOf(color);
-    if (i < 0) return false;
+    if (i < 0 || !sellable(color)) return false;
     var price = sellPrice(color);
     logTx(d, { c: color, p: price, before: d.stars, t: Date.now() });
     d.diamonds.splice(i, 1);
@@ -208,7 +248,54 @@ window.Rewards = (function () {
     return out;
   }
 
+  /* Белият: кръгъл брилянт, бял със синкави сенки и искрица. */
+  function whiteSvg() {
+    return gemSvg("#eef4ff", { pts: ring(8, 50, 52, 44, Math.PI / 8), c: [50, 52] }).replace(/rgb\(188,194,205\)/g, "#b9d3f2") +
+      '<path d="M82 8 Q82 18 92 18 Q82 18 82 28 Q82 18 72 18 Q82 18 82 8 Z" fill="#fff" stroke="#3a8dff" stroke-width="1.5"/>';
+  }
+  /* Дъговият: седем стени – по една в цвета на всяка игра. */
+  function rainbowSvg() {
+    var outer = ring(7, 50, 52, 46, -Math.PI / 2), inner = ring(7, 50, 52, 22, -Math.PI / 2), out = "";
+    var P = function (arr) { return arr.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" "); };
+    var cols = ["#3a8dff", "#2ec4b6", "#3cb54a", "#ffd23f", "#ff9a3c", "#e8333a", "#a77bf3"];
+    for (var i = 0; i < 7; i++) {
+      var j = (i + 1) % 7;
+      out += '<polygon points="' + P([outer[i], outer[j], inner[j], inner[i]]) + '" fill="' + cols[i] + '" stroke="#1b1b1b" stroke-width="1.8" stroke-linejoin="round"/>';
+    }
+    out += '<polygon points="' + P(inner) + '" fill="#fff" opacity=".9" stroke="#1b1b1b" stroke-width="2" stroke-linejoin="round"/>';
+    out += '<polygon points="' + P(outer) + '" fill="none" stroke="#1b1b1b" stroke-width="5" stroke-linejoin="round"/>';
+    return out + '<ellipse cx="42" cy="44" rx="5" ry="3" fill="#fff" opacity=".9" transform="rotate(-30 42 44)"/>';
+  }
+  function specialSvg(id) {
+    if (id === "sp-rainbow") return rainbowSvg();
+    if (id === "sp-sun") {
+      var pts = [];
+      for (var i = 0; i < 24; i++) { var a = -Math.PI / 2 + i * Math.PI / 12, r = i % 2 ? 34 : 47; pts.push([50 + r * Math.cos(a), 50 + r * Math.sin(a)]); }
+      return gemSvg("#ffb020", { pts: pts, c: [50, 50] }) +
+        '<circle cx="50" cy="50" r="13" fill="#ffe066" stroke="#1b1b1b" stroke-width="2.5"/>' +
+        '<circle cx="45" cy="45" r="3.5" fill="#fff"/>';
+    }
+    if (id === "sp-ocean") {
+      return gemSvg("#1f9ad6", { pts: ring(12, 50, 52, 46, 0, 38), c: [50, 52] }) +
+        '<path d="M14 62 Q24 54 34 62 T54 62 T74 62 T88 60" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M22 72 Q30 66 38 72 T54 72 T70 72 T80 70" fill="none" stroke="#bff3ff" stroke-width="3" stroke-linecap="round"/>';
+    }
+    // Кристалната корона: бяла корона с камъчета
+    return gemSvg("#e3ecff", { pts: [[8, 86], [8, 30], [29, 52], [50, 12], [71, 52], [92, 30], [92, 86]], c: [50, 62] }) +
+      '<rect x="8" y="76" width="84" height="10" fill="#ffd23f" stroke="#1b1b1b" stroke-width="3"/>' +
+      '<circle cx="8" cy="28" r="6" fill="#e8333a" stroke="#1b1b1b" stroke-width="2.5"/>' +
+      '<circle cx="50" cy="11" r="7" fill="#3a8dff" stroke="#1b1b1b" stroke-width="2.5"/>' +
+      '<circle cx="92" cy="28" r="6" fill="#3cb54a" stroke="#1b1b1b" stroke-width="2.5"/>' +
+      '<circle cx="50" cy="81" r="4" fill="#ff6fae" stroke="#1b1b1b" stroke-width="1.5"/>' +
+      '<circle cx="28" cy="81" r="3" fill="#2ec4b6" stroke="#1b1b1b" stroke-width="1.5"/>' +
+      '<circle cx="72" cy="81" r="3" fill="#a77bf3" stroke="#1b1b1b" stroke-width="1.5"/>';
+  }
+
   function diamond(color, cls) {
+    if (color === WHITE || SPECIAL[color]) {
+      return '<svg class="diamond ' + (color === WHITE ? "white" : "special " + color) + (cls ? " " + cls : "") + '" viewBox="0 0 100 100" aria-hidden="true">' +
+        (color === WHITE ? whiteSvg() : specialSvg(color)) + "</svg>";
+    }
     if (color === MAGIC) {
       return '<svg class="diamond magic' + (cls ? " " + cls : "") + '" viewBox="0 0 100 100" aria-hidden="true">' + magicSvg() + "</svg>";
     }
@@ -234,7 +321,7 @@ window.Rewards = (function () {
   var pill = null, dlg = null;
   // ⭐ брой, после всеки вид диамант със своята бройка (в реда на COLORS; старите жълти – накрая)
   function summary(d, cls) {
-    var counts = {}, order = COLORS.concat(["#ffd23f", MAGIC]);
+    var counts = {}, order = ORDER;
     d.diamonds.forEach(function (c) { counts[c] = (counts[c] || 0) + 1; });
     var html = '<span class="' + cls + ' st-star">' + star() + "<b>" + d.stars + "</b></span>";
     order.forEach(function (c) {
@@ -295,13 +382,16 @@ window.Rewards = (function () {
   function shopHead(d, tab) {
     return '<h2>Магазин</h2><p class="shop-have">Имаш ' + starNum(d.stars) + "</p>" +
       '<div class="shop-tabs"><button type="button" class="shop-tab' + (tab === "buy" ? " on" : "") + '" data-tab="buy">Купи</button>' +
+      '<button type="button" class="shop-tab' + (tab === "special" ? " on" : "") + '" data-tab="special">Специални</button>' +
       '<button type="button" class="shop-tab' + (tab === "sell" ? " on" : "") + '" data-tab="sell">Продай</button></div>' +
       '<div class="shop-list"></div><p class="shop-msg" aria-live="polite"></p>' +
       '<button type="button" class="big-btn big-btn-small shop-back">← Съкровище</button>';
   }
   function wireHead(v) {
     v.querySelectorAll(".shop-tab").forEach(function (t) {
-      t.addEventListener("click", function () { (t.dataset.tab === "sell" ? sellListView : shopView)(); });
+      t.addEventListener("click", function () {
+        ({ buy: shopView, special: specialListView, sell: sellListView })[t.dataset.tab]();
+      });
     });
     v.querySelector(".shop-back").addEventListener("click", treasureView);
   }
@@ -338,8 +428,8 @@ window.Rewards = (function () {
     wireHead(v);
     var list = v.querySelector(".shop-list"), msg = v.querySelector(".shop-msg");
     d.diamonds.forEach(function (c) { counts[c] = (counts[c] || 0) + 1; });
-    COLORS.concat(["#ffd23f", MAGIC]).forEach(function (c) {
-      if (!counts[c]) return;
+    ORDER.forEach(function (c) {
+      if (!counts[c] || !sellable(c)) return;
       var it = document.createElement("button");
       it.type = "button";
       it.className = "shop-item" + (c === MAGIC ? " legend" : "");
@@ -350,9 +440,71 @@ window.Rewards = (function () {
       it.addEventListener("click", function () { sellView(c); });
       list.appendChild(it);
     });
-    if (!d.diamonds.length) msg.textContent = "Още нямаш диаманти за продаване.";
-    else msg.textContent = "Диамантът се продава за половината от цената му.";
+    if (!list.children.length) msg.textContent = "Още нямаш диаманти за продаване.";
+    else msg.textContent = "Диамантът се продава за половината от цената му. Белите и специалните не се продават.";
     msg.classList.add("info");
+  }
+
+  // цената на специален диамант: малки диаманти с бройки (зелено – има ги, червено – липсват)
+  function costHtml(id, d) {
+    var have = countAll(d), need = SPECIAL[id].cost, html = "";
+    for (var c in need) {
+      var ok = (have[c] || 0) >= need[c];
+      html += '<span class="cost-it' + (ok ? " ok" : " no") + '">' + diamond(c) + "<b>" + (have[c] || 0) + "/" + need[c] + "</b></span>";
+    }
+    return '<span class="cost">' + html + "</span>";
+  }
+
+  function specialListView() {
+    var d = load(), v = dlg.querySelector(".tr-view");
+    v.className = "tr-view shop specials";
+    v.innerHTML = shopHead(d, "special");
+    wireHead(v);
+    var list = v.querySelector(".shop-list"), msg = v.querySelector(".shop-msg");
+    msg.textContent = "Купуват се с диаманти от различните игри.";
+    msg.classList.add("info");
+    SPECIALS.forEach(function (sp) {
+      var poor = Object.keys(missing(sp.id, d)).length > 0;
+      var it = document.createElement("button");
+      it.type = "button";
+      it.className = "shop-item sp-item" + (poor ? " poor" : "");
+      it.setAttribute("aria-label", sp.name);
+      it.innerHTML = diamond(sp.id) + '<span class="sp-info"><span class="legend-name">' + sp.name + "</span>" + costHtml(sp.id, d) + "</span>";
+      it.addEventListener("click", function () {
+        if (!poor) { specialBuyView(sp.id); return; }
+        sfx("wrong");
+        it.classList.remove("shake"); void it.offsetWidth; it.classList.add("shake");
+        var miss = missing(sp.id, d), html = "Трябват още: ";
+        for (var c in miss) html += '<span class="eq-n">' + diamond(c) + "<b>" + miss[c] + "</b></span> ";
+        msg.classList.remove("info");
+        msg.innerHTML = html;
+      });
+      list.appendChild(it);
+    });
+  }
+
+  function specialBuyView(id) {
+    var d = load(), sp = SPECIAL[id], v = dlg.querySelector(".tr-view"), busy = false, give = "";
+    for (var c in sp.cost) give += '<span class="eq-n">' + diamond(c) + "<b>" + sp.cost[c] + "</b></span>";
+    v.className = "tr-view buy";
+    v.innerHTML = '<h2>Купуваш ли?</h2><div class="buy-gem">' + diamond(id) + '</div><p class="sp-name">' + sp.name + "</p>" +
+      '<p class="buy-eq give"><span class="give-lbl">Даваш:</span>' + give + "</p>" +
+      '<div class="finish-buttons"><button type="button" class="big-btn big-btn-main">Купи!</button>' +
+      '<button type="button" class="big-btn">Не</button></div>';
+    var btns = v.querySelectorAll(".finish-buttons .big-btn");
+    btns[1].addEventListener("click", specialListView);
+    btns[0].addEventListener("click", function () {
+      if (busy || !buySpecial(id)) return;
+      busy = true;
+      sfx("coins");
+      v.querySelector("h2").textContent = "Твой е!";
+      v.querySelector(".finish-buttons").style.visibility = "hidden";
+      var gem = v.querySelector(".buy-gem");
+      gem.classList.add("bought");
+      burst(gem);
+      if (id === "sp-crown" && window.Fx && Fx.fireworks) setTimeout(Fx.fireworks, 600);
+      setTimeout(function () { if (!dlg.hidden && v.classList.contains("buy")) specialListView(); }, id === "sp-crown" ? 3200 : 1700);
+    });
   }
 
   // монетки (звездички) излитат около диаманта
@@ -428,7 +580,19 @@ window.Rewards = (function () {
     treasureView();
     dlg.hidden = false;
   }
+  function markMenuGems() {
+    document.querySelectorAll(".menu .game-card").forEach(function (card) {
+      var id = (card.getAttribute("href") || "").split("?")[0].replace(/\.html$/, "");
+      if (!GAME_GEM[id] || card.querySelector(".card-gem")) return;
+      var g = document.createElement("span");
+      g.className = "card-gem";
+      g.title = "В тази игра печелиш този диамант";
+      g.innerHTML = diamond(GAME_GEM[id]);
+      card.appendChild(g);
+    });
+  }
   function mountPill() {
+    markMenuGems();
     if (!document.querySelector(".topbar, .menu")) return;
     pill = document.createElement("button");
     pill.type = "button";
@@ -534,14 +698,14 @@ window.Rewards = (function () {
   var maze = null;   // текущият лабиринт (за автоматичните проверки)
 
   // Лабиринт за ниво 1..6 в прозорец над играта; done(color) – след наградата.
-  function playMaze(mazeLevel, done) {
+  function playMaze(mazeLevel, done, gem) {
     var n = LEVEL_SIZES[Math.max(1, Math.min(LEVEL_SIZES.length, mazeLevel)) - 1];
     var grid = generate(n, mazeLevel >= 3 ? Math.floor(n / 2) : 0), S = grid.length;
     var edge = [];
     for (var i = 0; i < n; i++) edge.push([2 * i + 1, 1], [2 * i + 1, S - 2], [1, 2 * i + 1], [S - 2, 2 * i + 1]);
     var start = edge[rand(edge.length)], goal = farthest(grid, start[0], start[1]);
     var th = THEMES[rand(THEMES.length)];
-    var color = COLORS[rand(COLORS.length)];
+    var color = gem || COLORS[rand(COLORS.length)];
     var t = { S: S, grid: grid, start: start, goal: goal, path: [start], locked: false };
     var toGoal = distances(grid, goal[0], goal[1]), far = toGoal[start[0] + "," + start[1]] || 1;
     // „клик“ при всяка стъпка – колкото по-близо до целта, толкова по-висок тон
@@ -734,12 +898,12 @@ window.Rewards = (function () {
     playMaze(mazeLevel, function (color) {
       show(color);
       if (perfect) bonus();
-    });
+    }, GAME_GEM[gameId()]);
   }
 
   /* Бонус диамант за ниво без нито една грешка – появява се на „Браво!“ след малко. */
   function bonus() {
-    var color = COLORS[rand(COLORS.length)];
+    var color = WHITE;
     addDiamond(color);
     var host = document.getElementById("finish-stars");
     if (!host) return;
@@ -747,7 +911,7 @@ window.Rewards = (function () {
     if (!row) { row = document.createElement("span"); row.className = "finish-gem"; host.appendChild(row); }
     var b = document.createElement("span");
     b.className = "gem-bonus";
-    b.innerHTML = diamond(color) + "<em>Бонус!</em>";
+    b.innerHTML = diamond(color) + "<em>Без грешка!</em>";
     setTimeout(function () {
       row.appendChild(b);
       if (window.Sounds) (Sounds.coins || Sounds.correct)();
@@ -757,7 +921,7 @@ window.Rewards = (function () {
   // Колко струва цялото съкровище (в звезди): звездите + цената на всеки диамант
   function wealth() {
     var d = load(), w = d.stars;
-    d.diamonds.forEach(function (c) { w += PRICES[c] || 30; });
+    d.diamonds.forEach(function (c) { w += PRICES[c] || VALUE[c] || 30; });
     return w;
   }
 
@@ -767,6 +931,10 @@ window.Rewards = (function () {
     playMaze: playMaze,
     totals: totals,
     buy: buy,
+    buySpecial: buySpecial,
+    SPECIALS: SPECIALS,
+    GAME_GEM: GAME_GEM,
+    WHITE: WHITE,
     sell: sell,
     MAGIC: MAGIC,
     wealth: wealth,
