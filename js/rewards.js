@@ -246,7 +246,7 @@ window.Rewards = (function () {
     if (!pill) return;
     pill.innerHTML = summary(load(), "stat");
     // при много видове – на два реда (изправено); игрите оставят място отдолу
-    var n = pill.children.length, two = n > (document.querySelector(".topbar") ? 6 : 4);
+    var n = pill.children.length, two = n > 6;
     pill.classList.toggle("two-rows", two);
     pill.style.setProperty("--n", n);
     pill.style.setProperty("--cols", two ? Math.ceil(n / 2) : n);

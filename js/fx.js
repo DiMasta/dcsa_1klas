@@ -196,12 +196,14 @@
   function init() {
     // в игрите (изправено) емблемата е горе в средата – вж. hud.css
     if (document.querySelector(".topbar")) document.documentElement.classList.add("game-page");
+    // в менюто (изправено) емблемата също е горе в средата – вж. hud.css
+    if (document.querySelector(".menu")) document.documentElement.classList.add("menu-page");
     addEmblem();
     addCloseButtons();
     placeEmblem();
     window.addEventListener("resize", placeEmblem);
     if (window.ResizeObserver) {
-      var card = document.querySelector(".card");
+      var card = document.querySelector(".card, .menu");
       if (card) new ResizeObserver(placeEmblem).observe(card);
     }
     setTimeout(placeEmblem, 400);
@@ -223,6 +225,17 @@
       e.style.width = Math.round(h / 0.84) + "px";
       e.style.top = Math.round((a + b) / 2 - h / 2) + "px";
       e.style.left = Math.round(c.left + c.width / 2) + "px";
+      return;
+    }
+    // меню, изправено: горе в средата, между бутоните (🏠 🔄 … 🔊) и картите с игрите
+    var first = document.querySelector(".menu .game-card");
+    if (first && innerWidth / innerHeight < 1.2) {
+      var top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hud-top")) || 12;
+      var fb = first.getBoundingClientRect().top;
+      var mh = Math.max(emb * 0.7, Math.min(fb - top - 10, emb * 1.1));
+      e.style.height = Math.round(mh) + "px";
+      e.style.width = Math.round(mh / 0.84) + "px";
+      e.style.top = Math.round((top + fb) / 2 - mh / 2) + "px";
       return;
     }
     var pill = document.querySelector(".hud-stats");

@@ -296,7 +296,7 @@ html, body, button, a, .card, .menu, .overlay {
 
 /* Място за два реда съкровище в менюто (изправено) */
 @media (max-aspect-ratio: 6/5) {
-  .hud-two-rows .menu { padding-bottom: calc(var(--hud) * 2 + 30px); --cw: min(calc((100vw - 32px - var(--gap)) / 2 - 10px), calc((100dvh - 160px - var(--hud) - 3 * var(--gap)) / 4 / 1.12 - 4px), 230px); }
+  .hud-two-rows .menu { padding-bottom: calc(var(--hud) * 2 + 30px); --cw: min(calc((100vw - 32px - var(--gap)) / 2 - 10px), calc((100dvh - 174px - var(--hud) - 3 * var(--gap)) / 4 / 1.12 - 4px), 230px); }
 }
 
 /* Нисък хоризонтален екран: вдясно е колоната със съкровището – менюто се отмества */
@@ -386,9 +386,12 @@ html, body, button, a, .card, .menu, .overlay {
     transform: translateX(-50%) rotate(-4deg);
   }
   .game-page .emblem:active { transform: translateX(-50%) rotate(-4deg) scale(.9); }
+  /* менюто: и там емблемата е горе в средата (височината и мястото – от js/fx.js) */
+  .menu-page .emblem { left: 50%; bottom: auto; top: var(--hud-top); transform: translateX(-50%) rotate(-4deg); }
+  .menu-page .emblem:active { transform: translateX(-50%) rotate(-4deg) scale(.9); }
 }
 @media (max-aspect-ratio: 6/5) and (hover: hover) {
-  .game-page .emblem:hover { transform: translateX(-50%) rotate(3deg) scale(1.08); }
+  .game-page .emblem:hover, .menu-page .emblem:hover { transform: translateX(-50%) rotate(3deg) scale(1.08); }
 }
 /* Нисък хоризонтален телефон: точките за напредък са по-горе, не опират в картата */
 @media (min-aspect-ratio: 6/5) and (max-height: 560px) {
@@ -398,8 +401,8 @@ html, body, button, a, .card, .menu, .overlay {
 }
 /* В игрите (изправено) емблемата е горе – съкровището може да е по-широко */
 @media (max-aspect-ratio: 6/5) {
-  .game-page .hud-stats { max-width: calc(100vw - 20px); font-size: min(calc(var(--hud) * 0.44), calc((100vw - 64px) / (var(--n, 2) * 2.7))); }
-  .game-page .hud-stats.two-rows { font-size: min(calc(var(--hud) * 0.4), calc((100vw - 70px) / (var(--cols) * 2.95))); }
+  .game-page .hud-stats, .menu-page .hud-stats { max-width: calc(100vw - 20px); font-size: min(calc(var(--hud) * 0.44), calc((100vw - 64px) / (var(--n, 2) * 2.7))); }
+  .game-page .hud-stats.two-rows, .menu-page .hud-stats.two-rows { font-size: min(calc(var(--hud) * 0.4), calc((100vw - 90px) / (var(--cols) * 3.6))); }
 }
 
 @media (max-aspect-ratio: 6/5) {

@@ -31,10 +31,10 @@
   align-content: center;
   /* 2 на ред; височината трябва да побере 3 реда */
   --gap: clamp(14px, 4vw, 28px);
-  --cw: min(calc((100vw - 32px - var(--gap)) / 2 - 10px), calc((100vh - 160px - 3 * var(--gap)) / 4 / 1.12 - 4px), 230px);
-  --cw: min(calc((100vw - 32px - var(--gap)) / 2 - 10px), calc((100dvh - 160px - 3 * var(--gap)) / 4 / 1.12 - 4px), 230px);
+  --cw: min(calc((100vw - 32px - var(--gap)) / 2 - 10px), calc((100vh - 174px - 3 * var(--gap)) / 4 / 1.12 - 4px), 230px);
+  --cw: min(calc((100vw - 32px - var(--gap)) / 2 - 10px), calc((100dvh - 174px - 3 * var(--gap)) / 4 / 1.12 - 4px), 230px);
   gap: var(--gap);
-  padding: 76px 16px 80px;
+  padding: 90px 16px 80px;   /* горе – място за бутоните и емблемата */
 }
 
 .game-card {
