@@ -92,8 +92,8 @@
     display: flex;
     bottom: auto; left: auto;
     top: calc(var(--hud-top) + var(--hud) + 10px);
-    right: calc(var(--hud-side) + var(--hud) / 2);
-    transform: translateX(50%);
+    right: var(--hud-side);
+    transform: none;
     height: auto;
     width: auto;
     min-width: calc(var(--hud) * 1.25);
@@ -106,7 +106,7 @@
     max-width: none;
     align-items: center;
   }
-  .hud-stats:active { transform: translate(calc(50% + 2px), 3px); }
+  .hud-stats:active { transform: translate(2px, 3px); }
   .hud-stats .stat { gap: 3px; }
   .hud-stats .st-star { margin-right: 0; }
 }
@@ -408,4 +408,15 @@ html, body, button, a, .card, .menu, .overlay {
 @media (max-aspect-ratio: 6/5) {
   .hud-stats.two-rows .stat { flex: 0 0 3.6em; justify-content: center; }
   .hud-stats.two-rows .st-star { margin-right: 0; }
+}
+
+/* Нисък хоризонтален екран: картата е в естествения си размер, а js/fx.js (fitCard) я смалява
+   и центрира между емблемата, съкровището и точките – нищо не се застъпва. */
+@media (min-aspect-ratio: 6/5) and (max-height: 560px) {
+  .game-page .game { padding-left: 0; padding-right: 0; overflow: clip; }
+  .game-page .card {
+    width: max-content;
+    max-width: none;
+    transform: translate(var(--fx, 0px), var(--fy, 0px)) scale(var(--fit, 1));
+  }
 }

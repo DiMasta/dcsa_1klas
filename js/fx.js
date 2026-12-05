@@ -200,13 +200,41 @@
     if (document.querySelector(".menu")) document.documentElement.classList.add("menu-page");
     addEmblem();
     addCloseButtons();
-    placeEmblem();
-    window.addEventListener("resize", placeEmblem);
+    layout();
+    window.addEventListener("resize", layout);
     if (window.ResizeObserver) {
       var card = document.querySelector(".card, .menu");
-      if (card) new ResizeObserver(placeEmblem).observe(card);
+      if (card) new ResizeObserver(layout).observe(card);
     }
-    setTimeout(placeEmblem, 400);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+    setTimeout(layout, 400);
+  }
+
+  function layout() { fitCard(); placeEmblem(); }
+
+  /* Нисък хоризонтален екран (легнал телефон): картата с играта се смалява и мести, така че
+     да е изцяло между емблемата (вляво), съкровището (вдясно) и точките за напредък (горе).
+     Така нищо не се застъпва и не излиза от екрана, каквато и да е играта. */
+  var SHORT_LAND = window.matchMedia ? matchMedia("(min-aspect-ratio: 6/5) and (max-height: 560px)") : null;
+  function fitCard() {
+    var card = document.querySelector(".game .card");
+    if (!card) return;
+    card.style.setProperty("--fit", 1);
+    card.style.setProperty("--fx", "0px");
+    card.style.setProperty("--fy", "0px");
+    if (!SHORT_LAND || !SHORT_LAND.matches) return;
+    var r = card.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var e = document.querySelector(".emblem"), pill = document.querySelector(".hud-stats"), dots = document.querySelector(".topbar .progress");
+    var L = (e ? e.getBoundingClientRect().right : 70) + 6;
+    var p = pill ? pill.getBoundingClientRect() : null;
+    var R = (p && p.width && p.left > innerWidth * 0.6 ? p.left : innerWidth - 70) - 10;   // 10 – и сянката
+    var T = (dots ? dots.getBoundingClientRect().bottom : 20) + 6;
+    var B = innerHeight - 10;
+    var s = Math.min(1, (R - L) / r.width, (B - T) / r.height);
+    card.style.setProperty("--fit", s.toFixed(4));
+    card.style.setProperty("--fx", Math.round((L + R) / 2 - (r.left + r.width / 2)) + "px");
+    card.style.setProperty("--fy", Math.round((T + B) / 2 - (r.top + r.height / 2)) + "px");
   }
 
   // В игрите (изправено) емблемата е точно по средата между точките за напредък и картата.
@@ -250,5 +278,5 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 
-  window.Fx = { fireworks: fireworks, power: power, place: placeEmblem };
+  window.Fx = { fireworks: fireworks, power: power, place: layout };
 })();
