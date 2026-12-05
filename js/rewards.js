@@ -382,7 +382,6 @@ window.Rewards = (function () {
   function shopHead(d, tab) {
     return '<h2>Магазин</h2><p class="shop-have">Имаш ' + starNum(d.stars) + "</p>" +
       '<div class="shop-tabs"><button type="button" class="shop-tab' + (tab === "buy" ? " on" : "") + '" data-tab="buy">Купи</button>' +
-      '<button type="button" class="shop-tab' + (tab === "special" ? " on" : "") + '" data-tab="special">Специални</button>' +
       '<button type="button" class="shop-tab' + (tab === "sell" ? " on" : "") + '" data-tab="sell">Продай</button></div>' +
       '<div class="shop-list"></div><p class="shop-msg" aria-live="polite"></p>' +
       '<button type="button" class="big-btn big-btn-small shop-back">← Съкровище</button>';
@@ -390,7 +389,7 @@ window.Rewards = (function () {
   function wireHead(v) {
     v.querySelectorAll(".shop-tab").forEach(function (t) {
       t.addEventListener("click", function () {
-        ({ buy: shopView, special: specialListView, sell: sellListView })[t.dataset.tab]();
+        (t.dataset.tab === "sell" ? sellListView : shopView)();
       });
     });
     v.querySelector(".shop-back").addEventListener("click", treasureView);
@@ -402,23 +401,65 @@ window.Rewards = (function () {
     v.innerHTML = shopHead(d, "buy");
     wireHead(v);
     var list = v.querySelector(".shop-list"), msg = v.querySelector(".shop-msg");
-    shopColors().concat([MAGIC]).forEach(function (c) {
-      var price = PRICES[c], poor = d.stars < price, magic = c === MAGIC;
+    function sec(text) {
+      var h = document.createElement("div");
+      h.className = "shop-sec";
+      h.innerHTML = text;
+      list.appendChild(h);
+    }
+    function shake(it, html) {
+      sfx("wrong");
+      it.classList.remove("shake"); void it.offsetWidth; it.classList.add("shake");
+      msg.innerHTML = html;
+    }
+    // 1) за звезди
+    sec("За звезди " + star());
+    shopColors().forEach(function (c) {
+      var price = PRICES[c], poor = d.stars < price;
       var it = document.createElement("button");
       it.type = "button";
-      it.className = "shop-item" + (magic ? " legend" : "") + (poor ? " poor" : "");
-      it.setAttribute("aria-label", (magic ? "Вълшебен диамант" : "Диамант") + " за " + price + " звезди");
-      it.innerHTML = diamond(c) + (magic ? '<span class="legend-name">Вълшебен диамант</span>' : "") +
-        '<span class="price">' + star() + "<b>" + price + "</b></span>";
+      it.className = "shop-item" + (poor ? " poor" : "");
+      it.setAttribute("aria-label", "Диамант за " + price + " звезди");
+      it.innerHTML = diamond(c) + '<span class="price">' + star() + "<b>" + price + "</b></span>";
       it.addEventListener("click", function () {
         if (!poor) { buyView(c); return; }
         // не стигат – показваме колко още трябват (сметката)
-        sfx("wrong");
-        it.classList.remove("shake"); void it.offsetWidth; it.classList.add("shake");
-        msg.innerHTML = "Трябват още: " + price + " − " + d.stars + " = " + starNum(price - d.stars);
+        shake(it, "Трябват още: " + price + " − " + d.stars + " = " + starNum(price - d.stars));
       });
       list.appendChild(it);
     });
+    // 2) специалните – за диаманти от различните игри
+    sec("За диаманти " + diamond("#3a8dff") + diamond("#e8333a") + diamond("#3cb54a"));
+    SPECIALS.forEach(function (sp) {
+      var poor = Object.keys(missing(sp.id, d)).length > 0;
+      var it = document.createElement("button");
+      it.type = "button";
+      it.className = "shop-item sp-item" + (poor ? " poor" : "");
+      it.setAttribute("aria-label", sp.name);
+      it.innerHTML = diamond(sp.id) + '<span class="sp-info"><span class="legend-name">' + sp.name + "</span>" + costHtml(sp.id, d) + "</span>";
+      it.addEventListener("click", function () {
+        if (!poor) { specialBuyView(sp.id); return; }
+        var miss = missing(sp.id, d), html = "Трябват още: ";
+        for (var c in miss) html += '<span class="eq-n">' + diamond(c) + "<b>" + miss[c] + "</b></span> ";
+        shake(it, html);
+      });
+      list.appendChild(it);
+    });
+    // 3) вълшебният – почти недостижим
+    sec("Най-скъпият");
+    (function () {
+      var price = PRICES[MAGIC], poor = d.stars < price;
+      var it = document.createElement("button");
+      it.type = "button";
+      it.className = "shop-item legend" + (poor ? " poor" : "");
+      it.setAttribute("aria-label", "Вълшебен диамант за " + price + " звезди");
+      it.innerHTML = diamond(MAGIC) + '<span class="legend-name">Вълшебен диамант</span><span class="price">' + star() + "<b>" + price + "</b></span>";
+      it.addEventListener("click", function () {
+        if (!poor) { buyView(MAGIC); return; }
+        shake(it, "Трябват още: " + price + " − " + d.stars + " = " + starNum(price - d.stars));
+      });
+      list.appendChild(it);
+    })();
   }
 
   function sellListView() {
@@ -455,34 +496,6 @@ window.Rewards = (function () {
     return '<span class="cost">' + html + "</span>";
   }
 
-  function specialListView() {
-    var d = load(), v = dlg.querySelector(".tr-view");
-    v.className = "tr-view shop specials";
-    v.innerHTML = shopHead(d, "special");
-    wireHead(v);
-    var list = v.querySelector(".shop-list"), msg = v.querySelector(".shop-msg");
-    msg.textContent = "Купуват се с диаманти от различните игри.";
-    msg.classList.add("info");
-    SPECIALS.forEach(function (sp) {
-      var poor = Object.keys(missing(sp.id, d)).length > 0;
-      var it = document.createElement("button");
-      it.type = "button";
-      it.className = "shop-item sp-item" + (poor ? " poor" : "");
-      it.setAttribute("aria-label", sp.name);
-      it.innerHTML = diamond(sp.id) + '<span class="sp-info"><span class="legend-name">' + sp.name + "</span>" + costHtml(sp.id, d) + "</span>";
-      it.addEventListener("click", function () {
-        if (!poor) { specialBuyView(sp.id); return; }
-        sfx("wrong");
-        it.classList.remove("shake"); void it.offsetWidth; it.classList.add("shake");
-        var miss = missing(sp.id, d), html = "Трябват още: ";
-        for (var c in miss) html += '<span class="eq-n">' + diamond(c) + "<b>" + miss[c] + "</b></span> ";
-        msg.classList.remove("info");
-        msg.innerHTML = html;
-      });
-      list.appendChild(it);
-    });
-  }
-
   function specialBuyView(id) {
     var d = load(), sp = SPECIAL[id], v = dlg.querySelector(".tr-view"), busy = false, give = "";
     for (var c in sp.cost) give += '<span class="eq-n">' + diamond(c) + "<b>" + sp.cost[c] + "</b></span>";
@@ -492,7 +505,7 @@ window.Rewards = (function () {
       '<div class="finish-buttons"><button type="button" class="big-btn big-btn-main">Купи!</button>' +
       '<button type="button" class="big-btn">Не</button></div>';
     var btns = v.querySelectorAll(".finish-buttons .big-btn");
-    btns[1].addEventListener("click", specialListView);
+    btns[1].addEventListener("click", shopView);
     btns[0].addEventListener("click", function () {
       if (busy || !buySpecial(id)) return;
       busy = true;
@@ -503,7 +516,7 @@ window.Rewards = (function () {
       gem.classList.add("bought");
       burst(gem);
       if (id === "sp-crown" && window.Fx && Fx.fireworks) setTimeout(Fx.fireworks, 600);
-      setTimeout(function () { if (!dlg.hidden && v.classList.contains("buy")) specialListView(); }, id === "sp-crown" ? 3200 : 1700);
+      setTimeout(function () { if (!dlg.hidden && v.classList.contains("buy")) shopView(); }, id === "sp-crown" ? 3200 : 1700);
     });
   }
 
