@@ -380,9 +380,9 @@ window.Rewards = (function () {
 
   // Магазин: два раздела – „Купи“ и „Продай“
   function shopHead(d, tab) {
-    return '<h2>Магазин</h2><p class="shop-have">Имаш ' + starNum(d.stars) + "</p>" +
+    return '<h2>Магазин</h2><div class="shop-top"><p class="shop-have">Имаш ' + starNum(d.stars) + "</p>" +
       '<div class="shop-tabs"><button type="button" class="shop-tab' + (tab === "buy" ? " on" : "") + '" data-tab="buy">Купи</button>' +
-      '<button type="button" class="shop-tab' + (tab === "sell" ? " on" : "") + '" data-tab="sell">Продай</button></div>' +
+      '<button type="button" class="shop-tab' + (tab === "sell" ? " on" : "") + '" data-tab="sell">Продай</button></div></div>' +
       '<div class="shop-list"></div><p class="shop-msg" aria-live="polite"></p>' +
       '<button type="button" class="big-btn big-btn-small shop-back">← Съкровище</button>';
   }
@@ -428,15 +428,29 @@ window.Rewards = (function () {
       });
       list.appendChild(it);
     });
+    // вълшебният – почти недостижим, последен сред тези за звезди
+    (function () {
+      var price = PRICES[MAGIC], poor = d.stars < price;
+      var it = document.createElement("button");
+      it.type = "button";
+      it.className = "shop-item legend" + (poor ? " poor" : "");
+      it.setAttribute("aria-label", "Вълшебен диамант за " + price + " звезди");
+      it.innerHTML = diamond(MAGIC) + '<span class="price">' + star() + "<b>" + price + "</b></span>";
+      it.addEventListener("click", function () {
+        if (!poor) { buyView(MAGIC); return; }
+        shake(it, "Трябват още: " + price + " − " + d.stars + " = " + starNum(price - d.stars));
+      });
+      list.appendChild(it);
+    })();
     // 2) специалните – за диаманти от различните игри
-    sec("За диаманти " + diamond("#3a8dff") + diamond("#e8333a") + diamond("#3cb54a"));
+    sec("За диаманти от игрите " + diamond("#3a8dff") + diamond("#e8333a") + diamond("#3cb54a"));
     SPECIALS.forEach(function (sp) {
       var poor = Object.keys(missing(sp.id, d)).length > 0;
       var it = document.createElement("button");
       it.type = "button";
       it.className = "shop-item sp-item" + (poor ? " poor" : "");
       it.setAttribute("aria-label", sp.name);
-      it.innerHTML = diamond(sp.id) + '<span class="sp-info"><span class="legend-name">' + sp.name + "</span>" + costHtml(sp.id, d) + "</span>";
+      it.innerHTML = diamond(sp.id) + costHtml(sp.id, d);
       it.addEventListener("click", function () {
         if (!poor) { specialBuyView(sp.id); return; }
         var miss = missing(sp.id, d), html = "Трябват още: ";
@@ -445,22 +459,22 @@ window.Rewards = (function () {
       });
       list.appendChild(it);
     });
-    // 3) вълшебният – почти недостижим
-    sec("Най-скъпият");
-    (function () {
-      var price = PRICES[MAGIC], poor = d.stars < price;
-      var it = document.createElement("button");
-      it.type = "button";
-      it.className = "shop-item legend" + (poor ? " poor" : "");
-      it.setAttribute("aria-label", "Вълшебен диамант за " + price + " звезди");
-      it.innerHTML = diamond(MAGIC) + '<span class="legend-name">Вълшебен диамант</span><span class="price">' + star() + "<b>" + price + "</b></span>";
-      it.addEventListener("click", function () {
-        if (!poor) { buyView(MAGIC); return; }
-        shake(it, "Трябват още: " + price + " − " + d.stars + " = " + starNum(price - d.stars));
-      });
-      list.appendChild(it);
-    })();
+    fitList(list);
   }
+
+  // Плочките са в em: намаляваме шрифта на списъка, докато всичко се събере без превъртане.
+  function fitList(list) {
+    var fs = 18;
+    list.style.fontSize = fs + "px";
+    while (fs > 8 && (list.scrollHeight > list.clientHeight + 1 || list.scrollWidth > list.clientWidth + 1)) {
+      fs -= 0.5;
+      list.style.fontSize = fs + "px";
+    }
+  }
+  window.addEventListener("resize", function () {
+    var l = dlg && !dlg.hidden && dlg.querySelector(".shop-list");
+    if (l) fitList(l);
+  });
 
   function sellListView() {
     var d = load(), v = dlg.querySelector(".tr-view"), counts = {};
@@ -476,14 +490,14 @@ window.Rewards = (function () {
       it.className = "shop-item" + (c === MAGIC ? " legend" : "");
       it.setAttribute("aria-label", "Продай за " + sellPrice(c) + " звезди");
       it.innerHTML = '<span class="have-n">' + counts[c] + "</span>" + diamond(c) +
-        (c === MAGIC ? '<span class="legend-name">Вълшебен диамант</span>' : "") +
         '<span class="price">+' + star() + "<b>" + sellPrice(c) + "</b></span>";
       it.addEventListener("click", function () { sellView(c); });
       list.appendChild(it);
     });
     if (!list.children.length) msg.textContent = "Още нямаш диаманти за продаване.";
-    else msg.textContent = "Диамантът се продава за половината от цената му. Белите и специалните не се продават.";
+    else msg.textContent = "За половин цена. Белите и специалните не се продават.";
     msg.classList.add("info");
+    fitList(list);
   }
 
   // цената на специален диамант: малки диаманти с бройки (зелено – има ги, червено – липсват)
@@ -491,7 +505,7 @@ window.Rewards = (function () {
     var have = countAll(d), need = SPECIAL[id].cost, html = "";
     for (var c in need) {
       var ok = (have[c] || 0) >= need[c];
-      html += '<span class="cost-it' + (ok ? " ok" : " no") + '">' + diamond(c) + "<b>" + (have[c] || 0) + "/" + need[c] + "</b></span>";
+      html += '<span class="cost-it' + (ok ? " ok" : " no") + '" title="' + (have[c] || 0) + "/" + need[c] + '">' + diamond(c) + (need[c] > 1 ? "<b>" + need[c] + "</b>" : "") + "</span>";
     }
     return '<span class="cost">' + html + "</span>";
   }

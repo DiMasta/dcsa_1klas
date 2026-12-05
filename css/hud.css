@@ -462,7 +462,7 @@ html, body, button, a, .card, .menu, .overlay {
   .shop-item.sp-item > .diamond { width: 42px; height: 42px; }
 }
 
-/* Прозорецът „Съкровище“ / „Магазин“ е винаги с един и същ размер; дългият списък се превърта вътре */
+/* Прозорецът „Съкровище“ / „Магазин“ е винаги с един и същ размер */
 .treasure-dialog .overlay-card {
   /* под бутоните 🏠 и 🔊 горе – те са над прозорците */
   height: min(560px, calc(100dvh - 2 * (var(--hud-top) + var(--hud)) - 10px));
@@ -473,23 +473,66 @@ html, body, button, a, .card, .menu, .overlay {
 .treasure-dialog .tr-view { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; }
 .treasure-dialog .tr-view > * { flex: none; }
 .treasure-dialog .tr-view.shop { justify-content: flex-start; }
+.treasure-dialog .tr-view.shop h2 { font-size: clamp(26px, 7vw, 36px); margin-bottom: 4px; }
+
+/* „Имаш ⭐ 45“ и „Купи | Продай“ на един ред */
+.shop-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; margin-bottom: 8px; }
+.shop-top .shop-have, .shop-top .shop-tabs { margin: 0; }
+.shop-top .shop-have { font-size: 21px; }
+
+/* Всички диаманти се виждат без превъртане: плочките са в em, а js (fitList) смалява шрифта
+   на списъка, докато се съберат. */
 .treasure-dialog .tr-view.shop .shop-list {
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
-  overflow-y: auto;
-  align-content: flex-start;
-  padding: 10px 8px 12px;
+  max-width: none;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: 0.55em;
+  padding: 2px 4px 6px;
   box-sizing: border-box;
-  border-top: 3px dashed #e0c45c;
-  border-bottom: 3px dashed #e0c45c;
-  -webkit-overflow-scrolling: touch;
 }
-.treasure-dialog .tr-view.shop .shop-msg { min-height: 2.4em; margin: 6px 0; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 4px; }
-.shop-sec { flex-basis: 100%; display: flex; align-items: center; justify-content: center; gap: 4px; margin: 4px 0 0; font-size: 17px; font-weight: 900; color: var(--navy, #14286b); }
-.shop-sec:first-child { margin-top: 0; }
-.shop-sec .star-icon, .shop-sec .diamond { width: 20px; height: 20px; }
+.treasure-dialog .shop-list .shop-item {
+  width: calc((100% - 3 * 0.55em) / 4);
+  max-width: 6.2em;
+  flex: none;
+  padding: 0.45em 0.2em 0.35em;
+  gap: 0.2em;
+  border-radius: 0.9em;
+}
+.treasure-dialog .shop-list .shop-item .diamond { width: 2.7em; height: 2.7em; }
+.treasure-dialog .shop-list .shop-item .price { font-size: 1.1em; }
+.treasure-dialog .shop-list .have-n { font-size: 0.85em; }
+/* вълшебният – като другите плочки, но златен и блестящ */
+.treasure-dialog .shop-list .shop-item.legend { flex-basis: auto; flex-direction: column; padding: 0.45em 0.2em 0.35em; gap: 0.2em; }
+.treasure-dialog .shop-list .shop-item.legend .diamond { width: 2.7em; height: 2.7em; }
+.treasure-dialog .shop-list .shop-item.legend .price { font-size: 1em; }
+/* специалните: диамантът и под него – какво се дава (сиво – още не стига) */
+.treasure-dialog .shop-list .shop-item.sp-item { flex-basis: auto; flex-direction: column; justify-content: flex-start; padding: 0.45em 0.25em 0.4em; gap: 0.3em; }
+.treasure-dialog .shop-list .shop-item.sp-item > .diamond { width: 2.7em; height: 2.7em; }
+.shop-item.sp-item .cost { justify-content: center; gap: 0.1em 0.12em; max-width: 5.6em; }
+.shop-item.sp-item .cost-it { position: relative; font-size: 1em; gap: 0; }
+.shop-item.sp-item .cost-it .diamond { width: 1.25em; height: 1.25em; }
+.shop-item.sp-item .cost-it b { font-size: 0.8em; margin-left: -0.05em; }
+.shop-item.sp-item .cost-it.no .diamond { opacity: .35; filter: grayscale(.7); }
+.shop-sec { flex-basis: 100%; display: flex; align-items: center; justify-content: center; gap: 0.25em; margin: 0.15em 0 -0.1em; font-size: 0.95em; font-weight: 900; color: var(--navy, #14286b); }
+.shop-sec .star-icon, .shop-sec .diamond { width: 1.15em; height: 1.15em; }
+.treasure-dialog .tr-view.shop .shop-msg { min-height: 1.5em; margin: 6px 0; font-size: 17px; line-height: 1.25; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 4px; }
+.treasure-dialog .tr-view.shop .shop-msg.info { font-size: 14px; }
+.treasure-dialog .shop-back { padding: 8px 18px; font-size: 17px; }
 @media (min-aspect-ratio: 6/5) and (max-height: 560px) {
   .treasure-dialog .overlay-card { height: calc(100dvh - 16px); }
-  .treasure-dialog .tr-view.shop .shop-msg { min-height: 1.4em; margin: 4px 0; }
+  .treasure-dialog .tr-view.shop h2 { font-size: 24px; margin-bottom: 2px; }
+  .shop-top { margin-bottom: 4px; }
+  .shop-top .shop-have { font-size: 18px; }
+  .treasure-dialog .shop-list .shop-item { width: calc((100% - 7 * 0.55em) / 8); }
+  /* специалните – хоризонтално: диамантът вляво, цената вдясно */
+  .treasure-dialog .shop-list .shop-item.sp-item { width: calc((100% - 3 * 0.55em) / 4); max-width: none; flex-direction: row; justify-content: center; align-items: center; }
+  .shop-item.sp-item .cost { max-width: 7em; }
+  .treasure-dialog .tr-view.shop .shop-msg { margin: 3px 0; font-size: 15px; }
+  .treasure-dialog .shop-back { padding: 4px 14px; font-size: 15px; }
 }
