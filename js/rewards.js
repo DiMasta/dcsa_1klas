@@ -251,6 +251,7 @@ window.Rewards = (function () {
     pill.style.setProperty("--n", n);
     pill.style.setProperty("--cols", two ? Math.ceil(n / 2) : n);
     document.documentElement.classList.toggle("hud-two-rows", two);
+    if (window.Fx && Fx.place) Fx.place();
   }
   // Картинка за бутона „Купи“: торба с парички и летящи монети със звездичка
   var MONEY_SVG = '<svg class="money-pic" viewBox="0 0 150 100" aria-hidden="true">' +

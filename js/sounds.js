@@ -209,7 +209,9 @@
   if (!core) core = window.SoundCore = createCore();
 
   // Докосване или клавиш в този екран пуска музиката (ако не е спряна).
-  ["pointerdown", "keydown"].forEach(function (ev) {
+  // На телефон браузърът разрешава звук чак когато пръстът се вдигне (pointerup/touchend/click),
+  // затова слушаме и тях – иначе музиката тръгваше едва при второто докосване.
+  ["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach(function (ev) {
     document.addEventListener(ev, function () { core.gesture(); }, true);
   });
 

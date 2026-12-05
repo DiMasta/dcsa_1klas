@@ -208,17 +208,34 @@
   }
 
   // В игрите (изправено) емблемата е точно по средата между точките за напредък и картата.
+  // Иначе (менюто, хоризонтално) – долу вляво, на една линия със средата на съкровището.
   function placeEmblem() {
-    var e = document.querySelector(".emblem"), dots = document.querySelector(".topbar .progress"), card = document.querySelector(".card");
-    if (!e || !dots || !card) return;
-    if (innerWidth / innerHeight >= 1.2) { e.style.top = ""; e.style.left = ""; return; }
-    var a = dots.getBoundingClientRect().bottom, b = card.getBoundingClientRect().top, h = e.offsetHeight;
-    var c = card.getBoundingClientRect();
-    e.style.top = Math.round((a + b) / 2 - h / 2) + "px";
-    e.style.left = Math.round(c.left + c.width / 2) + "px";
+    var e = document.querySelector(".emblem");
+    if (!e) return;
+    var dots = document.querySelector(".topbar .progress"), card = document.querySelector(".card");
+    var emb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--emb")) || 62;
+    e.style.width = e.style.height = e.style.top = e.style.left = e.style.bottom = "";
+    if (dots && card && innerWidth / innerHeight < 1.2) {
+      var a = dots.getBoundingClientRect().bottom, c = card.getBoundingClientRect(), b = c.top;
+      // колкото място има между точките и картата – толкова по-голяма (в разумни граници)
+      var h = Math.max(emb * 0.7, Math.min(b - a - 16, emb * 1.1));
+      e.style.height = Math.round(h) + "px";
+      e.style.width = Math.round(h / 0.84) + "px";
+      e.style.top = Math.round((a + b) / 2 - h / 2) + "px";
+      e.style.left = Math.round(c.left + c.width / 2) + "px";
+      return;
+    }
+    var pill = document.querySelector(".hud-stats");
+    if (!pill) return;
+    var p = pill.getBoundingClientRect();
+    // съкровището е долу (а не в колоната вдясно) – емблемата застава на неговата средна линия
+    if (p.height && p.bottom > innerHeight - 40 && p.left < innerWidth * 0.6) {
+      e.style.bottom = "auto";
+      e.style.top = Math.round(p.top + p.height / 2 - e.offsetHeight / 2) + "px";
+    }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 
-  window.Fx = { fireworks: fireworks, power: power };
+  window.Fx = { fireworks: fireworks, power: power, place: placeEmblem };
 })();

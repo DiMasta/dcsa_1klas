@@ -84,8 +84,11 @@
 
 /* Броене: картинките в мрежичка */
 .vals.count {
-  display: grid;
-  grid-template-columns: repeat(var(--c), var(--s));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  width: calc(var(--c) * var(--s) + (var(--c) - 1) * 1px);
   gap: 1px;
   --s: calc(min((var(--w) - 16px) / var(--c), (var(--h) - 14px) / var(--r)) * 0.95);
 }
