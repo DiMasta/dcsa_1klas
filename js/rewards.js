@@ -915,16 +915,80 @@ window.Rewards = (function () {
     // звездите вече са записани една по една при решаването на задачите
     var mazeLevel = maxLevel <= LEVEL_SIZES.length ? level : Math.max(1, Math.round(level * LEVEL_SIZES.length / maxLevel));
     var perfect = stars >= TASKS_PER_LEVEL;   // всяка задача – от първия път, без грешка
-    playMaze(mazeLevel, function (color) {
-      show(color);
-      if (perfect) bonus();
-    }, GAME_GEM[gameId()]);
+    function maze() {
+      playMaze(mazeLevel, function (color) {
+        show(color);
+        if (perfect) bonus();
+      }, GAME_GEM[gameId()]);
+    }
+    if (!perfect) { maze(); return; }
+    // без нито една грешка: веднага след последната звезда изскача белият диамант
+    addDiamond(WHITE);
+    whiteBurst(maze);
+  }
+
+  /* Белият диамант изскача като звездичката – в средата на играта, с лека заря около него
+     и надпис „Без грешка!“; после done(). */
+  function whiteBurst(done) {
+    var card = document.querySelector(".card"), r = card ? card.getBoundingClientRect() : null;
+    var cx = r ? r.left + r.width / 2 : innerWidth / 2, cy = r ? r.top + r.height / 2 : innerHeight / 2;
+    var box = document.createElement("div");
+    box.className = "white-burst";
+    box.style.left = cx + "px";
+    box.style.top = cy + "px";
+    box.innerHTML = diamond(WHITE) + "<em>Без грешка!</em>";
+    document.body.appendChild(box);
+    if (window.Sounds) (Sounds.coins || Sounds.correct)();
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var stop = reduce ? function () {} : sparkles(cx, cy, box.offsetWidth * 0.62);
+    setTimeout(function () { box.remove(); stop(); done(); }, 2600);
+  }
+
+  // Лека заря: няколко малки бели, сини и златни избухвания около диаманта (без тъмен фон).
+  function sparkles(cx, cy, R) {
+    var c = document.createElement("canvas");
+    c.className = "white-sparkles";
+    document.body.appendChild(c);
+    var dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+    c.width = W * dpr; c.height = H * dpr;
+    var ctx = c.getContext("2d");
+    ctx.scale(dpr, dpr);
+    var COLS = ["#3a8dff", "#ffd23f", "#ff6fae", "#2ec4b6", "#a77bf3"], sparks = [], t0 = performance.now(), fired = 0, alive = true;
+    var TIMES = [250, 600, 950, 1300, 1650];
+    function burst() {
+      var a = Math.random() * Math.PI * 2, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R * 0.8;
+      var col = COLS[Math.floor(Math.random() * COLS.length)], n = 40, sp = 3 + Math.random();
+      for (var i = 0; i < n; i++) {
+        var b = i / n * Math.PI * 2;
+        sparks.push({ x: x, y: y, vx: Math.cos(b) * sp * (0.6 + Math.random() * 0.5), vy: Math.sin(b) * sp * (0.6 + Math.random() * 0.5),
+                      life: 1, col: i % 4 ? col : "#ffd23f" });
+      }
+      if (window.Sounds && Sounds.boom && fired % 2 === 0) Sounds.boom();
+      fired++;
+    }
+    function frame(now) {
+      if (!alive) return;
+      var el = now - t0;
+      while (fired < TIMES.length && el > TIMES[fired]) burst();
+      ctx.clearRect(0, 0, W, H);
+      sparks = sparks.filter(function (s) {
+        s.x += s.vx; s.y += s.vy; s.vy += 0.04; s.vx *= 0.97; s.vy *= 0.97; s.life -= 0.016;
+        if (s.life <= 0) return false;
+        ctx.globalAlpha = s.life;
+        ctx.fillStyle = s.col;
+        ctx.beginPath(); ctx.arc(s.x, s.y, 5 * Math.max(0.4, s.life), 0, Math.PI * 2); ctx.fill();
+        return true;
+      });
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    return function () { alive = false; c.remove(); };
   }
 
   /* Бонус диамант за ниво без нито една грешка – появява се на „Браво!“ след малко. */
   function bonus() {
     var color = WHITE;
-    addDiamond(color);
     var host = document.getElementById("finish-stars");
     if (!host) return;
     var row = host.querySelector(".finish-gem");
@@ -932,10 +996,7 @@ window.Rewards = (function () {
     var b = document.createElement("span");
     b.className = "gem-bonus";
     b.innerHTML = diamond(color) + "<em>Без грешка!</em>";
-    setTimeout(function () {
-      row.appendChild(b);
-      if (window.Sounds) (Sounds.coins || Sounds.correct)();
-    }, 700);
+    setTimeout(function () { row.appendChild(b); }, 500);
   }
 
   // Колко струва цялото съкровище (в звезди): звездите + цената на всеки диамант
